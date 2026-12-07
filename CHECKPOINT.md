@@ -2,10 +2,10 @@
 
 - **Repo:** `https://github.com/yeatasim-cse9/medrisk-verify`
 - **Proposal Lock:** `proposal/MedRisk_Verify_Final_Proposal.tex` (revised proposal, 7 Dec 2026)
-- **Last Updated:** 2026-12-07
+- **Last Updated:** 2026-12-07 18:35 UTC (N0-Patch, Kaggle Commit v3)
 - **Total Kaggle GPU-Quota-Hours Used:** 0.0 / 40.0 hr
-- **Current Stage:** READY FOR N0 (`00_access_audit_splits_and_unit_tests.py`)
-- **Next Action Required:** Run N0 on Kaggle CPU (`Save & Run All (Commit)`).
+- **Current Stage:** READY FOR N1 (`01_pilot_100_clusters.py`)
+- **Next Action Required:** Run N1 on Kaggle T4 (1x GPU, `CUDA_VISIBLE_DEVICES=0`, `Save & Run All (Commit)`). N1 Version 2 committed 2026-12-08 00:58 +06 and still QUEUED at 02:10 +06 (1h 12m, no cell executed yet).
 
 > **Budget note:** the revised proposal (7 Dec 2026, §7, Table 5) caps
 > GPU use at **40 quota-hours**. This supersedes the 80-hour figure in
@@ -17,8 +17,8 @@
 
 | Step | Script | Status | GPU Hrs | Release Asset / Artifact | Key Verified Metric |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Utils | `utils/automation.py` | [ ] PENDING | 0.0 | — | — |
-| N0 | `00_access_audit_splits_and_unit_tests.py` | [ ] PENDING | 0.0 | `manifests/n0_manifest.json` | Unit tests: NOT RUN |
+| Utils | `utils/automation.py` | [x] DONE | 0.0 | — | Automation helpers verified |
+| N0 | `00_access_audit_splits_and_unit_tests.py` | [x] DONE | 0.0 | `manifests/n0_manifest.json` | Unit tests: 13 PASS / 0 FAIL / 0 SKIPPED; MEI 81 questions / 810 items, 920/920 matched; SciFact 572 components; HealthFC 750 English; overlap 0 |
 | N1 | `01_pilot_100_clusters.py` | [ ] PENDING | 0.0 | `manifests/n1_pilot.json` | Extrapolated hrs: NOT RUN |
 | N2 | `02_stance_and_profile_cache.py` | [ ] PENDING | 0.0 | Release `n2-profile-cache` | Dev paired loss: NOT RUN |
 | N3 | `03_baselines_and_native_eval.py` | [ ] PENDING | 0.0 | `results/e1_e3_metrics.csv` | X vs S/C F1: NOT RUN |
@@ -28,4 +28,10 @@
 
 ## Verified Run Log
 - 2026-12-07: Repo scaffolded locally and pushed to GitHub (15 files on main, verified via git tree). Next: create PAT / Telegram bot / Kaggle Secrets, then run Day 1 smoke test and N0.
+- 2026-12-07 18:03 UTC: N0 (Kaggle Commit v2, 116.8s CPU) — unit tests 12 PASS / 0 FAIL / 1 SKIPPED; 81 components; overlap 0; MEI [NOT RUN YET]; SciFact/HealthFC records null.
+- 2026-12-07 18:35 UTC: N0-Patch (Kaggle Commit v3, 116.8s CPU) — unit tests 13 PASS / 0 FAIL / 0 SKIPPED (Qwen2.5 single-token check PASS); MEI built 81 questions / 810 items, 920/920 matched; SciFact claims_train 809 / dev 300 / corpus 5,183, 572 components (58 Action / 514 General); HealthFC 750 English (labels 0:202, 1:423, 2:125); overlap 0; Telegram summary sent. HealthFC split/component counts still not recorded in the N0 manifest (column is `en_claim`).
+- 2026-12-07 18:40 UTC: N1 v1 (Kaggle T4, 116s) FAILED — 0/100 clusters sampled (fresh notebook had no raw data), crash formatting extrapolated=None; no `n1_pilot.json`; models loaded fine.
+- 2026-12-07 18:56 UTC: N1 pilot fixed and pushed — bootstraps its own raw data, fetches split IDs from GitHub, fixes HealthFC `en_claim` column, guards None extrapolation.
+- 2026-12-08 00:58 +06: N1 v2 committed on Kaggle T4; still QUEUED at 02:10 +06 (1h 12m), no cell executed yet.
+- 2026-12-08: NOTE — a local push at 2026-12-07 18:55 UTC overwrote this file with the scaffold copy (all PENDING). Restored here from the verified N0-Patch manifest (2026-12-07 18:35 UTC). Do not push a stale CHECKPOINT.md over the Kaggle-updated one again.
 - *(Scripts automatically append verified logs, dataset checksums, and any gate failures here.)*
