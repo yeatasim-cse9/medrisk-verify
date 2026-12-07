@@ -41,6 +41,7 @@ common variants, records what was found, and warns and continues with
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import io
 import json
@@ -48,6 +49,7 @@ import math
 import os
 import random
 import re
+import subprocess
 import sys
 import tarfile
 import traceback
@@ -67,6 +69,16 @@ SEED = 20261207
 ALPHA = 0.10
 DELTA_STAR = 0.05
 GPU_HOURS = 0.0
+
+# HealthContradict fetch (user-approved 7 Dec 2026). The repo is cloned
+# ONLY to read its data files as data — no script, requirement file or
+# prompt file from that repo is ever executed. Per-doc stance lives only
+# in doc/doc-all-stance.csv, a Git-LFS object.
+HC_REPO_URL = "https://github.com/tinaboya/HealthContradict.git"
+HC_COMMIT = "97925bf"
+HC_LFS_REL_PATH = "doc/doc-all-stance.csv"
+HC_LFS_OID = "6a2b3ee0eb0d5465eee5c2923fb1ad726191a7566db9736335def1b1cdd84915"
+HC_LFS_SIZE = 118558287
 
 # ---------------------------------------------------------------------------
 # Frozen artefacts from the revised proposal (Appendices B and C)
@@ -338,6 +350,256 @@ def pick_column(columns, candidates):
 
 
 # ---------------------------------------------------------------------------
+# HealthContradict clone + LFS fetch (user-approved 7 Dec 2026)
+# ---------------------------------------------------------------------------
+
+def _run(cmd, cwd=None, timeout=600):
+    """Run a command WITHOUT a shell; returns (ok, stdout, stderr).
+
+    Used only for `git clone` / `git lfs` — never to execute anything
+    from a downloaded repo.
+    """
+    try:
+        proc = subprocess.run(cmd, cwd=str(cwd) if cwd else None,
+                              capture_output=True, text=True, timeout=timeout)
+        return proc.returncode == 0, proc.stdout or "", proc.stderr or ""
+    except Exception as exc:
+        return False, "", f"{type(exc).__name__}: {exc}"
+
+
+def _is_lfs_pointer(path: Path) -> bool:
+    try:
+        head = path.read_bytes()[:200].decode("utf-8", errors="ignore")
+        return "git-lfs.github.com/spec/v1" in head
+    except Exception:
+        return False
+
+
+def _lfs_download_via_batch_api(dest: Path) -> dict:
+    """Fallback: download the LFS object via the GitHub LFS batch API.
+
+    POST https://github.com/<repo>.git/info/lfs/objects/batch with the
+    known oid/size; the returned actions.download.href is the real
+    object URL. Returns {ok, method, error}.
+    """
+    import requests
+
+    try:
+        resp = requests.post(
+            "https://github.com/tinaboya/HealthContradict.git/info/lfs/objects/batch",
+            json={"operation": "download",
+                  "objects": [{"oid": HC_LFS_OID, "size": HC_LFS_SIZE}],
+                  "transfers": ["basic"]},
+            headers={"Accept": "application/vnd.git-lfs+json",
+                     "Content-Type": "application/vnd.git-lfs+json",
+                     "User-Agent": "MedRisk-Verify-N0-audit/1.0"},
+            timeout=60)
+        resp.raise_for_status()
+        body = resp.json()
+        objs = body.get("objects", [])
+        if not objs or not objs[0].get("actions", {}).get("download", {}).get("href"):
+            return {"ok": False, "method": "lfs_batch_api",
+                    "error": f"no download href in batch response: {str(body)[:300]}"}
+        href = objs[0]["actions"]["download"]["href"]
+        dl = download_file(href, dest, timeout=900)
+        if dl["ok"] and not _is_lfs_pointer(dest):
+            return {"ok": True, "method": "lfs_batch_api", "error": None,
+                    "bytes": dl["bytes"]}
+        return {"ok": False, "method": "lfs_batch_api",
+                "error": "downloaded file is still an LFS pointer or failed"}
+    except Exception as exc:
+        return {"ok": False, "method": "lfs_batch_api",
+                "error": f"{type(exc).__name__}: {exc}"}
+
+
+def fetch_healthcontradict_clone(raw_dir: Path) -> dict:
+    """Clone HealthContradict (shallow) and fetch its LFS stance file.
+
+    Clone target: data/raw/healthcontradict_repo/. Skips the clone if
+    .git is already present. Then fetches doc/doc-all-stance.csv via
+    `git lfs pull`, falling back to the LFS batch API. Only data files
+    are ever read from the clone; nothing in it is executed.
+    Returns {clone_status, lfs_status, clone_dir, stance_path,
+    stance_is_pointer, stance_bytes, notes}.
+    """
+    info = {"clone_status": "[NOT RUN YET]", "lfs_status": "[NOT RUN YET]",
+            "clone_dir": None, "stance_path": None,
+            "stance_is_pointer": None, "stance_bytes": None, "notes": []}
+    clone_dir = raw_dir / "healthcontradict_repo"
+    info["clone_dir"] = str(clone_dir)
+    stance_path = clone_dir / HC_LFS_REL_PATH
+    info["stance_path"] = str(stance_path)
+    if (clone_dir / ".git").exists():
+        info["clone_status"] = "already_present"
+        info["notes"].append("Clone already present; clone step skipped.")
+    else:
+        clone_dir.parent.mkdir(parents=True, exist_ok=True)
+        ok, out, err = _run(["git", "clone", "--depth", "1", HC_REPO_URL,
+                             str(clone_dir)], timeout=600)
+        if not ok:
+            info["clone_status"] = "failed"
+            info["notes"].append(f"git clone failed: {err.strip()[:500]}")
+            return info
+        info["clone_status"] = "cloned"
+        info["notes"].append("git clone --depth 1 succeeded.")
+    # LFS fetch for the stance file only.
+    if stance_path.exists() and not _is_lfs_pointer(stance_path):
+        info["lfs_status"] = "already_real"
+        info["stance_is_pointer"] = False
+        info["stance_bytes"] = stance_path.stat().st_size
+        info["notes"].append("doc-all-stance.csv already a real file "
+                             "(not an LFS pointer).")
+        return info
+    info["stance_is_pointer"] = _is_lfs_pointer(stance_path) if stance_path.exists() else None
+    # Try git lfs (install first; Kaggle images may not ship it).
+    _run(["git", "lfs", "install"], timeout=60)
+    ok, out, err = _run(["git", "-C", str(clone_dir), "lfs", "pull",
+                         "--include", HC_LFS_REL_PATH], timeout=900)
+    if ok and stance_path.exists() and not _is_lfs_pointer(stance_path):
+        info["lfs_status"] = "lfs_pull"
+        info["stance_is_pointer"] = False
+        info["stance_bytes"] = stance_path.stat().st_size
+        info["notes"].append("git lfs pull fetched doc-all-stance.csv.")
+        return info
+    info["notes"].append(f"git lfs pull did not produce a real file "
+                         f"(ok={ok}, err={err.strip()[:300]}); trying "
+                         f"LFS batch API fallback.")
+    fb = _lfs_download_via_batch_api(stance_path)
+    if fb["ok"]:
+        info["lfs_status"] = "lfs_batch_api"
+        info["stance_is_pointer"] = False
+        info["stance_bytes"] = stance_path.stat().st_size
+        info["notes"].append("LFS batch API download fetched "
+                             "doc-all-stance.csv.")
+        return info
+    info["lfs_status"] = "failed"
+    info["notes"].append(f"LFS fetch failed (batch API: {fb.get('error')}); "
+                         f"doc-all-stance.csv remains an LFS pointer — "
+                         f"MEI S/C cannot be formed without it.")
+    return info
+
+
+def _normalise_stance(value) -> str | None:
+    """Map a stance/label value to 'pos' / 'neg', else None. Never guesses
+    from an unrecognised value."""
+    v = str(value or "").strip().lower()
+    if not v:
+        return None
+    if any(t in v for t in ("support", "positive", "agree", "entail",
+                            "true", "yes")) and "not support" not in v:
+        # 'yes' alone can mean the query stance, not doc stance; only
+        # accept it when the column is a stance column (caller ensures).
+        return "pos"
+    if any(t in v for t in ("refut", "oppos", "contradict", "negative",
+                            "disagree", "false", "contra")):
+        return "neg"
+    return None
+
+
+def parse_stance_csv(path: Path) -> dict:
+    """Parse doc-all-stance.csv generically: log the ACTUAL columns
+    found, probe candidate doc-id / stance / topic / text columns, and
+    build stance maps. Returns {columns, doc_id_col, stance_col,
+    topic_col, text_col, n_rows, n_with_stance, by_doc_id,
+    by_topic_doc_id, by_text, notes}. by_text keys are normalised
+    first-200-char prefixes, used only as a secondary match."""
+    out = {"columns": [], "doc_id_col": None, "stance_col": None,
+           "topic_col": None, "text_col": None, "n_rows": 0,
+           "n_with_stance": 0, "by_doc_id": {}, "by_topic_doc_id": {},
+           "by_text": {}, "notes": []}
+    if not path.exists():
+        out["notes"].append(f"Stance file not found: {path}")
+        return out
+    if _is_lfs_pointer(path):
+        out["notes"].append("Stance file is still an LFS pointer — "
+                            "real labels not available.")
+        return out
+    try:
+        with open(path, newline="", encoding="utf-8", errors="replace") as fh:
+            reader = csv.DictReader(fh)
+            out["columns"] = [str(c) for c in (reader.fieldnames or [])]
+            out["doc_id_col"] = pick_column(
+                out["columns"], ["doc_id", "document_id", "doc", "id",
+                                 "clueweb_id", "pmid", "source_id",
+                                 "documentid"])
+            out["stance_col"] = pick_column(
+                out["columns"], ["stance", "stance_label", "doc_stance",
+                                 "label", "support", "verdict",
+                                 "stance_value", "polarity", "relation"])
+            out["topic_col"] = pick_column(
+                out["columns"], ["topic_id", "question_id", "query_id",
+                                 "topic"])
+            out["text_col"] = pick_column(
+                out["columns"], ["text", "passage", "document", "doc_text",
+                                 "content", "snippet"])
+            for row in reader:
+                if not isinstance(row, dict):
+                    continue
+                out["n_rows"] += 1
+                stance = None
+                if out["stance_col"]:
+                    stance = _normalise_stance(row.get(out["stance_col"]))
+                if stance is None:
+                    continue
+                out["n_with_stance"] += 1
+                doc_id = row.get(out["doc_id_col"]) if out["doc_id_col"] else None
+                topic = row.get(out["topic_col"]) if out["topic_col"] else None
+                if doc_id not in (None, ""):
+                    out["by_doc_id"][str(doc_id)] = stance
+                    if topic not in (None, ""):
+                        out["by_topic_doc_id"][(str(topic), str(doc_id))] = stance
+                if out["text_col"] and row.get(out["text_col"]):
+                    key = re.sub(r"\s+", " ", str(row[out["text_col"]]).strip().lower())[:200]
+                    if key:
+                        out["by_text"][key] = stance
+    except Exception as exc:
+        out["notes"].append(f"Stance CSV parse failed: {exc}")
+    out["notes"].append(
+        f"Stance columns found: {out['columns']}; doc_id_col="
+        f"{out['doc_id_col']}, stance_col={out['stance_col']}, "
+        f"topic_col={out['topic_col']}, text_col={out['text_col']}; "
+        f"rows={out['n_rows']}, with stance={out['n_with_stance']}.")
+    return out
+
+
+def load_doc_contradict(raw_dir: Path) -> tuple:
+    """Load doc/doc-contradict.csv rows (topic_id, doc1_id, doc2_id,
+    pair_type) from the clone, or from the tarball member. Returns
+    (rows or None, notes)."""
+    notes = []
+    candidates = [
+        raw_dir / "healthcontradict_repo" / "doc" / "doc-contradict.csv",
+        raw_dir / "healthcontradict" / "doc" / "doc-contradict.csv",
+    ]
+    for path in candidates:
+        if path.exists():
+            try:
+                with open(path, newline="", encoding="utf-8") as fh:
+                    rows = list(csv.DictReader(fh))
+                notes.append(f"Loaded {len(rows)} doc-contradict rows from {path}.")
+                return rows, notes
+            except Exception as exc:
+                notes.append(f"Could not read {path}: {exc}")
+    tar = raw_dir / "healthcontradict" / "HealthContradict-97925bf.tar.gz"
+    if tar.exists():
+        try:
+            with tarfile.open(tar, "r:gz") as tf:
+                member = next((n for n in tf.getnames()
+                               if n.endswith("doc/doc-contradict.csv")), None)
+                if member is None:
+                    notes.append("doc-contradict.csv not in tarball.")
+                    return None, notes
+                with tf.extractfile(member) as fh:
+                    rows = list(csv.DictReader(io.TextIOWrapper(fh, encoding="utf-8")))
+                notes.append(f"Loaded {len(rows)} doc-contradict rows from tarball.")
+                return rows, notes
+        except Exception as exc:
+            notes.append(f"Tarball doc-contradict read failed: {exc}")
+    notes.append("doc-contradict.csv not found in clone or tarball.")
+    return None, notes
+
+
+# ---------------------------------------------------------------------------
 # 1. Dataset downloads + audit
 # ---------------------------------------------------------------------------
 
@@ -391,6 +653,37 @@ def audit_healthcontradict(raw_dir: Path, skip: bool) -> dict:
         result["licence"] = ("NO LICENSE file in public repo (proposal §3, "
                              "7 Dec 2026) — no redistribution")
         result["status"] = "failed"
+    # (b2) Clone + LFS fetch (user-approved 7 Dec 2026). Clone only to
+    # read data files; nothing in the repo is executed.
+    try:
+        clone_info = fetch_healthcontradict_clone(raw_dir)
+        result["clone_fetch"] = {k: v for k, v in clone_info.items()}
+        if clone_info.get("stance_path"):
+            sp = Path(clone_info["stance_path"])
+            result["stance_file"] = {
+                "path": str(sp),
+                "exists": sp.exists(),
+                "is_lfs_pointer": clone_info.get("stance_is_pointer"),
+                "bytes": clone_info.get("stance_bytes"),
+                "sha256": sha256_file(sp) if sp.exists() and not clone_info.get("stance_is_pointer") else None,
+            }
+            if sp.exists() and not clone_info.get("stance_is_pointer"):
+                stance_parsed = parse_stance_csv(sp)
+                result["stance_parsed"] = {
+                    "columns": stance_parsed["columns"],
+                    "doc_id_col": stance_parsed["doc_id_col"],
+                    "stance_col": stance_parsed["stance_col"],
+                    "topic_col": stance_parsed["topic_col"],
+                    "text_col": stance_parsed["text_col"],
+                    "n_rows": stance_parsed["n_rows"],
+                    "n_with_stance": stance_parsed["n_with_stance"],
+                    "notes": stance_parsed["notes"],
+                }
+    except Exception as exc:
+        result["notes"].append(f"Clone/LFS fetch failed: {exc}")
+        result["clone_fetch"] = {"clone_status": "failed",
+                                 "lfs_status": "failed",
+                                 "notes": [str(exc)]}
     # (c) Read dataset_ready.jsonl from the tarball (in-memory, JSONL
     # text only) and log the ACTUAL schema. Verified schema (7 Dec 2026,
     # sparse clone of commit 97925bf): dataset_ready.jsonl has 920 rows
@@ -398,16 +691,16 @@ def audit_healthcontradict(raw_dir: Path, skip: bool) -> dict:
     # 81 unique queries / topic_ids; query_stance no=676 (73.5%),
     # yes=244. doc-contradict.csv has columns topic_id, doc1_id,
     # doc2_id, pair_type (920 rows, all "contradiction").
-    # BLOCKER, recorded not guessed: dataset_ready.jsonl labels NEITHER
-    # doc_a NOR doc_b with a per-doc stance, so S/C (d+ / d-) cannot be
-    # formed from it alone. Per-doc stance labels live in
-    # doc-all-stance.csv, which is a 118,558,287-byte Git-LFS object
-    # (a plain clone/tarball holds only its LFS pointer). Until that
-    # file is fetched (git lfs pull), MEI S/C stays [NOT RUN YET];
-    # splits (which need only query/topic_id) can still be built.
-    # A plain `git clone` of the repo is NOT attempted by this script:
-    # cloning that repo was held for explicit user confirmation after
-    # an execution-risk review on 7 Dec 2026.
+    # Per-doc stance: dataset_ready.jsonl labels NEITHER doc_a NOR
+    # doc_b with a per-doc stance, so S/C (d+ / d-) cannot be formed
+    # from it alone. Per-doc stance labels live in doc-all-stance.csv,
+    # a 118,558,287-byte Git-LFS object (a plain clone/tarball holds
+    # only its LFS pointer). The clone + LFS fetch below was approved
+    # by the user on 7 Dec 2026: the script clones the repo ONLY to
+    # read its data files as data (no repo script/requirement/prompt
+    # is ever executed) and fetches that one LFS file. Until it is a
+    # real file, MEI S/C stays [NOT RUN YET]; splits (which need only
+    # query/topic_id) can still be built.
     result["expected_schema"] = {
         "dataset_ready.jsonl": {
             "n_rows": 920,
@@ -568,7 +861,9 @@ def audit_medhallu(raw_dir: Path, skip: bool) -> dict:
 # 2. MEI set construction (HealthContradict only)
 # ---------------------------------------------------------------------------
 
-def build_mei(hc_records, hc_audit: dict) -> dict:
+def build_mei(hc_records, hc_audit: dict | None = None,
+              stance: dict | None = None,
+              contradict_rows: list | None = None) -> dict:
     """Deterministic MEI set. Returns counts + item spec, or a NOT RUN
     record when the HealthContradict schema could not be recognised.
 
@@ -577,6 +872,15 @@ def build_mei(hc_records, hc_audit: dict) -> dict:
     X2 = {d+1, d+2, d-1, d-2} from other instances of the same question.
     Duplicates {d+,d+}, {d-,d-} are diagnostic only.
     The factual answer is NEVER used as an input feature.
+
+    For the dataset_ready.jsonl schema, per-doc stance comes ONLY
+    from the parsed doc-all-stance.csv (`stance`, from the
+    user-approved clone + LFS fetch). Doc IDs come from
+    doc-contradict.csv (`contradict_rows`): its row order must match
+    the dataset_ready row order exactly (verified by the topic_id
+    sequence), in which case doc1_id -> doc_a and doc2_id -> doc_b.
+    If no such verified link exists, MEI stays [NOT RUN YET] — no
+    stance is ever guessed.
     """
     mei = {"status": "[NOT RUN YET]", "n_questions": None,
            "canonical_items_per_question": 10,
@@ -605,20 +909,125 @@ def build_mei(hc_records, hc_audit: dict) -> dict:
     # HealthContradict dataset_ready.jsonl schema (verified 7 Dec 2026):
     # keys instance_id, topic_id, query, query_stance, doc_a, doc_b.
     # It labels NEITHER doc_a NOR doc_b with a per-doc stance, so S/C
-    # (d+ / d-) cannot be formed from it alone — per-doc stance labels
-    # live in doc-all-stance.csv, a 118 MB Git-LFS object. Do NOT guess
-    # which doc supports and which opposes; record the blocker and
-    # leave MEI [NOT RUN YET]. Splits (query/topic_id only) are built
+    # (d+ / d-) can only be formed with the parsed doc-all-stance.csv
+    # (from the user-approved clone + LFS fetch) plus doc-contradict.csv
+    # doc IDs. If either is missing/unmatched, MEI stays [NOT RUN YET]
+    # and no stance is guessed. Splits (query/topic_id only) are built
     # separately in build_components_and_splits.
     if {"doc_a", "doc_b", "query"} <= {c.lower() for c in columns}:
-        mei["notes"].append(
-            "dataset_ready.jsonl schema recognised (columns: "
-            f"{columns}), but it carries NO per-doc stance column: "
-            "doc_a/doc_b stances are unlabelled. S/C (d+/d-) cannot be "
-            "formed without doc-all-stance.csv (Git-LFS, 118,558,287 "
-            "bytes; plain clone/tarball holds only its pointer). MEI "
-            "left [NOT RUN YET]; no stance was guessed.")
         mei["columns_found"] = columns
+        stance_ok = bool(stance) and stance.get("n_with_stance", 0) > 0 \
+            and (stance.get("doc_id_col") or stance.get("text_col"))
+        if not stance_ok:
+            clone_note = ""
+            if isinstance(hc_audit, dict):
+                cf = hc_audit.get("clone_fetch") or {}
+                clone_note = (f" Clone: {cf.get('clone_status')}; LFS: "
+                              f"{cf.get('lfs_status')}.")
+            mei["notes"].append(
+                "dataset_ready.jsonl schema recognised (columns: "
+                f"{columns}), but it carries NO per-doc stance column: "
+                "doc_a/doc_b stances are unlabelled. S/C (d+/d-) cannot "
+                "be formed without a real doc-all-stance.csv (Git-LFS, "
+                "118,558,287 bytes)." + clone_note + " MEI left "
+                "[NOT RUN YET]; no stance was guessed.")
+            return mei
+        # --- Stance-aware MEI build from dataset_ready + stance file ---
+        mei["stance_columns_found"] = stance.get("columns")
+        mei["n_docs_with_stance"] = stance.get("n_with_stance")
+        # Link doc_a/doc_b to doc IDs. Primary link: doc-contradict.csv
+        # row order, verified by the topic_id sequence matching the
+        # dataset_ready topic_id sequence exactly.
+        doc_ids = []  # per row: (doc_a_id, doc_b_id) or (None, None)
+        link_method = None
+        if contradict_rows and len(contradict_rows) == len(rows):
+            topics_ready = [str(r.get("topic_id")) for r in rows]
+            topics_contra = [str(c.get("topic_id")) for c in contradict_rows]
+            if topics_ready == topics_contra:
+                link_method = ("doc-contradict row-order alignment, "
+                               "topic_id sequence verified exact; "
+                               "doc1_id->doc_a, doc2_id->doc_b")
+                doc_ids = [(str(c.get("doc1_id")), str(c.get("doc2_id")))
+                           for c in contradict_rows]
+            else:
+                mei["notes"].append(
+                    "doc-contradict.csv topic_id sequence does NOT match "
+                    "dataset_ready topic_id sequence; row-order link "
+                    "rejected. Trying text matching against the stance "
+                    "file instead.")
+        if not doc_ids:
+            # Secondary link: stance-file text column, matched on the
+            # normalised first 200 chars of doc_a/doc_b.
+            if stance.get("by_text"):
+                link_method = ("stance-file text match (normalised "
+                               "first 200 chars of doc_a/doc_b)")
+                doc_ids = [(None, None) for _ in rows]
+            else:
+                mei["notes"].append(
+                    "No verified link from doc_a/doc_b to stance-file "
+                    "doc IDs (no matching doc-contradict alignment and "
+                    "no stance text column). MEI left [NOT RUN YET]; no "
+                    "stance was guessed.")
+                return mei
+
+        def _text_key(text):
+            return re.sub(r"\s+", " ", str(text or "").strip().lower())[:200]
+
+        def _stance_for(topic, doc_id, text):
+            if doc_id:
+                key = (str(topic), str(doc_id))
+                if key in stance.get("by_topic_doc_id", {}):
+                    return stance["by_topic_doc_id"][key]
+                if str(doc_id) in stance.get("by_doc_id", {}):
+                    return stance["by_doc_id"][str(doc_id)]
+            if text and stance.get("by_text"):
+                return stance["by_text"].get(_text_key(text))
+            return None
+
+        per_topic = {}  # topic_id -> {"pos": {doc_id_or_hash: text}, "neg": {...}}
+        n_matched, n_unmatched = 0, 0
+        for i, r in enumerate(rows):
+            topic = str(r.get("topic_id"))
+            a_id, b_id = doc_ids[i] if i < len(doc_ids) else (None, None)
+            sa = _stance_for(topic, a_id, r.get("doc_a"))
+            sb = _stance_for(topic, b_id, r.get("doc_b"))
+            if sa is None or sb is None:
+                n_unmatched += 1
+                continue
+            n_matched += 1
+            slot = per_topic.setdefault(topic, {"pos": {}, "neg": {}})
+            for stance_val, doc_id, text in ((sa, a_id, r.get("doc_a")),
+                                             (sb, b_id, r.get("doc_b"))):
+                key = doc_id or ("text:" + _text_key(text))
+                slot["pos" if stance_val == "pos" else "neg"][key] = text
+        mei["n_rows_matched"] = n_matched
+        mei["n_rows_unmatched"] = n_unmatched
+        mei["link_method"] = link_method
+        n_q, n_x2 = 0, 0
+        for topic, slot in per_topic.items():
+            if slot["pos"] and slot["neg"]:
+                n_q += 1
+                if len(slot["pos"]) >= 2 and len(slot["neg"]) >= 2:
+                    n_x2 += 1
+        if n_q == 0:
+            mei["notes"].append(
+                f"Stance file parsed (columns: {stance.get('columns')}), "
+                f"but no dataset_ready row could be matched to a stance "
+                f"({n_matched} matched, {n_unmatched} unmatched). MEI "
+                f"left [NOT RUN YET]; no stance was guessed.")
+            return mei
+        mei["status"] = "built"
+        mei["n_questions"] = n_q
+        mei["n_canonical_items"] = 10 * n_q
+        mei["n_x2_items"] = n_x2
+        mei["n_duplicate_controls"] = 2 * n_q
+        mei["notes"].append(
+            "MEI built from real doc-all-stance.csv labels via "
+            f"{link_method}; {n_matched} rows matched, {n_unmatched} "
+            "unmatched (excluded, not guessed). Canonical item set "
+            "frozen at 10/question (S, C, X x2 orders, I0) x proposed "
+            "answer {yes, no}; X2 and duplicates scored but excluded "
+            "from Z(G)/U(G); factual answer never an input feature.")
         return mei
     doc_col = pick_column(columns, ["document", "passage", "evidence", "text",
                                     "doc_text", "context"])
@@ -1008,16 +1417,17 @@ def run_unit_tests() -> dict:
 
 def load_healthcontradict_records(raw_dir: Path, hc_audit: dict):
     """Load HealthContradict rows as a list of dicts, without any
-    Hugging Face call (the dataset is not on the Hub) and without
-    cloning the repo (held for explicit user confirmation, see
-    audit_healthcontradict). Sources, in order: (1) a local clone
-    layout data/raw/healthcontradict/dataset/dataset_ready.jsonl,
-    (2) data/raw/healthcontradict/dataset_ready.jsonl, (3) the
+    Hugging Face call (the dataset is not on the Hub). Sources, in
+    order: (1) a local clone layout
+    data/raw/healthcontradict_repo/dataset/dataset_ready.jsonl (the
+    user-approved clone step in audit_healthcontradict), (2)
+    data/raw/healthcontradict/dataset/dataset_ready.jsonl, (3) the
     dataset_ready.jsonl member inside the downloaded GitHub tarball
     (read in-memory, JSONL text only). Returns (rows or None, notes).
     """
     notes = []
     candidates = [
+        raw_dir / "healthcontradict_repo" / "dataset" / "dataset_ready.jsonl",
         raw_dir / "healthcontradict" / "dataset" / "dataset_ready.jsonl",
         raw_dir / "healthcontradict" / "dataset_ready.jsonl",
     ]
@@ -1100,16 +1510,36 @@ def main(argv=None) -> int:
     # Load HealthContradict records for MEI/splits if available.
     # (No Hugging Face load: the dataset is not on the Hub.)
     hc_records = None
+    hc_stance = None
+    hc_contradict_rows = None
     if not args.skip_downloads:
         hc_records, load_notes = load_healthcontradict_records(raw_dir, hc)
         warnings.extend(load_notes)
         if hc_records is None:
             warnings.append("HealthContradict rows not loaded; MEI/splits "
                             "left [NOT RUN YET] (see manifest notes).")
+        # Per-doc stance (clone + LFS fetch, user-approved) and
+        # doc-contradict doc IDs, for the MEI S/C build.
+        stance_path = None
+        for cand in (raw_dir / "healthcontradict_repo" / HC_LFS_REL_PATH,
+                     raw_dir / "healthcontradict" / HC_LFS_REL_PATH):
+            if cand.exists() and not _is_lfs_pointer(cand):
+                stance_path = cand
+                break
+        if stance_path is not None:
+            hc_stance = parse_stance_csv(stance_path)
+            warnings.extend(hc_stance.get("notes", []))
+        else:
+            warnings.append("doc-all-stance.csv not available as a real "
+                            "file (still an LFS pointer or missing); MEI "
+                            "S/C cannot be formed.")
+        hc_contradict_rows, contra_notes = load_doc_contradict(raw_dir)
+        warnings.extend(contra_notes)
 
     # 2. MEI set.
     print("[N0] Building MEI set ...")
-    mei = build_mei(hc_records, hc)
+    mei = build_mei(hc_records, hc, stance=hc_stance,
+                    contradict_rows=hc_contradict_rows)
 
     # 3. Connected components + splits.
     print("[N0] Building connected components + splits ...")
@@ -1145,6 +1575,12 @@ def main(argv=None) -> int:
             "healthcontradict": {k: v for k, v in hc.items()
                                  if k != "records"},
             "healthcontradict_schema": hc.get("records"),
+            "healthcontradict_stance": (
+                {k: v for k, v in (hc_stance or {}).items()
+                 if k not in ("by_doc_id", "by_topic_doc_id", "by_text")}
+                if hc_stance else None),
+            "healthcontradict_doc_contradict_rows": (
+                len(hc_contradict_rows) if hc_contradict_rows else None),
             "scifact": scifact,
             "healthfc": healthfc,
             "medhallu": {k: v for k, v in medhallu.items()
