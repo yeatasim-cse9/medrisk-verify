@@ -1,0 +1,12 @@
+data/raw/
+*.parquet
+*.pt
+*.bin
+*.safetensors
+__pycache__/
+.ipynb_checkpoints/
+.env
+*.log
+/kaggle/working/
+*.ipynb
+.DS_Store
