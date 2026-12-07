@@ -1,0 +1,31 @@
+{
+  "seed": 20261207,
+  "split": "test",
+  "question_ids": [
+    "Are squats bad for knees?",
+    "Can I remove a tick by covering it with Vaseline?",
+    "Can baking soda help to cure cancer?",
+    "Can cancer be inherited?",
+    "Can cell phones cause cancer?",
+    "Can cinnamon help people with diabetes?",
+    "Can coffee help you lose weight?",
+    "Can eating dates help manage iron deficiency anemia?",
+    "Can exercise lower cholesterol?",
+    "Can fruit juice increase the risk of diabetes?",
+    "Can insoles treat back pain?",
+    "Can minoxidil treat hair loss?",
+    "Can music therapy help manage depression?",
+    "Can the drug Imitrex (sumatriptan) treat acute migraine attacks?",
+    "Can you use WD-40 for arthritis?",
+    "Do ACE inhibitors typically cause erectile dysfunction?",
+    "Do magnetic wrist straps help with arthritis?",
+    "Do tea bags help to clot blood in pulled teeth?",
+    "Does Vitamin C prevent colds?",
+    "Does duct tape work for wart removal?",
+    "Does steam from a shower help croup?",
+    "Is amygdalin or laetrile an effective cancer treatment?",
+    "Is sulfasalazine an effective treatment for rheumatoid arthritis?",
+    "Should I apply ice to a burn?",
+    "Will at-home exercises manage hip osteoarthritis pain?"
+  ]
+}

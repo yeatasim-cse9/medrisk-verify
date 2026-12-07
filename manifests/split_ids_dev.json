@@ -1,0 +1,26 @@
+{
+  "seed": 20261207,
+  "split": "dev",
+  "question_ids": [
+    "Are probiotics an effective treatment for eczema?",
+    "Can chewing gum help lose weight?",
+    "Can collagen supplements cure osteoarthritis?",
+    "Can crystals heal?",
+    "Can fungal creams treat athlete's foot?",
+    "Can l-theanine supplements reduce stress and anxiety?",
+    "Can mosquito bites make you sick?",
+    "Can oil pulling heal cavities?",
+    "Can statins cause permanent cognitive impairment?",
+    "Can steroids be used as a treatment for spinal cord injury?",
+    "Can vitamin D supplements improve the management of asthma?",
+    "Can vitamins help manage epilepsy?",
+    "Did AIDS come from chimps?",
+    "Does Aleve relieve migraine headaches?",
+    "Does selenium help prevent cancer?",
+    "Is a tepid sponge bath a good way to reduce fever in children?",
+    "Is bariatric surgery effective for obesity?",
+    "Is pink salt good for you?",
+    "Will drinking vinegar dissolve a stuck fish bone?",
+    "Will taking birth control pills treat an ovarian cyst?"
+  ]
+}

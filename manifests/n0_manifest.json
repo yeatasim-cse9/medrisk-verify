@@ -1,0 +1,538 @@
+{
+  "step": "N0",
+  "script": "scripts/00_access_audit_splits_and_unit_tests.py",
+  "generated_at_utc": "2026-12-07 18:03:52 UTC",
+  "repo": "yeatasim-cse9/medrisk-verify",
+  "proposal_lock": "proposal/MedRisk_Verify_Final_Proposal.tex (revised proposal, 7 Dec 2026)",
+  "seed": 20261207,
+  "alpha": 0.1,
+  "delta_star": 0.05,
+  "gpu_hours": 0.0,
+  "datasets": {
+    "healthcontradict": {
+      "source": "github.com/tinaboya/HealthContradict, commit 97925bf (NOT on Hugging Face Hub \u2014 verified 7 Dec 2026; GitHub repo is the only source)",
+      "status": "downloaded",
+      "licence": "NO LICENSE file in public repo (commit 97925bf, checked 7 Dec 2026) \u2014 default: no redistribution; non-commercial academic use only; written confirmation requested; decision point 14 Dec 2026",
+      "files": [
+        "HealthContradict-97925bf",
+        "HealthContradict-97925bf/.DS_Store",
+        "HealthContradict-97925bf/.gitattributes",
+        "HealthContradict-97925bf/README.md",
+        "HealthContradict-97925bf/dataset",
+        "HealthContradict-97925bf/dataset/.DS_Store",
+        "HealthContradict-97925bf/dataset/dataset_ready.jsonl",
+        "HealthContradict-97925bf/dataset/prompts_1.jsonl",
+        "HealthContradict-97925bf/dataset/prompts_2.jsonl",
+        "HealthContradict-97925bf/dataset/prompts_3.jsonl",
+        "HealthContradict-97925bf/dataset/prompts_4.jsonl",
+        "HealthContradict-97925bf/dataset/prompts_5.jsonl",
+        "HealthContradict-97925bf/doc",
+        "HealthContradict-97925bf/doc/.DS_Store",
+        "HealthContradict-97925bf/doc/doc-all-stance.csv",
+        "HealthContradict-97925bf/doc/doc-contradict.csv",
+        "HealthContradict-97925bf/query",
+        "HealthContradict-97925bf/query/query-all.jsonl",
+        "HealthContradict-97925bf/requirements.txt",
+        "HealthContradict-97925bf/scripts",
+        "HealthContradict-97925bf/scripts/a1_pair_contradict_doc.py",
+        "HealthContradict-97925bf/scripts/a2_create_dataset.py",
+        "HealthContradict-97925bf/scripts/a3_create_prompt.py",
+        "HealthContradict-97925bf/scripts/b1_inference.py",
+        "HealthContradict-97925bf/scripts/b2_eval_acc.py"
+      ],
+      "notes": [
+        "HealthContradict is NOT on Hugging Face Hub (verified 7 Dec 2026); HF lookup/load removed \u2014 GitHub repo only."
+      ],
+      "hf_not_on_hub": true,
+      "github_tarball": {
+        "ok": true,
+        "status_code": 200,
+        "bytes": 30967546,
+        "sha256": "b99179f80928bc1a16226bd5e19cf2c16e46847bbc24e9fd6e21e1bab8a3f341",
+        "error": null
+      },
+      "clone_fetch": {
+        "clone_status": "cloned",
+        "lfs_status": "lfs_batch_api",
+        "clone_dir": "/kaggle/working/data/raw/healthcontradict_repo",
+        "stance_path": "/kaggle/working/data/raw/healthcontradict_repo/doc/doc-all-stance.csv",
+        "stance_is_pointer": false,
+        "stance_bytes": 118558287,
+        "notes": [
+          "git clone --depth 1 succeeded.",
+          "git lfs pull did not produce a real file (ok=False, err=git: 'lfs' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tlog); trying LFS batch API fallback.",
+          "LFS batch API download fetched doc-all-stance.csv."
+        ]
+      },
+      "stance_file": {
+        "path": "/kaggle/working/data/raw/healthcontradict_repo/doc/doc-all-stance.csv",
+        "exists": true,
+        "is_lfs_pointer": false,
+        "bytes": 118558287,
+        "sha256": "6a2b3ee0eb0d5465eee5c2923fb1ad726191a7566db9736335def1b1cdd84915"
+      },
+      "stance_parsed": {
+        "columns": [
+          "topic_id",
+          "doc_id",
+          "stance",
+          "text",
+          "timestamp",
+          "url"
+        ],
+        "doc_id_col": "doc_id",
+        "stance_col": "stance",
+        "topic_col": "topic_id",
+        "text_col": "text",
+        "n_rows": 340,
+        "n_with_stance": 331,
+        "notes": [
+          "Stance CSV parse failed: field larger than field limit (131072)",
+          "Stance columns found: ['topic_id', 'doc_id', 'stance', 'text', 'timestamp', 'url']; doc_id_col=doc_id, stance_col=stance, topic_col=topic_id, text_col=text; rows=340, with stance=331."
+        ]
+      },
+      "expected_schema": {
+        "dataset_ready.jsonl": {
+          "n_rows": 920,
+          "columns": [
+            "instance_id",
+            "topic_id",
+            "query",
+            "query_stance",
+            "doc_a",
+            "doc_b"
+          ],
+          "n_unique_queries": 81,
+          "n_unique_topic_ids": 81,
+          "query_stance": {
+            "no": 676,
+            "yes": 244
+          }
+        },
+        "doc/doc-contradict.csv": {
+          "columns": [
+            "topic_id",
+            "doc1_id",
+            "doc2_id",
+            "pair_type"
+          ],
+          "n_rows": 920
+        },
+        "doc/doc-all-stance.csv": {
+          "note": "Git-LFS object, 118558287 bytes; plain clone/tarball holds only the LFS pointer \u2014 per-doc stance labels unavailable without git lfs pull"
+        }
+      },
+      "n_rows": 920,
+      "doc_contradict_header": "topic_id,doc1_id,doc2_id,pair_type"
+    },
+    "healthcontradict_schema": {
+      "name": "HealthContradict dataset_ready.jsonl",
+      "n_rows": 920,
+      "columns": [
+        "instance_id",
+        "topic_id",
+        "query",
+        "query_stance",
+        "doc_a",
+        "doc_b"
+      ],
+      "missingness": {
+        "instance_id": 0,
+        "topic_id": 0,
+        "query": 0,
+        "query_stance": 0,
+        "doc_a": 0,
+        "doc_b": 0
+      },
+      "unique_id_counts": {},
+      "error": null
+    },
+    "healthcontradict_stance": {
+      "columns": [
+        "topic_id",
+        "doc_id",
+        "stance",
+        "text",
+        "timestamp",
+        "url"
+      ],
+      "doc_id_col": "doc_id",
+      "stance_col": "stance",
+      "topic_col": "topic_id",
+      "text_col": "text",
+      "n_rows": 340,
+      "n_with_stance": 331,
+      "notes": [
+        "Stance CSV parse failed: field larger than field limit (131072)",
+        "Stance columns found: ['topic_id', 'doc_id', 'stance', 'text', 'timestamp', 'url']; doc_id_col=doc_id, stance_col=stance, topic_col=topic_id, text_col=text; rows=340, with stance=331."
+      ]
+    },
+    "healthcontradict_doc_contradict_rows": 920,
+    "scifact": {
+      "source": "official S3 data.tar.gz (https://scifact.s3-us-west-2.amazonaws.com/release/latest/data.tar.gz)",
+      "status": "downloaded",
+      "licence": "SciFact train/dev splits are public labelled data (Wadden et al., EMNLP 2020); corpus abstracts used as published.",
+      "records": null,
+      "files": [
+        "._data",
+        "data",
+        "data/claims_dev.jsonl",
+        "data/cross_validation",
+        "data/claims_train.jsonl",
+        "data/claims_test.jsonl",
+        "data/corpus.jsonl",
+        "data/cross_validation/._fold_4",
+        "data/cross_validation/fold_4",
+        "data/cross_validation/fold_3",
+        "data/cross_validation/fold_2",
+        "data/cross_validation/fold_5",
+        "data/cross_validation/._fold_1",
+        "data/cross_validation/fold_1",
+        "data/cross_validation/fold_1/claims_dev_1.jsonl",
+        "data/cross_validation/fold_1/claims_train_1.jsonl",
+        "data/cross_validation/fold_5/claims_train_5.jsonl",
+        "data/cross_validation/fold_5/claims_dev_5.jsonl",
+        "data/cross_validation/fold_2/claims_dev_2.jsonl",
+        "data/cross_validation/fold_2/claims_train_2.jsonl",
+        "data/cross_validation/fold_3/claims_train_3.jsonl",
+        "data/cross_validation/fold_3/claims_dev_3.jsonl",
+        "data/cross_validation/fold_4/claims_dev_4.jsonl",
+        "data/cross_validation/fold_4/claims_train_4.jsonl"
+      ],
+      "notes": [],
+      "download": {
+        "ok": true,
+        "status_code": 200,
+        "bytes": 3115079,
+        "sha256": "11c621288d41ac144d29b13b0f8503b3820b7d6e8b1f6ff24dff335c196d76be",
+        "error": null
+      }
+    },
+    "healthfc": {
+      "source": "jvladika/HealthFC (Datensatz.csv; github.com/jvladika/HealthFC)",
+      "status": "downloaded",
+      "licence": "CC BY-NC-ND 4.0 (NoDerivs) \u2014 NEVER push raw or transformed HealthFC data to public GitHub",
+      "records": null,
+      "files": [
+        "Datensatz.csv",
+        "LICENSE-CC-BY-NC-ND",
+        "README.md",
+        "experiments"
+      ],
+      "notes": [],
+      "downloads": {
+        "Datensatz.csv": {
+          "ok": true,
+          "status_code": 200,
+          "bytes": 1463876,
+          "sha256": "6b832bd2a73af47f7a8d9dcd3c307defa962cff3746c26b33866170a406721c8",
+          "error": null
+        }
+      }
+    },
+    "medhallu": {
+      "source": "UTAustin-AIHealth/MedHallu, config pqa_labeled (primary: 1,000; 10,000 total)",
+      "status": "downloaded",
+      "licence": null,
+      "files": [],
+      "notes": [],
+      "hf_api": {
+        "id": "UTAustin-AIHealth/MedHallu",
+        "siblings": [
+          ".gitattributes",
+          "README.md",
+          "pqa_artificial/train-00000-of-00001.parquet",
+          "pqa_labeled/train-00000-of-00001.parquet"
+        ]
+      },
+      "hf_splits": {
+        "train": 1000
+      }
+    },
+    "medhallu_schema": {
+      "name": "MedHallu pqa_labeled",
+      "n_rows": 1000,
+      "columns": [
+        "Question",
+        "Knowledge",
+        "Ground Truth",
+        "Difficulty Level",
+        "Hallucinated Answer",
+        "Category of Hallucination"
+      ],
+      "missingness": {
+        "Question": 0,
+        "Knowledge": 0,
+        "Ground Truth": 0,
+        "Difficulty Level": 0,
+        "Hallucinated Answer": 0,
+        "Category of Hallucination": 0
+      },
+      "unique_id_counts": {},
+      "error": null
+    }
+  },
+  "mei": {
+    "status": "[NOT RUN YET]",
+    "n_questions": null,
+    "canonical_items_per_question": 10,
+    "n_canonical_items": null,
+    "n_x2_items": null,
+    "n_duplicate_controls": null,
+    "notes": [
+      "Stance file parsed (columns: ['topic_id', 'doc_id', 'stance', 'text', 'timestamp', 'url']), but no dataset_ready row could be matched to a stance (0 matched, 920 unmatched). MEI left [NOT RUN YET]; no stance was guessed."
+    ],
+    "columns_found": [
+      "doc_a",
+      "doc_b",
+      "instance_id",
+      "query",
+      "query_stance",
+      "topic_id"
+    ],
+    "stance_columns_found": [
+      "topic_id",
+      "doc_id",
+      "stance",
+      "text",
+      "timestamp",
+      "url"
+    ],
+    "n_docs_with_stance": 331,
+    "n_rows_matched": 0,
+    "n_rows_unmatched": 920,
+    "link_method": "doc-contradict row-order alignment, topic_id sequence verified exact; doc1_id->doc_a, doc2_id->doc_b"
+  },
+  "splits": {
+    "status": "built",
+    "n_components": 81,
+    "component_sizes": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "group_counts": {
+      "Clinical-Action": 21,
+      "General": 60
+    },
+    "splits": {
+      "seed": 20261207,
+      "fractions": {
+        "dev": 0.25,
+        "cal": 0.45,
+        "test": 0.3
+      },
+      "n_components": {
+        "dev": 20,
+        "cal": 36,
+        "test": 25
+      },
+      "n_questions": {
+        "dev": 20,
+        "cal": 36,
+        "test": 25
+      },
+      "group_counts_by_split": {
+        "dev": {
+          "Clinical-Action": 5,
+          "General": 15
+        },
+        "cal": {
+          "Clinical-Action": 9,
+          "General": 27
+        },
+        "test": {
+          "Clinical-Action": 7,
+          "General": 18
+        }
+      }
+    },
+    "folds_3": {
+      "n_components_per_fold": [
+        27,
+        27,
+        27
+      ],
+      "seed": 20261207
+    },
+    "overlap": 0,
+    "notes": [
+      "Group R(G) by Appendix C Clinical-Action lexicon (documented heuristic, not a gold label)."
+    ]
+  },
+  "unit_tests": {
+    "overall": "PASS",
+    "tests": [
+      {
+        "name": "k(0,0)=0",
+        "status": "PASS",
+        "detail": "_k(0,0)=0.0"
+      },
+      {
+        "name": "k(1,1)<=1",
+        "status": "PASS",
+        "detail": "_k(1,1)=1.000000"
+      },
+      {
+        "name": "all scores in [0,1]",
+        "status": "PASS",
+        "detail": "_k grid min=0.000 max=1.000; calibrate outputs in [0,1]"
+      },
+      {
+        "name": "L(G,1)=0",
+        "status": "PASS",
+        "detail": "release rule q>1 releases 0 of 5 scores in [0,1]"
+      },
+      {
+        "name": "strict q>lambda tie rejection",
+        "status": "PASS",
+        "detail": "q==lambda is rejected; q>lambda is released"
+      },
+      {
+        "name": "n=0 reject-all (1,1,1)",
+        "status": "PASS",
+        "detail": "calibrate([])==(1.0,1.0,1.0)"
+      },
+      {
+        "name": "n<29 no cert (lam_final=1)",
+        "status": "PASS",
+        "detail": "calibrate([0.2,0.4,0.6])[2]==1.0"
+      },
+      {
+        "name": "0.9^29<=0.05 (k=0 needs n>=29)",
+        "status": "PASS",
+        "detail": "0.9^29=0.0471 <= 0.05 < 0.9^28=0.0523"
+      },
+      {
+        "name": "0.9^39<=0.05/3 (per-fold k=0 needs n>=39)",
+        "status": "PASS",
+        "detail": "0.9^39=0.0164 <= 0.0167 < 0.9^38=0.0182"
+      },
+      {
+        "name": "zero duplicate cluster IDs across splits",
+        "status": "PASS",
+        "detail": "synthetic 20/36/25 split of 81 IDs: overlap 0 (real-split overlap is asserted in the split builder)"
+      },
+      {
+        "name": "cross_fit 81 synthetic clusters",
+        "status": "PASS",
+        "detail": "folds=[(0.999, 0.0), (0.999, 0.0), (0.994, 0.008)], pooled retention=0.003"
+      },
+      {
+        "name": "Monte Carlo 500 trials (CRC + cert bounds)",
+        "status": "PASS",
+        "detail": "500 trials, n_cal=n_test=36: mean empirical risk=0.0274 (alpha=0.1); exceedance (risk>alpha)=0.0580 (delta*=0.05)"
+      },
+      {
+        "name": "Qwen2.5 single-token check (' yes',' no',' unclear')",
+        "status": "SKIPPED",
+        "detail": "tokenizer not available locally: We couldn't connect to 'https://huggingface.co' to load the files, and couldn't find them in the cached files.\nCheck your internet connection or see how to run the library in offline mode at 'https://huggingface.co/docs/transformers/installation#offline-mode'."
+      }
+    ],
+    "n_pass": 12,
+    "n_fail": 0,
+    "n_skipped": 1
+  },
+  "gates": {
+    "unit_tests_pass": true,
+    "zero_split_overlap": true,
+    "cluster_counts_recorded": true,
+    "licences_checked": true
+  },
+  "licences": {
+    "healthcontradict": "NO LICENSE file in public repo (commit 97925bf, checked 7 Dec 2026) \u2014 default: no redistribution; non-commercial academic use only; written confirmation requested; decision point 14 Dec 2026",
+    "healthfc": "CC BY-NC-ND 4.0 \u2014 never push raw/transformed data",
+    "scifact": "Public labelled train/dev splits",
+    "medhallu": "Public benchmark (UTAustin-AIHealth/MedHallu)"
+  },
+  "warnings": [
+    "Could not read /kaggle/working/data/raw/healthcontradict_repo/dataset/dataset_ready.jsonl: Unterminated string starting at: line 1 column 112 (char 111)",
+    "Loaded 920 rows from tarball member HealthContradict-97925bf/dataset/dataset_ready.jsonl.",
+    "Stance CSV parse failed: field larger than field limit (131072)",
+    "Stance columns found: ['topic_id', 'doc_id', 'stance', 'text', 'timestamp', 'url']; doc_id_col=doc_id, stance_col=stance, topic_col=topic_id, text_col=text; rows=340, with stance=331.",
+    "Loaded 920 doc-contradict rows from /kaggle/working/data/raw/healthcontradict_repo/doc/doc-contradict.csv."
+  ],
+  "notes": [
+    "Datasets downloaded to data/raw/ (local only, never pushed).",
+    "Group R(G) uses the Appendix C lexicon heuristic where no group label exists in the source data.",
+    "GPU quota cap is 40 quota-hours (revised proposal \u00a77), superseding the playbook's 80 h figure."
+  ]
+}

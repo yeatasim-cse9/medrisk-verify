@@ -2,7 +2,7 @@
 
 - **Repo:** `https://github.com/yeatasim-cse9/medrisk-verify`
 - **Proposal Lock:** `proposal/MedRisk_Verify_Final_Proposal.tex` (revised proposal, 7 Dec 2026)
-- **Last Updated:** 2026-12-07
+- **Last Updated:** 2026-12-07 18:03 UTC
 - **Total Kaggle GPU-Quota-Hours Used:** 0.0 / 40.0 hr
 - **Current Stage:** READY FOR N0 (`00_access_audit_splits_and_unit_tests.py`)
 - **Next Action Required:** Run N0 on Kaggle CPU (`Save & Run All (Commit)`).
@@ -18,7 +18,7 @@
 | Step | Script | Status | GPU Hrs | Release Asset / Artifact | Key Verified Metric |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | Utils | `utils/automation.py` | [ ] PENDING | 0.0 | — | — |
-| N0 | `00_access_audit_splits_and_unit_tests.py` | [ ] PENDING | 0.0 | `manifests/n0_manifest.json` | Unit tests: NOT RUN |
+| N0 | `00_access_audit_splits_and_unit_tests.py` | [x] DONE | 0.0 | manifests/n0_manifest.json | Unit tests: PASS (12 PASS/0 FAIL/1 SKIPPED); components: 81; overlap: 0 |
 | N1 | `01_pilot_100_clusters.py` | [ ] PENDING | 0.0 | `manifests/n1_pilot.json` | Extrapolated hrs: NOT RUN |
 | N2 | `02_stance_and_profile_cache.py` | [ ] PENDING | 0.0 | Release `n2-profile-cache` | Dev paired loss: NOT RUN |
 | N3 | `03_baselines_and_native_eval.py` | [ ] PENDING | 0.0 | `results/e1_e3_metrics.csv` | X vs S/C F1: NOT RUN |
@@ -29,3 +29,4 @@
 ## Verified Run Log
 - 2026-12-07: Repo scaffolded locally and pushed to GitHub (15 files on main, verified via git tree). Next: create PAT / Telegram bot / Kaggle Secrets, then run Day 1 smoke test and N0.
 - *(Scripts automatically append verified logs, dataset checksums, and any gate failures here.)*
+- 2026-12-07 18:03 UTC: [N0] N0 PASS: Unit tests: PASS (12 PASS/0 FAIL/1 SKIPPED); components: 81; overlap: 0; HealthContradict licence: NO LICENSE file in public repo (commit 97925bf, checked 7 Dec 2026) — default: no redistribution; non-commercial academi
