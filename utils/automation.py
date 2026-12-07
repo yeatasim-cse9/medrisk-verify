@@ -308,6 +308,19 @@ def git_push_outputs(commit_msg: str, paths, repo_dir=None) -> bool:
                               text=True, **kwargs)
 
     try:
+        # Kaggle (and fresh clones) have no git identity configured, so
+        # `git commit` fails with "Author identity unknown". Set a local
+        # (repo-only, not global) identity before committing. The email
+        # is the GitHub noreply address for this account, NOT the user's
+        # personal email.
+        cfg_name = run("git", "config", "user.name", "yeatasim-cse9")
+        cfg_email = run("git", "config", "user.email",
+                        "yeatasim-cse9@users.noreply.github.com")
+        if cfg_name.returncode != 0 or cfg_email.returncode != 0:
+            print("[automation] git config identity failed: "
+                  f"{cfg_name.stderr[:200]} {cfg_email.stderr[:200]}",
+                  file=sys.stderr)
+            return False
         run("git", "add", "--", *resolved)
         staged = run("git", "diff", "--cached", "--name-only")
         if not staged.stdout.strip():
@@ -319,7 +332,9 @@ def git_push_outputs(commit_msg: str, paths, repo_dir=None) -> bool:
                   file=sys.stderr)
             return False
         remote_url = f"https://x-access-token:{token}@github.com/{repo}.git"
-        push = run("git", "push", remote_url, "HEAD")
+        branch = run("git", "rev-parse", "--abbrev-ref", "HEAD")
+        branch_name = branch.stdout.strip() or "main"
+        push = run("git", "push", remote_url, f"HEAD:{branch_name}")
         if push.returncode != 0:
             print(f"[automation] git push failed: {push.stderr[:500]}",
                   file=sys.stderr)
