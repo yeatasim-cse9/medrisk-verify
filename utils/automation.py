@@ -179,6 +179,22 @@ def update_checkpoint(step_id: str, status: str, gpu_hrs: float,
                       f"- **Last Updated:** {now}",
                       text, count=1, flags=re.MULTILINE)
 
+        # Header stage lines: when a step finishes, advance the
+        # "Current Stage" / "Next Action Required" lines so the file
+        # never still says READY FOR a step that is DONE.
+        if str(status).upper() == "DONE":
+            if step_id == "N0":
+                text = re.sub(
+                    r"^- \*\*Current Stage:\*\* .*$",
+                    "- **Current Stage:** READY FOR N1 "
+                    "(`01_pilot_100_clusters.py`)",
+                    text, count=1, flags=re.MULTILINE)
+                text = re.sub(
+                    r"^- \*\*Next Action Required:\*\* .*$",
+                    "- **Next Action Required:** Run N1 on Kaggle T4 "
+                    "(1x GPU) (`Save & Run All (Commit)`)",
+                    text, count=1, flags=re.MULTILINE)
+
         # Status table row for this step.
         token = {"DONE": "[x] DONE", "RUNNING": "[~] RUNNING",
                  "FAILED": "[!] FAILED", "PENDING": "[ ] PENDING"}.get(
@@ -233,6 +249,53 @@ def update_checkpoint(step_id: str, status: str, gpu_hrs: float,
     except Exception as exc:
         print(f"[automation] update_checkpoint failed: {exc}", file=sys.stderr)
         return False
+
+
+def test_update_checkpoint() -> bool:
+    """Direct test of update_checkpoint (temp CHECKPOINT.md, no repo
+    file touched): Utils DONE marks the Utils row [x] DONE, and N0
+    DONE marks the N0 row DONE and advances the Current Stage /
+    Next Action header lines to N1. Returns True iff all assertions
+    hold. Used by smoke_check()."""
+    import tempfile
+
+    ok = True
+    try:
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "CHECKPOINT.md"
+            path.write_text(_CHECKPOINT_TEMPLATE.format(date="2026-12-07"),
+                            encoding="utf-8")
+            assert update_checkpoint("Utils", "DONE", 0.0,
+                                     "utils/automation.py",
+                                     "Automation helpers verified",
+                                     "Utils DONE test",
+                                     checkpoint_path=path)
+            text = path.read_text(encoding="utf-8")
+            assert "| Utils | `utils/automation.py` | [x] DONE | 0.0 |" in text, \
+                "Utils row not marked [x] DONE"
+            assert "READY FOR N0" in text, \
+                "Utils DONE must not advance the stage header"
+            assert update_checkpoint("N0", "DONE", 0.0,
+                                     "manifests/n0_manifest.json",
+                                     "Unit tests: PASS",
+                                     "N0 DONE test",
+                                     checkpoint_path=path)
+            text = path.read_text(encoding="utf-8")
+            assert "| N0 | `00_access_audit_splits_and_unit_tests.py` | [x] DONE | 0.0 |" in text, \
+                "N0 row not marked [x] DONE"
+            assert "READY FOR N1 (`01_pilot_100_clusters.py`)" in text, \
+                "Current Stage not advanced to N1 on N0 DONE"
+            assert "Run N1 on Kaggle T4 (1x GPU) (`Save & Run All (Commit)`)" in text, \
+                "Next Action not advanced to N1 on N0 DONE"
+    except AssertionError as exc:
+        print(f"  update_checkpoint test FAILED: {exc}", file=sys.stderr)
+        return False
+    except Exception as exc:
+        print(f"  update_checkpoint test FAILED: {type(exc).__name__}: {exc}",
+              file=sys.stderr)
+        return False
+    print("  update_checkpoint test: Utils DONE row + N0 DONE header advance: PASS")
+    return ok
 
 
 # ---------------------------------------------------------------------------
@@ -431,6 +494,8 @@ def smoke_check() -> int:
     print(f"  push refusal oversize: simulated via allow-list check only")
     print(f"  telegram without secrets returns False (no crash): "
           f"{send_telegram('smoke test — should not send') is False}")
+    print("  update_checkpoint direct test:")
+    test_update_checkpoint()
     print("smoke check done (no secrets required).")
     return 0
 
