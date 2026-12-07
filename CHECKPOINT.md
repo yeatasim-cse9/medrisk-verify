@@ -27,5 +27,5 @@
 | N6 | `06_optional_retrieval_and_7b_check.py` | [ ] PENDING | 0.0 | `results/n6_stress.csv` | 7B / Retrieval check: NOT RUN |
 
 ## Verified Run Log
-- 2026-12-07: Repo scaffolded locally (Day 1–3 files: README, playbook, Day 1–3 guide, revised proposal + PDF + CHANGELOG, utils/automation.py, scripts/00 N0). NOT YET PUSHED to GitHub — repo `yeatasim-cse9/medrisk-verify` does not exist yet and must be created first.
+- 2026-12-07: Repo scaffolded locally and pushed to GitHub (15 files on main, verified via git tree). Next: create PAT / Telegram bot / Kaggle Secrets, then run Day 1 smoke test and N0.
 - *(Scripts automatically append verified logs, dataset checksums, and any gate failures here.)*
