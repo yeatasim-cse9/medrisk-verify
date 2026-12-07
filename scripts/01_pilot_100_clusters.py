@@ -16,10 +16,16 @@ proposal Sections 5, 6, 9; Appendices B and C):
    all 20 HealthContradict MEI dev clusters + 40 SciFact dev clusters
    + 40 HealthFC dev clusters. Dev cluster IDs come from
    manifests/split_ids_dev.json and manifests/n0_manifest.json when
-   present; otherwise they are rebuilt deterministically from
+   present (local clone, else fetched from the public GitHub raw URL);
+   otherwise they are rebuilt deterministically from
    data/raw/ with seed 20261207 using the split helpers imported from
    scripts/00_access_audit_splits_and_unit_tests.py (never duplicated
-   here, never invented).
+   here, never invented). A fresh notebook has no raw data, so BEFORE
+   sampling the pilot bootstraps it itself (Internet ON) with the
+   already-tested N0 audit downloads — HealthContradict tarball +
+   clone/LFS, SciFact S3 tarball, HealthFC Datensatz.csv — into
+   data/raw/ (local only, never pushed); sampling only starts after
+   that, and a still-empty sample fails gracefully (see rule below).
 2. Loads the core checkpoints in FP16: Qwen/Qwen2.5-1.5B-Instruct
    (QA stance over ' yes'/' no'/' unclear' with the frozen Appendix B
    prompt), MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli (declarative
@@ -104,6 +110,13 @@ ZETA = 0.5
 MODEL_QWEN = "Qwen/Qwen2.5-1.5B-Instruct"
 MODEL_DEBERTA = "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli"
 MODEL_MINICHECK = "lytang/MiniCheck-Flan-T5-Large"
+
+# Public GitHub raw base for the live N0 artefacts (Internet ON on
+# Kaggle). Used ONLY when the local clone lacks them — e.g. a fresh
+# notebook whose clone predates the split-ID files, or a shallow
+# checkout without manifests/. Raw data is never fetched from here.
+GITHUB_RAW_BASE = ("https://raw.githubusercontent.com/yeatasim-cse9/"
+                   "medrisk-verify/main")
 
 # ---------------------------------------------------------------------------
 # Import the frozen N0 helpers via importlib (do NOT duplicate split code).
@@ -308,17 +321,194 @@ def _read_json(path: Path):
         return None
 
 
-def _load_split_ids_dev(repo_root: Path):
-    """manifests/split_ids_dev.json if present: {question_ids: [...]}."""
-    path = repo_root / "manifests" / "split_ids_dev.json"
-    if not path.exists():
+def _fetch_remote_json(url: str):
+    """GET a small public JSON file (GitHub raw); None on any failure."""
+    try:
+        import requests
+
+        resp = requests.get(url, timeout=60,
+                            headers={"User-Agent": "MedRisk-Verify-N1-pilot/1.0"})
+        resp.raise_for_status()
+        return resp.json()
+    except Exception as exc:
+        print(f"[N1] remote fetch failed for {url}: {exc}", file=sys.stderr)
         return None
-    data = _read_json(path)
+
+
+def _load_split_ids_dev(repo_root: Path):
+    """manifests/split_ids_dev.json if present: {question_ids: [...]}.
+
+    Local clone first; if absent, fetch the live file from the public
+    GitHub raw URL and cache it under manifests/ (best effort) so a
+    fresh notebook still gets the exact frozen N0 dev IDs.
+    """
+    path = repo_root / "manifests" / "split_ids_dev.json"
+    data = _read_json(path) if path.exists() else None
+    if data is None:
+        print("[N1] split_ids_dev.json not in local clone; fetching "
+              "from GitHub raw ...")
+        data = _fetch_remote_json(
+            f"{GITHUB_RAW_BASE}/manifests/split_ids_dev.json")
+        if data is not None:
+            try:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(json.dumps(data, indent=2),
+                                encoding="utf-8")
+            except Exception as exc:
+                print(f"[N1] could not cache split_ids_dev.json: {exc}",
+                      file=sys.stderr)
     if isinstance(data, dict) and data.get("question_ids"):
         return [str(x) for x in data["question_ids"]]
     if isinstance(data, list):
         return [str(x) for x in data]
     return None
+
+
+def _load_n0_manifest():
+    """Live N0 manifest: local clone, /tmp/n0_live.json, else the
+    public GitHub raw URL (cached under manifests/ best effort)."""
+    for cand in (REPO_ROOT / "manifests" / "n0_manifest.json",
+                 Path("/tmp/n0_live.json")):
+        data = _read_json(cand)
+        if data:
+            return data, str(cand)
+    print("[N1] n0_manifest.json not local; fetching from GitHub raw ...")
+    data = _fetch_remote_json(f"{GITHUB_RAW_BASE}/manifests/n0_manifest.json")
+    if data is not None:
+        try:
+            dest = REPO_ROOT / "manifests" / "n0_manifest.json"
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_text(json.dumps(data, indent=2), encoding="utf-8")
+        except Exception as exc:
+            print(f"[N1] could not cache n0_manifest.json: {exc}",
+                  file=sys.stderr)
+        return data, "GitHub raw (yeatasim-cse9/medrisk-verify/main)"
+    return None, None
+
+
+# ---------------------------------------------------------------------------
+# Raw-data bootstrap (fresh-notebook fix, 7 Dec 2026)
+# ---------------------------------------------------------------------------
+def _hc_raw_present(raw_dir: Path) -> bool:
+    cands = [
+        raw_dir / "healthcontradict_repo" / "dataset" / "dataset_ready.jsonl",
+        raw_dir / "healthcontradict" / "dataset" / "dataset_ready.jsonl",
+        raw_dir / "healthcontradict" / "dataset_ready.jsonl",
+        raw_dir / "healthcontradict" / "HealthContradict-97925bf.tar.gz",
+    ]
+    return any(p.exists() for p in cands)
+
+
+def _scifact_raw_present(raw_dir: Path) -> bool:
+    return (_find_scifact_dir(raw_dir) is not None
+            or (raw_dir / "scifact" / "data.tar.gz").exists())
+
+
+def _healthfc_raw_present(raw_dir: Path) -> bool:
+    return any((raw_dir / "healthfc" / name).exists()
+               for name in ("Datensatz.csv", "Datensatz.CSV"))
+
+
+def bootstrap_raw_data(raw_dir: Path, notes: list, warnings: list,
+                       dry_run: bool = False) -> dict:
+    """Download any missing raw dataset into data/raw/ (local only,
+    never pushed) using the already-tested N0 audit downloads, BEFORE
+    sampling. Each dataset is guarded separately: one failed download
+    is logged and the others still run. Returns
+    {dataset: {present_before, downloaded, status, detail}}.
+
+    Root cause of the 7 Dec 2026 N1 v1 failure: a fresh Kaggle
+    notebook clones only the repo — no data/raw/ exists there — so
+    every loader returned [] and 0/100 clusters were sampled.
+    """
+    info = {}
+    if dry_run:
+        notes.append("Bootstrap skipped (--dry_run): no downloads.")
+        return info
+    # HealthContradict: tarball + clone + LFS stance file (N0 audit).
+    if _hc_raw_present(raw_dir):
+        info["healthcontradict"] = {"present_before": True,
+                                    "downloaded": False,
+                                    "status": "already_present"}
+        notes.append("Bootstrap: HealthContradict raw data already present.")
+    else:
+        try:
+            res = n0.audit_healthcontradict(raw_dir, skip=False)
+            ok = res.get("status") == "downloaded"
+            clone = (res.get("clone_fetch") or {}).get("lfs_status")
+            info["healthcontradict"] = {
+                "present_before": False, "downloaded": bool(ok),
+                "status": res.get("status"),
+                "lfs_status": clone,
+                "n_rows": res.get("n_rows"),
+                "detail": "; ".join(res.get("notes", [])[:3])}
+            notes.append(f"Bootstrap: HealthContradict download "
+                         f"status={res.get('status')}, lfs={clone}, "
+                         f"rows={res.get('n_rows')}.")
+            if not ok:
+                warnings.append("HealthContradict bootstrap failed; "
+                                "HC clusters will be 0.")
+        except Exception as exc:
+            info["healthcontradict"] = {"present_before": False,
+                                        "downloaded": False,
+                                        "status": "failed",
+                                        "detail": f"{type(exc).__name__}: {exc}"}
+            notes.append(f"Bootstrap: HealthContradict raised {exc}.")
+            warnings.append("HealthContradict bootstrap raised; "
+                            "HC clusters will be 0.")
+    # SciFact: official S3 tarball (N0 audit).
+    if _scifact_raw_present(raw_dir):
+        info["scifact"] = {"present_before": True, "downloaded": False,
+                           "status": "already_present"}
+        notes.append("Bootstrap: SciFact raw data already present.")
+    else:
+        try:
+            res = n0.audit_scifact(raw_dir, skip=False)
+            ok = res.get("status") == "downloaded"
+            info["scifact"] = {"present_before": False,
+                               "downloaded": bool(ok),
+                               "status": res.get("status"),
+                               "detail": "; ".join(res.get("notes", [])[:3])}
+            notes.append(f"Bootstrap: SciFact download "
+                         f"status={res.get('status')}.")
+            if not ok:
+                warnings.append("SciFact bootstrap failed; "
+                                "SciFact clusters will be 0.")
+        except Exception as exc:
+            info["scifact"] = {"present_before": False, "downloaded": False,
+                               "status": "failed",
+                               "detail": f"{type(exc).__name__}: {exc}"}
+            notes.append(f"Bootstrap: SciFact raised {exc}.")
+            warnings.append("SciFact bootstrap raised; "
+                            "SciFact clusters will be 0.")
+    # HealthFC: Datensatz.csv (N0 audit). Its splits are built later
+    # in load_healthfc_dev (the N0 manifest records no HealthFC splits
+    # because its column probe misses "en_claim" — fixed there).
+    if _healthfc_raw_present(raw_dir):
+        info["healthfc"] = {"present_before": True, "downloaded": False,
+                            "status": "already_present"}
+        notes.append("Bootstrap: HealthFC raw data already present.")
+    else:
+        try:
+            res = n0.audit_healthfc(raw_dir, skip=False)
+            ok = res.get("status") in ("downloaded", "partial")
+            info["healthfc"] = {"present_before": False,
+                                "downloaded": bool(ok),
+                                "status": res.get("status"),
+                                "detail": "; ".join(res.get("notes", [])[:3])}
+            notes.append(f"Bootstrap: HealthFC download "
+                         f"status={res.get('status')}.")
+            if not ok:
+                warnings.append("HealthFC bootstrap failed; "
+                                "HealthFC clusters will be 0.")
+        except Exception as exc:
+            info["healthfc"] = {"present_before": False, "downloaded": False,
+                                "status": "failed",
+                                "detail": f"{type(exc).__name__}: {exc}"}
+            notes.append(f"Bootstrap: HealthFC raised {exc}.")
+            warnings.append("HealthFC bootstrap raised; "
+                            "HealthFC clusters will be 0.")
+    return info
 
 
 def _sample_by_hash(ids, n: int):
@@ -439,6 +629,14 @@ def _load_healthfc_rows(raw_dir: Path):
     try:
         with open(path, encoding="utf-8-sig", newline="") as fh:
             reader = csv.DictReader(fh)
+            # Normalise fieldnames: the file's first column is
+            # "\ufeffen_claim" (BOM + en_claim); utf-8-sig strips the
+            # BOM, and this strips any residual BOM/whitespace so the
+            # "en_claim" column is actually found (the N0-Patch gap:
+            # its probe looked for "question"/"claim" only, so
+            # HealthFC splits were never built).
+            reader.fieldnames = [str(c).lstrip("\ufeff").strip()
+                                 for c in (reader.fieldnames or [])]
             columns = list(reader.fieldnames or [])
             rows = [r for r in reader]
         notes.append(f"HealthFC Datensatz.csv: {len(rows)} rows; "
@@ -463,11 +661,16 @@ def load_healthfc_dev(raw_dir: Path, n_target: int):
     (rows, columns), load_notes = loaded
     notes.extend(load_notes)
     # Pick columns defensively (log what was found, never assume names).
-    q_col = next((c for c in ("question", "Question", "claim", "Claim",
-                              "frage", "Frage") if c in columns), None)
+    # Actual HealthFC columns (live N0 manifest): en_claim,
+    # en_explanation, en_top_sentences, de_claim, ..., label, ... —
+    # English rows are the en_* columns, so all 750 rows are English.
+    q_col = next((c for c in ("en_claim", "question", "Question",
+                              "claim", "Claim", "frage", "Frage")
+                  if c in columns), None)
     id_col = next((c for c in ("id", "ID", "question_id") if c in columns),
                   None)
-    ev_col = next((c for c in ("evidence", "Evidence", "answer", "Answer",
+    ev_col = next((c for c in ("en_explanation", "en_top_sentences",
+                               "evidence", "Evidence", "answer", "Answer",
                                "text", "Text", "explanation", "Explanation",
                                "article", "Article") if c in columns), None)
     gold_col = next((c for c in ("label", "Label", "verdict", "Verdict",
@@ -481,24 +684,36 @@ def load_healthfc_dev(raw_dir: Path, n_target: int):
         if not q:
             continue
         records.append({
-            "question_id": str(r.get(id_col) or f"healthfc-row-{i}"),
+            "question_id": n0.sha256_text(q),
             "question": q,
             "evidence": (r.get(ev_col) or "") if ev_col else "",
             "gold": (r.get(gold_col) or "") if gold_col else "",
         })
     notes.append(f"HealthFC columns used: question={q_col}, id={id_col}, "
                  f"evidence={ev_col}, gold={gold_col}.")
-    splits = n0.build_components_and_splits(records, {})
-    if splits.get("status") != "built":
-        notes.append("HealthFC component split not built: "
-                     f"{splits.get('notes')}; skipped.")
+    # Grouped-by-question 25/45/30 split (seed 20261207, English only):
+    # each distinct question is its own component; IDs are SHA-256
+    # hashes of the question text (opaque — never raw HealthFC text
+    # in any manifest). This is the split the N0 audit intended but
+    # never built (its column probe missed "en_claim").
+    qhash_to_text = {}
+    for r in records:
+        qhash_to_text.setdefault(r["question_id"], r["question"])
+    comp_list = [[h] for h in sorted(qhash_to_text)]
+    group_by_comp = {h: n0.group_R(qhash_to_text[h])
+                     for h in qhash_to_text}
+    try:
+        splits = n0.build_grouped_component_splits(
+            comp_list, group_by_comp, seed=SEED, item_label="questions")
+    except Exception as exc:
+        notes.append(f"HealthFC component split failed: {exc}; skipped.")
         return [], len(rows), notes
-    dev_ids = set(splits["_split_question_ids"]["dev"])
+    dev_ids = set(splits["splits"]["dev"])
     overlap = splits.get("overlap")
-    notes.append(f"HealthFC components: {splits['n_components']}; "
-                 f"dev={splits['splits']['n_components']['dev']}, "
-                 f"cal={splits['splits']['n_components']['cal']}, "
-                 f"test={splits['splits']['n_components']['test']}; "
+    notes.append(f"HealthFC components: {len(comp_list)}; "
+                 f"dev={splits['n_components']['dev']}, "
+                 f"cal={splits['n_components']['cal']}, "
+                 f"test={splits['n_components']['test']}; "
                  f"overlap={overlap}.")
     assert overlap == 0, "HealthFC split overlap must be 0"
     sampled_ids = _sample_by_hash(dev_ids, n_target)
@@ -876,18 +1091,17 @@ def main(argv=None) -> int:
     warnings = []
 
     # ---- Load the live N0 manifest (structure/counts source) ----
-    n0_manifest = None
-    for cand in (REPO_ROOT / "manifests" / "n0_manifest.json",
-                 Path("/tmp/n0_live.json")):
-        data = _read_json(cand)
-        if data:
-            n0_manifest = data
-            notes.append(f"N0 manifest read from {cand}.")
-            break
-    if n0_manifest is None:
-        notes.append("No N0 manifest found (repo or /tmp/n0_live.json); "
-                     "counts fall back to data actually loaded.")
+    n0_manifest, n0_manifest_source = _load_n0_manifest()
+    if n0_manifest is not None:
+        notes.append(f"N0 manifest read from {n0_manifest_source}.")
+    else:
+        notes.append("No N0 manifest found (repo, /tmp/n0_live.json or "
+                     "GitHub raw); counts fall back to data actually loaded.")
         warnings.append("N0 manifest unavailable.")
+
+    # ---- Bootstrap raw data (fresh-notebook fix) BEFORE sampling ----
+    bootstrap = bootstrap_raw_data(raw_dir, notes, warnings,
+                                   dry_run=args.dry_run)
 
     # ---- Sample DEV clusters (DEV only, never cal/test) ----
     hc_items, hc_total, hc_notes = load_hc_dev(raw_dir, n0_manifest)
@@ -949,6 +1163,7 @@ def main(argv=None) -> int:
         "models": {"qwen": MODEL_QWEN, "deberta": MODEL_DEBERTA,
                    "minicheck": MODEL_MINICHECK},
         "sampled_counts": sampled_counts,
+        "bootstrap": bootstrap,
         "totals_used_for_extrapolation": totals_used,
         "cache_path": str(cache_path),
         "notes": notes,
@@ -965,6 +1180,110 @@ def main(argv=None) -> int:
             target.write_text(json.dumps(manifest, indent=2, default=str),
                               encoding="utf-8")
         return manifest
+
+    def _fmt_float(value, fmt, default="n/a"):
+        # NEVER format None as a float: the 7 Dec 2026 v1 crash was
+        # f"{extrapolated:.2f}" with extrapolated=None (0 items scored).
+        return format(value, fmt) if value is not None else default
+
+    def do_auto_push(status, go_nogo, metric, pruning, extrapolated,
+                     measured_sec_per_item, truncation_rate,
+                     gpu_hours_used, n_scored, model_errors):
+        """Checkpoint / push / Telegram (only --auto_push, not
+        --dry_run). Each step guarded separately; one failure never
+        aborts the others. All numbers formatted via _fmt_float."""
+        if args.auto_push and args.dry_run:
+            print("[N1] --auto_push ignored because --dry_run is set.")
+            return
+        if not args.auto_push:
+            return
+        try:
+            import utils.automation as auto
+
+            try:
+                ok = auto.update_checkpoint(
+                    "N1", status, gpu_hours_used,
+                    "manifests/n1_pilot.json", metric,
+                    f"N1 {status}: {metric}; Go/No-Go {go_nogo}; "
+                    f"pruning: {pruning}")
+                print(f"[N1] update_checkpoint: "
+                      f"{'ok' if ok else 'FAILED (logged, continuing)'}")
+            except Exception as exc:
+                print(f"[N1] update_checkpoint failed (logged, continuing): "
+                      f"{exc}", file=sys.stderr)
+            try:
+                ok = auto.git_push_outputs(
+                    "N1 pilot: manifests/n1_pilot.json",
+                    ["CHECKPOINT.md", "manifests/n1_pilot.json"])
+                print(f"[N1] git_push_outputs: "
+                      f"{'ok' if ok else 'FAILED (logged, continuing)'}")
+            except Exception as exc:
+                print(f"[N1] git_push_outputs failed (logged, continuing): "
+                      f"{exc}", file=sys.stderr)
+            try:
+                ok = auto.send_telegram(
+                    f"MedRisk-Verify N1 pilot {status} ({go_nogo}): "
+                    f"extrapolated {_fmt_float(extrapolated, '.2f')} "
+                    f"GPU-device-hours (cap {GO_NOGO_CAP_HOURS}); sec/item "
+                    f"{_fmt_float(measured_sec_per_item, '.3f')}; truncation "
+                    f"{truncation_rate:.1f}%; GPU hours used "
+                    f"{gpu_hours_used:.2f}; clusters scored {n_scored}. "
+                    f"Pruning: {pruning}")
+                print(f"[N1] send_telegram: "
+                      f"{'ok' if ok else 'FAILED (logged, continuing)'}")
+            except Exception as exc:
+                print(f"[N1] send_telegram failed (logged, continuing): "
+                      f"{exc}", file=sys.stderr)
+        except Exception as exc:
+            print(f"[N1] auto_push import failed (logged, continuing): {exc}",
+                  file=sys.stderr)
+
+    # ---- Pre-flight: 0 clusters sampled even after bootstrap ----
+    # Fail gracefully (manifest + push + Telegram, exit 1) instead of
+    # loading models, scoring nothing and crashing on extrapolated=None.
+    # --dry_run keeps the old models_not_run exit-0 path (local check
+    # has no data and no GPU by design).
+    if sampled_counts["total_sampled"] == 0 and not args.dry_run:
+        missing = []
+        for ds in ("healthcontradict", "scifact", "healthfc"):
+            if sampled_counts[ds] == 0:
+                b = (bootstrap or {}).get(ds) or {}
+                missing.append(
+                    f"{ds}: 0 clusters (bootstrap status="
+                    f"{b.get('status', 'not attempted')})")
+        error_text = ("N1 sampled 0 DEV clusters after bootstrap: "
+                      + "; ".join(missing)
+                      + ". No raw data / split IDs could be used; "
+                        "see manifest notes/bootstrap.")
+        print(f"[N1] {error_text}", file=sys.stderr)
+        metric_fail = (f"Extrapolated hrs: n/a (NOT_DETERMINED); "
+                       f"sec/item: n/a; clusters sampled: 0")
+        write_manifest({
+            "status": "FAILED",
+            "models_run": [],
+            "model_errors": {"error": error_text},
+            "per_model": {},
+            "measured_sec_per_item": None,
+            "window_truncation_rate_pct": 0.0,
+            "n_candidate_windows": 0,
+            "n_scored_windows": 0,
+            "extrapolated_gpu_device_hours": None,
+            "extrapolation_formula": ("(measured_sec_per_item * "
+                                      "total_unique_items / 3600) * 1.25"),
+            "go_nogo": "NOT_DETERMINED",
+            "pruning_recommendation": ("No extrapolation possible: no "
+                                       "clusters sampled; fix the data "
+                                       "bootstrap and re-run."),
+            "gpu_hours_used": 0.0,
+            "pilot_wall_hours": (time.perf_counter() - run_start) / 3600.0,
+            "items": [],
+        })
+        do_auto_push("FAILED", "NOT_DETERMINED", metric_fail,
+                     "No extrapolation possible: no clusters sampled; "
+                     "fix the data bootstrap and re-run.",
+                     None, None, 0.0, 0.0, 0, {"error": error_text})
+        print(f"[N1] {utcnow()} — N1 finished (FAILED, NOT_DETERMINED).")
+        return 1
 
     # ---- No-GPU / dry-run path: never fake timings ----
     torch_ok = False
@@ -1156,8 +1475,19 @@ def main(argv=None) -> int:
     if measured_sec_per_item is not None and total_unique_items > 0:
         extrapolated = (measured_sec_per_item * total_unique_items / 3600.0
                         * EXTRAPOLATION_FACTOR)
-    go_nogo = ("PASS" if extrapolated is not None
-               and extrapolated <= GO_NOGO_CAP_HOURS else "OVER_CAP")
+    # extrapolated is None when nothing was scored (n_scored == 0):
+    # that is a FAILED pilot with go/no-go NOT_DETERMINED, never an
+    # OVER_CAP and never a formatting crash.
+    if extrapolated is None:
+        go_nogo = "NOT_DETERMINED"
+        status = "FAILED"
+        pruning = ("No extrapolation possible: no items were scored "
+                   "(see notes/bootstrap); fix the data bootstrap and "
+                   "re-run.")
+    else:
+        go_nogo = ("PASS" if extrapolated <= GO_NOGO_CAP_HOURS
+                   else "OVER_CAP")
+        status = "DONE"  # OVER_CAP is still a completed pilot.
     if extrapolated is not None and extrapolated > GO_NOGO_CAP_HOURS:
         shares = {m: (timing[m]["seconds"]
                       / max(sum(timing[x]["seconds"] for x in models_run), 1e-9))
@@ -1183,13 +1513,12 @@ def main(argv=None) -> int:
             rec += (" Cut the retrieval diagnostic: truncation rate is "
                     f"{truncation_rate:.1f}%.")
         pruning = rec
-    else:
+    elif extrapolated is not None:
         pruning = ("None required (extrapolated core hours within the "
                    f"{GO_NOGO_CAP_HOURS} h cap).")
-    status = "DONE" if go_nogo == "PASS" else "DONE"
-    # OVER_CAP is still a completed pilot (the gate, not the run, failed).
-    metric = (f"Extrapolated hrs: {extrapolated:.2f} "
-              f"({go_nogo}); sec/item: {measured_sec_per_item:.3f}; "
+    metric = (f"Extrapolated hrs: {_fmt_float(extrapolated, '.2f')} "
+              f"({go_nogo}); sec/item: "
+              f"{_fmt_float(measured_sec_per_item, '.3f')}; "
               f"peak VRAM: {max(per_model[m]['peak_vram_gb'] for m in models_run):.2f} GB; "
               f"truncation: {truncation_rate:.1f}%")
     write_manifest({
@@ -1222,52 +1551,13 @@ def main(argv=None) -> int:
           f"{gpu_hours_used:.3f}")
 
     # ---- Checkpoint / push / Telegram (only --auto_push, not --dry_run) ----
-    if args.auto_push and args.dry_run:
-        print("[N1] --auto_push ignored because --dry_run is set.")
-    elif args.auto_push:
-        # Each step guarded separately: one failure never aborts the others.
-        try:
-            import utils.automation as auto
-
-            try:
-                ok = auto.update_checkpoint(
-                    "N1", status, gpu_hours_used,
-                    "manifests/n1_pilot.json", metric,
-                    f"N1 {status}: {metric}; Go/No-Go {go_nogo}; "
-                    f"pruning: {pruning}")
-                print(f"[N1] update_checkpoint: "
-                      f"{'ok' if ok else 'FAILED (logged, continuing)'}")
-            except Exception as exc:
-                print(f"[N1] update_checkpoint failed (logged, continuing): "
-                      f"{exc}", file=sys.stderr)
-            try:
-                ok = auto.git_push_outputs(
-                    "N1 pilot: manifests/n1_pilot.json",
-                    ["CHECKPOINT.md", "manifests/n1_pilot.json"])
-                print(f"[N1] git_push_outputs: "
-                      f"{'ok' if ok else 'FAILED (logged, continuing)'}")
-            except Exception as exc:
-                print(f"[N1] git_push_outputs failed (logged, continuing): "
-                      f"{exc}", file=sys.stderr)
-            try:
-                ok = auto.send_telegram(
-                    f"MedRisk-Verify N1 pilot {status} ({go_nogo}): "
-                    f"extrapolated {extrapolated:.2f} GPU-device-hours "
-                    f"(cap {GO_NOGO_CAP_HOURS}); sec/item "
-                    f"{measured_sec_per_item:.3f}; truncation "
-                    f"{truncation_rate:.1f}%; GPU hours used "
-                    f"{gpu_hours_used:.2f}; clusters scored {n_scored}. "
-                    f"Pruning: {pruning}")
-                print(f"[N1] send_telegram: "
-                      f"{'ok' if ok else 'FAILED (logged, continuing)'}")
-            except Exception as exc:
-                print(f"[N1] send_telegram failed (logged, continuing): "
-                      f"{exc}", file=sys.stderr)
-        except Exception as exc:
-            print(f"[N1] auto_push import failed (logged, continuing): {exc}",
-                  file=sys.stderr)
+    do_auto_push(status, go_nogo, metric, pruning, extrapolated,
+                 measured_sec_per_item, truncation_rate, gpu_hours_used,
+                 n_scored, errors)
     print(f"[N1] {utcnow()} — N1 finished ({status}, {go_nogo}).")
-    return 0
+    # A pilot that scored nothing produced no extrapolation: exit
+    # non-zero so Kaggle / the caller cannot mistake it for a pass.
+    return 1 if extrapolated is None else 0
 
 
 if __name__ == "__main__":
