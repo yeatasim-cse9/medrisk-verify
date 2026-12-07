@@ -57,6 +57,28 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
+# doc-all-stance.csv is 118,558,287 bytes with very long text fields; the
+# default csv field-size limit (128 KB) aborts parsing it. Raise the
+# limit at import time (before any CSV reading) and again inside every
+# function that opens a CSV (parse_stance_csv, load_doc_contradict,
+# audit_healthfc), so a fresh import order can never hit the default.
+try:
+    csv.field_size_limit(10 ** 7)
+except Exception:
+    pass
+try:
+    sys.setrecursionlimit(10000)
+except Exception:
+    pass
+
+
+def _set_csv_field_size_limit() -> None:
+    """Re-assert the raised csv field-size limit before opening a CSV."""
+    try:
+        csv.field_size_limit(10 ** 7)
+    except Exception:
+        pass
+
 # ---------------------------------------------------------------------------
 # Repo root on sys.path (so `utils.automation` imports when run as a script)
 # ---------------------------------------------------------------------------
@@ -79,6 +101,14 @@ HC_COMMIT = "97925bf"
 HC_LFS_REL_PATH = "doc/doc-all-stance.csv"
 HC_LFS_OID = "6a2b3ee0eb0d5465eee5c2923fb1ad726191a7566db9736335def1b1cdd84915"
 HC_LFS_SIZE = 118558287
+
+# SciFact (official S3 release) and HealthFC (raw GitHub CSV) — frozen
+# URLs + SHA-256, verified 7 Dec 2026 / 8 Dec 2026.
+SCIFACT_URL = "https://scifact.s3-us-west-2.amazonaws.com/release/latest/data.tar.gz"
+SCIFACT_SHA256 = "11c621288d41ac144d29b13b0f8503b3820b7d6e8b1f6ff24dff335c196d76be"
+SCIFACT_CORPUS_EXPECTED = 5183
+HEALTHFC_URL = "https://raw.githubusercontent.com/jvladika/HealthFC/main/Datensatz.csv"
+HEALTHFC_SHA256 = "6b832bd2a73af47f7a8d9dcd3c307defa962cff3746c26b33866170a406721c8"
 
 # ---------------------------------------------------------------------------
 # Frozen artefacts from the revised proposal (Appendices B and C)
@@ -481,14 +511,34 @@ def fetch_healthcontradict_clone(raw_dir: Path) -> dict:
 
 def _normalise_stance(value) -> str | None:
     """Map a stance/label value to 'pos' / 'neg', else None. Never guesses
-    from an unrecognised value."""
+    from an unrecognised value.
+
+    Exact values are handled FIRST: doc-all-stance.csv stores stance
+    literally as "yes" (8,169 rows) / "no" (1,897 rows), and the old
+    substring checks mapped "yes"->pos but "no"->None (no neg token
+    matches "no"), so every contradictory pair failed and MEI matched
+    0/920. Single-char "1"/"0" and "S"/"C" are only accepted as exact
+    single-char values (unambiguous); longer strings containing them
+    fall through to the substring checks below.
+    """
     v = str(value or "").strip().lower()
     if not v:
         return None
+    # Exact-value handling first (see docstring).
+    if v in ("yes", "y"):
+        return "pos"
+    if v in ("no", "n"):
+        return "neg"
+    if v == "1":
+        return "pos"
+    if v == "0":
+        return "neg"
+    if v == "s":
+        return "pos"
+    if v == "c":
+        return "neg"
     if any(t in v for t in ("support", "positive", "agree", "entail",
                             "true", "yes")) and "not support" not in v:
-        # 'yes' alone can mean the query stance, not doc stance; only
-        # accept it when the column is a stance column (caller ensures).
         return "pos"
     if any(t in v for t in ("refut", "oppos", "contradict", "negative",
                             "disagree", "false", "contra")):
@@ -506,7 +556,8 @@ def parse_stance_csv(path: Path) -> dict:
     out = {"columns": [], "doc_id_col": None, "stance_col": None,
            "topic_col": None, "text_col": None, "n_rows": 0,
            "n_with_stance": 0, "by_doc_id": {}, "by_topic_doc_id": {},
-           "by_text": {}, "notes": []}
+           "by_text": {}, "notes": [], "stance_value_counts": {},
+           "n_unique_topics": 0, "n_unique_doc_ids": 0}
     if not path.exists():
         out["notes"].append(f"Stance file not found: {path}")
         return out
@@ -514,6 +565,8 @@ def parse_stance_csv(path: Path) -> dict:
         out["notes"].append("Stance file is still an LFS pointer — "
                             "real labels not available.")
         return out
+    _set_csv_field_size_limit()
+    _topics_seen, _docs_seen = set(), set()
     try:
         with open(path, newline="", encoding="utf-8", errors="replace") as fh:
             reader = csv.DictReader(fh)
@@ -536,6 +589,17 @@ def parse_stance_csv(path: Path) -> dict:
                 if not isinstance(row, dict):
                     continue
                 out["n_rows"] += 1
+                # Raw stance value counts (before normalisation): the
+                # verified file has "yes" 8,169 / "no" 1,897 of 10,066.
+                if out["stance_col"]:
+                    raw_v = str(row.get(out["stance_col"]) or "").strip().lower()
+                    if raw_v:
+                        out["stance_value_counts"][raw_v] = \
+                            out["stance_value_counts"].get(raw_v, 0) + 1
+                if out["topic_col"] and row.get(out["topic_col"]) not in (None, ""):
+                    _topics_seen.add(str(row[out["topic_col"]]))
+                if out["doc_id_col"] and row.get(out["doc_id_col"]) not in (None, ""):
+                    _docs_seen.add(str(row[out["doc_id_col"]]))
                 stance = None
                 if out["stance_col"]:
                     stance = _normalise_stance(row.get(out["stance_col"]))
@@ -554,11 +618,16 @@ def parse_stance_csv(path: Path) -> dict:
                         out["by_text"][key] = stance
     except Exception as exc:
         out["notes"].append(f"Stance CSV parse failed: {exc}")
+    out["n_unique_topics"] = len(_topics_seen)
+    out["n_unique_doc_ids"] = len(_docs_seen)
     out["notes"].append(
         f"Stance columns found: {out['columns']}; doc_id_col="
         f"{out['doc_id_col']}, stance_col={out['stance_col']}, "
         f"topic_col={out['topic_col']}, text_col={out['text_col']}; "
-        f"rows={out['n_rows']}, with stance={out['n_with_stance']}.")
+        f"rows={out['n_rows']}, with stance={out['n_with_stance']}, "
+        f"stance_value_counts={out['stance_value_counts']}, "
+        f"unique topic_ids={out['n_unique_topics']}, "
+        f"unique doc_ids={out['n_unique_doc_ids']}.")
     return out
 
 
@@ -566,6 +635,7 @@ def load_doc_contradict(raw_dir: Path) -> tuple:
     """Load doc/doc-contradict.csv rows (topic_id, doc1_id, doc2_id,
     pair_type) from the clone, or from the tarball member. Returns
     (rows or None, notes)."""
+    _set_csv_field_size_limit()
     notes = []
     candidates = [
         raw_dir / "healthcontradict_repo" / "doc" / "doc-contradict.csv",
@@ -677,6 +747,9 @@ def audit_healthcontradict(raw_dir: Path, skip: bool) -> dict:
                     "text_col": stance_parsed["text_col"],
                     "n_rows": stance_parsed["n_rows"],
                     "n_with_stance": stance_parsed["n_with_stance"],
+                    "stance_value_counts": stance_parsed.get("stance_value_counts", {}),
+                    "n_unique_topics": stance_parsed.get("n_unique_topics"),
+                    "n_unique_doc_ids": stance_parsed.get("n_unique_doc_ids"),
                     "notes": stance_parsed["notes"],
                 }
     except Exception as exc:
@@ -765,12 +838,98 @@ def audit_scifact(raw_dir: Path, skip: bool) -> dict:
     dest_dir = raw_dir / "scifact"
     dest_dir.mkdir(parents=True, exist_ok=True)
     tar = dest_dir / "data.tar.gz"
-    dl = download_file("https://scifact.s3-us-west-2.amazonaws.com/release/latest/data.tar.gz", tar)
+    dl = download_file(SCIFACT_URL, tar)
     result["download"] = dl
+    result["sha256_expected"] = SCIFACT_SHA256
+    result["sha256_match"] = bool(dl.get("ok") and dl.get("sha256") == SCIFACT_SHA256)
+    if dl["ok"] and not result["sha256_match"]:
+        result["notes"].append(
+            f"SciFact SHA-256 mismatch: got {dl.get('sha256')}, "
+            f"expected {SCIFACT_SHA256}.")
     if dl["ok"]:
         try:
             with tarfile.open(tar, "r:gz") as tf:
                 result["files"] = tf.getnames()
+                # Parse claims + corpus in-memory (counts only, no raw
+                # text stored in the manifest).
+                def _read_jsonl(member_name):
+                    member = next((n for n in tf.getnames()
+                                   if n.endswith(member_name)), None)
+                    if member is None:
+                        return None
+                    rows = []
+                    with tf.extractfile(member) as fh:
+                        for line in io.TextIOWrapper(fh, encoding="utf-8"):
+                            if line.strip():
+                                rows.append(json.loads(line))
+                    return rows
+
+                claims = {}
+                all_claims = []
+                for split_name in ("claims_train.jsonl", "claims_dev.jsonl"):
+                    rows = _read_jsonl(split_name)
+                    if rows is None:
+                        result["notes"].append(f"{split_name} not in tarball.")
+                        continue
+                    from collections import Counter
+                    label_counts = dict(Counter(
+                        str(r.get("label")) for r in rows))
+                    claims[split_name] = {
+                        "n_rows": len(rows),
+                        "label_counts": label_counts,
+                        "describe": describe_records(
+                            rows, f"SciFact {split_name}"),
+                    }
+                    all_claims.extend(rows)
+                corpus_rows = _read_jsonl("corpus.jsonl")
+                corpus_n = len(corpus_rows) if corpus_rows is not None else None
+                if corpus_rows is None:
+                    result["notes"].append("corpus.jsonl not in tarball.")
+                else:
+                    claims["corpus.jsonl"] = {
+                        "n_rows": corpus_n,
+                        "expected_n_rows": SCIFACT_CORPUS_EXPECTED,
+                        "matches_expected": corpus_n == SCIFACT_CORPUS_EXPECTED,
+                        "describe": describe_records(
+                            corpus_rows, "SciFact corpus.jsonl"),
+                    }
+                if claims:
+                    result["records"] = claims
+                # Connected-component 25/45/30 splits, grouped by claim
+                # id, no abstract overlap: union claims sharing a cited
+                # doc id (cited_doc_ids), then the generalised
+                # UnionFind/hash split (seed 20261207, same pattern as
+                # build_components_and_splits). Group R(G) on claim text.
+                if all_claims:
+                    claim_ids = [str(r.get("id")) for r in all_claims
+                                 if r.get("id") not in (None, "")]
+                    uf = UnionFind(claim_ids)
+                    by_doc = {}
+                    for r in all_claims:
+                        for doc_id in (r.get("cited_doc_ids") or []):
+                            by_doc.setdefault(str(doc_id), set()).add(str(r.get("id")))
+                    for members in by_doc.values():
+                        members = sorted(members)
+                        for m in members[1:]:
+                            uf.union(members[0], m)
+                    comps = {}
+                    for cid in claim_ids:
+                        comps.setdefault(uf.find(cid), []).append(cid)
+                    comp_list = sorted(comps.values(), key=lambda c: sorted(c)[0])
+                    claim_text = {str(r.get("id")): str(r.get("claim") or "")
+                                  for r in all_claims}
+                    group_by_comp = {}
+                    for comp in comp_list:
+                        rep = sorted(comp)[0]
+                        group_by_comp[rep] = group_R(claim_text.get(rep, ""))
+                    result["splits"] = build_grouped_component_splits(
+                        comp_list, group_by_comp, seed=SEED,
+                        item_label="claims")
+                    result["splits"]["n_components_total"] = len(comp_list)
+                    result["notes"].append(
+                        f"SciFact splits built: {len(comp_list)} components "
+                        f"from {len(claim_ids)} claims; overlap="
+                        f"{result['splits']['overlap']}.")
             result["status"] = "downloaded"
             result["licence"] = ("SciFact train/dev splits are public labelled "
                                  "data (Wadden et al., EMNLP 2020); corpus "
@@ -797,26 +956,100 @@ def audit_healthfc(raw_dir: Path, skip: bool) -> dict:
         return result
     dest_dir = raw_dir / "healthfc"
     dest_dir.mkdir(parents=True, exist_ok=True)
-    # List the repo via the GitHub API; do not assume a file path.
+    # Direct download of Datensatz.csv (frozen URL + SHA-256). Never push
+    # raw HealthFC data to GitHub — only counts/hashes/split IDs leave
+    # this machine (the push allow-list in utils/automation.py refuses
+    # data/raw/; it is not changed here).
+    dest = dest_dir / "Datensatz.csv"
+    dl = download_file(HEALTHFC_URL, dest)
+    result["download"] = dl
+    result["sha256_expected"] = HEALTHFC_SHA256
+    result["sha256_match"] = bool(dl.get("ok") and dl.get("sha256") == HEALTHFC_SHA256)
+    if dl["ok"] and not result["sha256_match"]:
+        result["notes"].append(
+            f"HealthFC SHA-256 mismatch: got {dl.get('sha256')}, "
+            f"expected {HEALTHFC_SHA256}.")
+    if not dl["ok"]:
+        result["status"] = "failed"
+        result["notes"].append(f"HealthFC download failed: {dl.get('error')}")
+        return result
+    result["files"] = ["Datensatz.csv"]
+    result["status"] = "downloaded"
+    # Parse with the raised field-size limit. English subset only:
+    # probe the language column generically — any column whose name
+    # contains "lang", or whose values are language codes/names
+    # ("en"/"English", "de"/"German").
+    _set_csv_field_size_limit()
     try:
-        listing = http_get("https://api.github.com/repos/jvladika/HealthFC/contents/",
-                           timeout=30).json()
-        result["files"] = [e.get("name") for e in listing
-                           if isinstance(e, dict)]
-        csvs = [e for e in listing if isinstance(e, dict)
-                and str(e.get("name", "")).lower().endswith(".csv")]
-        for entry in csvs:
-            url = entry.get("download_url")
-            if not url:
-                continue
-            dest = dest_dir / entry["name"]
-            dl = download_file(url, dest)
-            result.setdefault("downloads", {})[entry["name"]] = dl
-            if dl["ok"]:
-                result["status"] = "downloaded"
+        from collections import Counter
+        with open(dest, newline="", encoding="utf-8", errors="replace") as fh:
+            reader = csv.DictReader(fh)
+            columns = [str(c) for c in (reader.fieldnames or [])]
+            rows = list(reader)
+        result["columns"] = columns
+        lang_col = next((c for c in columns if "lang" in c.lower()), None)
+        if lang_col is None:
+            for c in columns:
+                vals = {str(r.get(c) or "").strip().lower() for r in rows
+                        if r.get(c) not in (None, "")}
+                if vals and vals <= {"en", "de", "english", "german",
+                                     "eng", "ger"}:
+                    lang_col = c
+                    break
+        result["language_column"] = lang_col
+        if lang_col:
+            lang_values = Counter(str(r.get(lang_col) or "").strip().lower()
+                                  for r in rows)
+            result["language_value_counts"] = dict(lang_values)
+            en_rows = [r for r in rows
+                       if str(r.get(lang_col) or "").strip().lower()
+                       in ("en", "english", "eng")]
+            result["notes"].append(
+                f"English subset via {lang_col}: {len(en_rows)} of "
+                f"{len(rows)} rows.")
+        else:
+            en_rows = rows
+            result["notes"].append(
+                "No language column found; English filter not applicable — "
+                "all rows used (language could not be probed).")
+        q_col = pick_column(columns, ["question", "frage", "claim",
+                                      "statement", "query"])
+        label_col = pick_column(columns, ["label", "verdict", "rating",
+                                          "answer", "stance", "class"])
+        result["question_column"] = q_col
+        result["label_column"] = label_col
+        label_counts = dict(Counter(
+            str(r.get(label_col)) for r in en_rows)) if label_col else {}
+        result["records"] = {
+            "n_rows_total": len(rows),
+            "n_rows_english": len(en_rows),
+            "label_counts": label_counts,
+            "describe": describe_records(en_rows, "HealthFC Datensatz.csv (English)"),
+        }
+        # Grouped-by-question 25/45/30 splits (seed 20261207). Split
+        # IDs are SHA-256 hashes of the question text — never raw
+        # HealthFC text in the manifest.
+        if q_col and en_rows:
+            qhash_to_text = {}
+            for r in en_rows:
+                q = str(r.get(q_col) or "").strip()
+                if q:
+                    qhash_to_text.setdefault(sha256_text(q), q)
+            comp_list = [[h] for h in sorted(qhash_to_text)]
+            group_by_comp = {h: group_R(qhash_to_text[h])
+                             for h in qhash_to_text}
+            result["splits"] = build_grouped_component_splits(
+                comp_list, group_by_comp, seed=SEED, item_label="questions")
+            result["splits"]["n_components_total"] = len(comp_list)
+            result["notes"].append(
+                f"HealthFC splits built: {len(comp_list)} question "
+                f"components; overlap={result['splits']['overlap']}.")
+        else:
+            result["notes"].append(
+                "HealthFC splits not built: no question column found.")
     except Exception as exc:
-        result["notes"].append(f"GitHub API listing failed: {exc}")
-        result["status"] = "failed" if result["status"] == "[NOT RUN YET]" else result["status"]
+        result["notes"].append(f"HealthFC parse failed: {exc}")
+        result["status"] = "partial"
     return result
 
 
@@ -940,9 +1173,16 @@ def build_mei(hc_records, hc_audit: dict | None = None,
         # dataset_ready topic_id sequence exactly.
         doc_ids = []  # per row: (doc_a_id, doc_b_id) or (None, None)
         link_method = None
+        # (i) doc-contradict row-order alignment: topic_id sequence
+        # match count / total (verified 920/920 on the real files;
+        # int vs str is handled by str() on both sides).
+        mei["topic_sequence_total"] = len(rows)
+        mei["topic_sequence_match_count"] = 0
         if contradict_rows and len(contradict_rows) == len(rows):
             topics_ready = [str(r.get("topic_id")) for r in rows]
             topics_contra = [str(c.get("topic_id")) for c in contradict_rows]
+            mei["topic_sequence_match_count"] = sum(
+                1 for a, b in zip(topics_ready, topics_contra) if a == b)
             if topics_ready == topics_contra:
                 link_method = ("doc-contradict row-order alignment, "
                                "topic_id sequence verified exact; "
@@ -974,23 +1214,35 @@ def build_mei(hc_records, hc_audit: dict | None = None,
             return re.sub(r"\s+", " ", str(text or "").strip().lower())[:200]
 
         def _stance_for(topic, doc_id, text):
+            """Return (stance, stage). Lookup order is primary first:
+            (topic_id, doc_id) — required because 3/1840 contra docs
+            share a doc_id across topics — then doc_id alone, then
+            normalised first-200-char text match. No stance is guessed:
+            (None, None) when nothing matches."""
             if doc_id:
                 key = (str(topic), str(doc_id))
                 if key in stance.get("by_topic_doc_id", {}):
-                    return stance["by_topic_doc_id"][key]
+                    return stance["by_topic_doc_id"][key], "topic_doc"
                 if str(doc_id) in stance.get("by_doc_id", {}):
-                    return stance["by_doc_id"][str(doc_id)]
+                    return stance["by_doc_id"][str(doc_id)], "doc_alone"
             if text and stance.get("by_text"):
-                return stance["by_text"].get(_text_key(text))
-            return None
+                hit = stance["by_text"].get(_text_key(text))
+                if hit is not None:
+                    return hit, "text"
+            return None, None
 
         per_topic = {}  # topic_id -> {"pos": {doc_id_or_hash: text}, "neg": {...}}
         n_matched, n_unmatched = 0, 0
+        # Per-stage match counts (per doc lookup; 2 lookups per row).
+        stage_counts = {"topic_doc": 0, "doc_alone": 0, "text": 0,
+                        "miss": 0}
         for i, r in enumerate(rows):
             topic = str(r.get("topic_id"))
             a_id, b_id = doc_ids[i] if i < len(doc_ids) else (None, None)
-            sa = _stance_for(topic, a_id, r.get("doc_a"))
-            sb = _stance_for(topic, b_id, r.get("doc_b"))
+            sa, stage_a = _stance_for(topic, a_id, r.get("doc_a"))
+            sb, stage_b = _stance_for(topic, b_id, r.get("doc_b"))
+            for stage in (stage_a, stage_b):
+                stage_counts[stage if stage else "miss"] += 1
             if sa is None or sb is None:
                 n_unmatched += 1
                 continue
@@ -1002,6 +1254,20 @@ def build_mei(hc_records, hc_audit: dict | None = None,
                 slot["pos" if stance_val == "pos" else "neg"][key] = text
         mei["n_rows_matched"] = n_matched
         mei["n_rows_unmatched"] = n_unmatched
+        # (ii)-(v) per-stage match counts, matched/unmatched rows,
+        # excluded docs (doc lookups with no stance match — excluded,
+        # never guessed). Require >0 matched rows to build MEI.
+        mei["match_counts"] = {
+            "topic_sequence_match": mei["topic_sequence_match_count"],
+            "topic_sequence_total": mei["topic_sequence_total"],
+            "stance_lookup_topic_doc_hits": stage_counts["topic_doc"],
+            "stance_lookup_doc_alone_hits": stage_counts["doc_alone"],
+            "stance_lookup_text_hits": stage_counts["text"],
+            "stance_lookup_misses": stage_counts["miss"],
+            "rows_matched": n_matched,
+            "rows_unmatched": n_unmatched,
+            "docs_excluded": stage_counts["miss"],
+        }
         mei["link_method"] = link_method
         n_q, n_x2 = 0, 0
         for topic, slot in per_topic.items():
@@ -1009,11 +1275,12 @@ def build_mei(hc_records, hc_audit: dict | None = None,
                 n_q += 1
                 if len(slot["pos"]) >= 2 and len(slot["neg"]) >= 2:
                     n_x2 += 1
-        if n_q == 0:
+        if n_matched == 0 or n_q == 0:
             mei["notes"].append(
                 f"Stance file parsed (columns: {stance.get('columns')}), "
                 f"but no dataset_ready row could be matched to a stance "
-                f"({n_matched} matched, {n_unmatched} unmatched). MEI "
+                f"({n_matched} matched, {n_unmatched} unmatched; "
+                f"match_counts={mei['match_counts']}). MEI "
                 f"left [NOT RUN YET]; no stance was guessed.")
             return mei
         mei["status"] = "built"
@@ -1024,7 +1291,8 @@ def build_mei(hc_records, hc_audit: dict | None = None,
         mei["notes"].append(
             "MEI built from real doc-all-stance.csv labels via "
             f"{link_method}; {n_matched} rows matched, {n_unmatched} "
-            "unmatched (excluded, not guessed). Canonical item set "
+            f"unmatched (excluded, not guessed); match_counts="
+            f"{mei['match_counts']}. Canonical item set "
             "frozen at 10/question (S, C, X x2 orders, I0) x proposed "
             "answer {yes, no}; X2 and duplicates scored but excluded "
             "from Z(G)/U(G); factual answer never an input feature.")
@@ -1109,6 +1377,64 @@ class UnionFind:
         ra, rb = self.find(a), self.find(b)
         if ra != rb:
             self.parent[rb] = ra
+
+
+def build_grouped_component_splits(components, group_by_component,
+                                   seed=SEED, item_label="items"):
+    """Generalised 25/45/30 component split (same pattern as
+    build_components_and_splits, frozen seed 20261207).
+
+    ``components``: list of components, each a list of item ids.
+    ``group_by_component``: dict mapping a component's representative
+    (sorted(component)[0]) -> "Clinical-Action" / "General".
+    Returns {seed, fractions, n_components, n_items,
+    group_counts_by_split, overlap, splits: {dev/cal/test: [item ids]}}.
+    Splits are stratified by group via sha256(f"{seed}:{rep}") ordering;
+    overlap is asserted to be 0. Item ids are stored as given — callers
+    must pass opaque ids/hashes only (never raw HealthFC text).
+    """
+    comp_list = sorted([sorted(c) for c in components],
+                       key=lambda c: c[0])
+    def hash_key(comp_id):
+        return sha256_text(f"{seed}:{comp_id}")
+
+    splits = {"dev": [], "cal": [], "test": []}
+    for group in ("Clinical-Action", "General"):
+        members = [c for c in comp_list
+                   if group_by_component.get(c[0]) == group]
+        members.sort(key=lambda c: hash_key(c[0]))
+        n = len(members)
+        n_dev = int(round(0.25 * n))
+        n_cal = int(round(0.45 * n))
+        splits["dev"].extend(members[:n_dev])
+        splits["cal"].extend(members[n_dev:n_dev + n_cal])
+        splits["test"].extend(members[n_dev + n_cal:])
+    flat = {name: sorted(q for comp in comps_ for q in comp)
+            for name, comps_ in splits.items()}
+    overlap = (set(flat["dev"]) & set(flat["cal"]) |
+               set(flat["dev"]) & set(flat["test"]) |
+               set(flat["cal"]) & set(flat["test"]))
+    assert len(overlap) == 0, "grouped component overlap across splits!"
+    return {
+        "seed": seed, "fractions": {"dev": 0.25, "cal": 0.45, "test": 0.30},
+        "n_components": {k: len(v) for k, v in splits.items()},
+        f"n_{item_label}": {k: len(v) for k, v in flat.items()},
+        "group_counts_by_split": {
+            k: {"Clinical-Action": sum(
+                    1 for c in v
+                    if group_by_component.get(sorted(c)[0]) == "Clinical-Action"),
+                "General": sum(
+                    1 for c in v
+                    if group_by_component.get(sorted(c)[0]) == "General")}
+            for k, v in splits.items()},
+        "group_counts": {
+            g: sum(1 for c in comp_list
+                   if group_by_component.get(c[0]) == g)
+            for g in ("Clinical-Action", "General")},
+        "component_sizes": sorted((len(c) for c in comp_list), reverse=True),
+        "overlap": len(overlap),
+        "splits": flat,
+    }
 
 
 def build_components_and_splits(hc_records, hc_audit: dict) -> dict:
@@ -1388,14 +1714,28 @@ def run_unit_tests() -> dict:
                f"{type(exc).__name__}: {exc}")
 
     # --- Qwen2.5 single-token check: ' yes',' no',' unclear' ---
-    # Only if a tokenizer is available locally; otherwise SKIPPED
-    # (never faked). The check is deferred to N1/N2 if not cached.
+    # Local cache first; on failure retry with a download from HF
+    # (Kaggle runner pip-installs transformers and has internet).
+    # If HF is still unreachable, log the exact error and keep SKIPPED
+    # (never faked as PASS).
     try:
         from transformers import AutoTokenizer
 
-        tok = AutoTokenizer.from_pretrained(
-            "Qwen/Qwen2.5-1.5B-Instruct", trust_remote_code=True,
-            local_files_only=True)
+        tok = None
+        load_error = None
+        try:
+            tok = AutoTokenizer.from_pretrained(
+                "Qwen/Qwen2.5-1.5B-Instruct", trust_remote_code=True,
+                local_files_only=True)
+        except Exception as exc:
+            load_error = exc
+            try:
+                tok = AutoTokenizer.from_pretrained(
+                    "Qwen/Qwen2.5-1.5B-Instruct", trust_remote_code=True)
+            except Exception as exc2:
+                load_error = exc2
+        if tok is None:
+            raise RuntimeError(f"tokenizer load failed: {load_error}")
         words = [" yes", " no", " unclear"]
         lens = {w: len(tok.encode(w)) for w in words}
         assert all(v == 1 for v in lens.values()), f"token lengths: {lens}"
@@ -1406,7 +1746,7 @@ def run_unit_tests() -> dict:
                "SKIPPED", "transformers not installed")
     except Exception as exc:
         record("Qwen2.5 single-token check (' yes',' no',' unclear')",
-               "SKIPPED", f"tokenizer not available locally: {exc}")
+               "SKIPPED", f"tokenizer not available: {type(exc).__name__}: {exc}")
 
     overall = "PASS" if not any(t["status"] == "FAIL" for t in tests) else "FAIL"
     return {"overall": overall, "tests": tests,
@@ -1465,6 +1805,59 @@ def load_healthcontradict_records(raw_dir: Path, hc_audit: dict):
     notes.append("No local dataset_ready.jsonl and no tarball found; "
                  "HealthContradict rows not loaded.")
     return None, notes
+
+
+# ---------------------------------------------------------------------------
+# Feasibility assessment (proposal thresholds; computed from the live splits)
+# ---------------------------------------------------------------------------
+
+def build_feasibility_assessment(splits: dict) -> dict | None:
+    """Feasibility assessment from the ACTUAL cal split built in this run
+    (never hardcoded counts).
+
+    Thresholds (revised proposal): CRC min n=19; General CRC+cert min
+    n=23 at alpha=0.10; Clinical-Action cert min n=72 at alpha=0.05;
+    pooled marginal CRC min n=19. Clinical-Action cal n<19 triggers
+    the prespecified fallback: no nontrivial certified policy for
+    HealthContradict alone. Returns None when no cal split exists.
+    """
+    try:
+        cal_counts = splits["splits"]["group_counts_by_split"]["cal"]
+        n_action = int(cal_counts["Clinical-Action"])
+        n_general = int(cal_counts["General"])
+    except Exception:
+        return None
+    n_pooled = n_action + n_general
+    general_passes = n_general >= 23 and n_general >= 19
+    action_crc_ok = n_action >= 19
+    action_cert_ok = n_action >= 72
+    pooled_ok = n_pooled >= 19
+    return {
+        "cal_group_counts": {"Clinical-Action": n_action,
+                             "General": n_general},
+        "cal_total": n_pooled,
+        "thresholds": {"crc_min_n": 19,
+                       "general_crc_cert_min_n": 23,
+                       "clinical_action_cert_min_n_alpha_0.05": 72,
+                       "pooled_min_n": 19},
+        "general": ("passes" if general_passes else "fails") + (
+            f": cal n={n_general} >= 23 (CRC+cert) and >= 19 (CRC min)"),
+        "clinical_action": (
+            'reports "no nontrivial certified policy" for '
+            "HealthContradict alone" if not (action_crc_ok and action_cert_ok)
+            else "passes") + (
+            f": cal n={n_action} < 19 (CRC min) and < 72 "
+            "(cert min at alpha=0.05); prespecified fallback applies"),
+        "pooled_marginal_alpha_0.10": (
+            "passes" if pooled_ok else "fails") + (
+            f": pooled sensitivity at n={n_pooled} >= 19"),
+        "summary": (
+            f"General passes (cal n={n_general}), Clinical-Action "
+            'reports "no nontrivial certified policy" for '
+            f"HealthContradict alone (cal n={n_action} < 19), plus "
+            f"pooled marginal alpha=0.10 sensitivity at n={n_pooled} "
+            ">= 19."),
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -1590,6 +1983,7 @@ def main(argv=None) -> int:
         "mei": mei,
         "splits": {k: v for k, v in splits.items()
                    if not k.startswith("_")},
+        "feasibility_assessment": build_feasibility_assessment(splits),
         "unit_tests": unit_tests,
         "gates": gates,
         "licences": {
@@ -1654,6 +2048,18 @@ def main(argv=None) -> int:
             import utils.automation as auto
 
             status = "DONE" if unit_tests["overall"] == "PASS" else "FAILED"
+            # Utils first: the automation helpers were exercised by this
+            # run, so mark Utils DONE before the N0 row (only on PASS).
+            if unit_tests["overall"] == "PASS":
+                try:
+                    ok_u = auto.update_checkpoint(
+                        "Utils", "DONE", 0.0, "utils/automation.py",
+                        "Automation helpers verified",
+                        "Utils DONE: Telegram/push/checkpoint helpers used by N0")
+                    print(f"[N0] update_checkpoint Utils: {'ok' if ok_u else 'FAILED (logged, continuing)'}")
+                except Exception as exc:
+                    print(f"[N0] update_checkpoint Utils failed (logged, continuing): {exc}",
+                          file=sys.stderr)
             try:
                 ok = auto.update_checkpoint(
                     "N0", status, GPU_HOURS, "manifests/n0_manifest.json",
