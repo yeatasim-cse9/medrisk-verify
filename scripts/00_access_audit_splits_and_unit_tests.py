@@ -343,8 +343,9 @@ def pick_column(columns, candidates):
 
 def audit_healthcontradict(raw_dir: Path, skip: bool) -> dict:
     result = {
-        "source": "tinaboya/HealthContradict (HF datasets + "
-                  "github.com/tinaboya/HealthContradict, commit 97925bf)",
+        "source": "github.com/tinaboya/HealthContradict, commit 97925bf "
+                  "(NOT on Hugging Face Hub — verified 7 Dec 2026; "
+                  "GitHub repo is the only source)",
         "status": "[NOT RUN YET]", "licence": None, "records": None,
         "files": [], "notes": [],
     }
@@ -353,14 +354,14 @@ def audit_healthcontradict(raw_dir: Path, skip: bool) -> dict:
         return result
     dest_dir = raw_dir / "healthcontradict"
     dest_dir.mkdir(parents=True, exist_ok=True)
-    # (a) HF dataset API record (revision / files actually present).
-    try:
-        info = http_get("https://huggingface.co/api/datasets/tinaboya/HealthContradict",
-                        timeout=30).json()
-        result["hf_api"] = {"id": info.get("id"),
-                            "siblings": [s.get("rfilename") for s in info.get("siblings", [])]}
-    except Exception as exc:
-        result["notes"].append(f"HF API lookup failed: {exc}")
+    # (a) HealthContradict is NOT on the Hugging Face Hub
+    # (verified 7 Dec 2026: no tinaboya/HealthContradict dataset).
+    # There is no HF API record or load_dataset path for it; the
+    # GitHub repo below is the only source. Do not re-add an HF path.
+    result["hf_not_on_hub"] = True
+    result["notes"].append(
+        "HealthContradict is NOT on Hugging Face Hub (verified "
+        "7 Dec 2026); HF lookup/load removed — GitHub repo only.")
     # (b) GitHub repo tarball at the frozen commit (licence check lives here).
     tar = dest_dir / "HealthContradict-97925bf.tar.gz"
     dl = download_file("https://codeload.github.com/tinaboya/HealthContradict/tar.gz/97925bf",
@@ -390,28 +391,78 @@ def audit_healthcontradict(raw_dir: Path, skip: bool) -> dict:
         result["licence"] = ("NO LICENSE file in public repo (proposal §3, "
                              "7 Dec 2026) — no redistribution")
         result["status"] = "failed"
-    # (c) HF datasets load, if the package is available.
-    try:
-        from datasets import load_dataset
-
-        ds = load_dataset("tinaboya/HealthContradict")
-        result["hf_splits"] = {k: len(v) for k, v in ds.items()}
-        first = next(iter(ds.values()))
-        result["records"] = describe_records(first, "HealthContradict")
-        result["status"] = "downloaded"
-    except ImportError:
-        result["notes"].append("`datasets` package not installed — HF load "
-                               "skipped; install datasets to load rows "
-                               "(Kaggle runner pip-installs it).")
-    except Exception as exc:
-        result["notes"].append(f"HF load_dataset failed: {exc}")
+    # (c) Read dataset_ready.jsonl from the tarball (in-memory, JSONL
+    # text only) and log the ACTUAL schema. Verified schema (7 Dec 2026,
+    # sparse clone of commit 97925bf): dataset_ready.jsonl has 920 rows
+    # with keys instance_id, topic_id, query, query_stance, doc_a, doc_b;
+    # 81 unique queries / topic_ids; query_stance no=676 (73.5%),
+    # yes=244. doc-contradict.csv has columns topic_id, doc1_id,
+    # doc2_id, pair_type (920 rows, all "contradiction").
+    # BLOCKER, recorded not guessed: dataset_ready.jsonl labels NEITHER
+    # doc_a NOR doc_b with a per-doc stance, so S/C (d+ / d-) cannot be
+    # formed from it alone. Per-doc stance labels live in
+    # doc-all-stance.csv, which is a 118,558,287-byte Git-LFS object
+    # (a plain clone/tarball holds only its LFS pointer). Until that
+    # file is fetched (git lfs pull), MEI S/C stays [NOT RUN YET];
+    # splits (which need only query/topic_id) can still be built.
+    # A plain `git clone` of the repo is NOT attempted by this script:
+    # cloning that repo was held for explicit user confirmation after
+    # an execution-risk review on 7 Dec 2026.
+    result["expected_schema"] = {
+        "dataset_ready.jsonl": {
+            "n_rows": 920,
+            "columns": ["instance_id", "topic_id", "query",
+                        "query_stance", "doc_a", "doc_b"],
+            "n_unique_queries": 81, "n_unique_topic_ids": 81,
+            "query_stance": {"no": 676, "yes": 244}},
+        "doc/doc-contradict.csv": {
+            "columns": ["topic_id", "doc1_id", "doc2_id", "pair_type"],
+            "n_rows": 920},
+        "doc/doc-all-stance.csv": {
+            "note": "Git-LFS object, 118558287 bytes; plain clone/tarball "
+                    "holds only the LFS pointer — per-doc stance labels "
+                    "unavailable without git lfs pull"},
+    }
+    if dl.get("ok"):
+        try:
+            with tarfile.open(tar, "r:gz") as tf:
+                names = tf.getnames()
+                member = next((n for n in names
+                               if n.endswith("dataset/dataset_ready.jsonl")),
+                              None)
+                if member is None:
+                    result["notes"].append(
+                        "dataset_ready.jsonl not found in tarball; "
+                        f"members: {names[:10]}")
+                else:
+                    rows = []
+                    with tf.extractfile(member) as fh:
+                        for line in io.TextIOWrapper(fh, encoding="utf-8"):
+                            line = line.strip()
+                            if line:
+                                rows.append(json.loads(line))
+                    result["records"] = describe_records(
+                        rows, "HealthContradict dataset_ready.jsonl")
+                    result["n_rows"] = len(rows)
+                    result["status"] = "downloaded"
+                doc_member = next((n for n in names
+                                   if n.endswith("doc/doc-contradict.csv")),
+                                  None)
+                if doc_member is not None:
+                    with tf.extractfile(doc_member) as fh:
+                        header = next(io.TextIOWrapper(
+                            fh, encoding="utf-8")).strip()
+                    result["doc_contradict_header"] = header
+        except Exception as exc:
+            result["notes"].append(
+                f"tarball dataset_ready.jsonl read failed: {exc}")
     return result
 
 
 def audit_scifact(raw_dir: Path, skip: bool) -> dict:
     result = {
         "source": "official S3 data.tar.gz "
-                  "(https://ai2-public-datasets.s3.amazonaws.com/scifact/data.tar.gz)",
+                  "(https://scifact.s3-us-west-2.amazonaws.com/release/latest/data.tar.gz)",
         "status": "[NOT RUN YET]", "licence": None, "records": None,
         "files": [], "notes": [],
     }
@@ -421,7 +472,7 @@ def audit_scifact(raw_dir: Path, skip: bool) -> dict:
     dest_dir = raw_dir / "scifact"
     dest_dir.mkdir(parents=True, exist_ok=True)
     tar = dest_dir / "data.tar.gz"
-    dl = download_file("https://ai2-public-datasets.s3.amazonaws.com/scifact/data.tar.gz", tar)
+    dl = download_file("https://scifact.s3-us-west-2.amazonaws.com/release/latest/data.tar.gz", tar)
     result["download"] = dl
     if dl["ok"]:
         try:
@@ -551,6 +602,24 @@ def build_mei(hc_records, hc_audit: dict) -> dict:
         return mei
 
     q_col = pick_column(columns, ["question_id", "question", "query", "claim"])
+    # HealthContradict dataset_ready.jsonl schema (verified 7 Dec 2026):
+    # keys instance_id, topic_id, query, query_stance, doc_a, doc_b.
+    # It labels NEITHER doc_a NOR doc_b with a per-doc stance, so S/C
+    # (d+ / d-) cannot be formed from it alone — per-doc stance labels
+    # live in doc-all-stance.csv, a 118 MB Git-LFS object. Do NOT guess
+    # which doc supports and which opposes; record the blocker and
+    # leave MEI [NOT RUN YET]. Splits (query/topic_id only) are built
+    # separately in build_components_and_splits.
+    if {"doc_a", "doc_b", "query"} <= {c.lower() for c in columns}:
+        mei["notes"].append(
+            "dataset_ready.jsonl schema recognised (columns: "
+            f"{columns}), but it carries NO per-doc stance column: "
+            "doc_a/doc_b stances are unlabelled. S/C (d+/d-) cannot be "
+            "formed without doc-all-stance.csv (Git-LFS, 118,558,287 "
+            "bytes; plain clone/tarball holds only its pointer). MEI "
+            "left [NOT RUN YET]; no stance was guessed.")
+        mei["columns_found"] = columns
+        return mei
     doc_col = pick_column(columns, ["document", "passage", "evidence", "text",
                                     "doc_text", "context"])
     stance_col = pick_column(columns, ["stance", "label", "stance_label",
@@ -937,6 +1006,57 @@ def run_unit_tests() -> dict:
             "n_skipped": sum(1 for t in tests if t["status"] == "SKIPPED")}
 
 
+def load_healthcontradict_records(raw_dir: Path, hc_audit: dict):
+    """Load HealthContradict rows as a list of dicts, without any
+    Hugging Face call (the dataset is not on the Hub) and without
+    cloning the repo (held for explicit user confirmation, see
+    audit_healthcontradict). Sources, in order: (1) a local clone
+    layout data/raw/healthcontradict/dataset/dataset_ready.jsonl,
+    (2) data/raw/healthcontradict/dataset_ready.jsonl, (3) the
+    dataset_ready.jsonl member inside the downloaded GitHub tarball
+    (read in-memory, JSONL text only). Returns (rows or None, notes).
+    """
+    notes = []
+    candidates = [
+        raw_dir / "healthcontradict" / "dataset" / "dataset_ready.jsonl",
+        raw_dir / "healthcontradict" / "dataset_ready.jsonl",
+    ]
+    for path in candidates:
+        if path.exists():
+            try:
+                rows = [json.loads(line) for line in
+                        path.read_text(encoding="utf-8").splitlines()
+                        if line.strip()]
+                notes.append(f"Loaded {len(rows)} rows from {path.name}.")
+                return rows, notes
+            except Exception as exc:
+                notes.append(f"Could not read {path}: {exc}")
+    tar = raw_dir / "healthcontradict" / "HealthContradict-97925bf.tar.gz"
+    if tar.exists():
+        try:
+            with tarfile.open(tar, "r:gz") as tf:
+                member = next((n for n in tf.getnames()
+                               if n.endswith("dataset/dataset_ready.jsonl")),
+                              None)
+                if member is None:
+                    notes.append("dataset_ready.jsonl not in tarball.")
+                    return None, notes
+                rows = []
+                with tf.extractfile(member) as fh:
+                    for line in io.TextIOWrapper(fh, encoding="utf-8"):
+                        if line.strip():
+                            rows.append(json.loads(line))
+                notes.append(f"Loaded {len(rows)} rows from tarball "
+                             f"member {member}.")
+                return rows, notes
+        except Exception as exc:
+            notes.append(f"Tarball read failed: {exc}")
+            return None, notes
+    notes.append("No local dataset_ready.jsonl and no tarball found; "
+                 "HealthContradict rows not loaded.")
+    return None, notes
+
+
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
@@ -978,15 +1098,14 @@ def main(argv=None) -> int:
     medhallu = audit_medhallu(raw_dir, skip=args.skip_downloads)
 
     # Load HealthContradict records for MEI/splits if available.
+    # (No Hugging Face load: the dataset is not on the Hub.)
     hc_records = None
     if not args.skip_downloads:
-        try:
-            from datasets import load_dataset
-
-            ds = load_dataset("tinaboya/HealthContradict")
-            hc_records = next(iter(ds.values()))
-        except Exception as exc:
-            warnings.append(f"HealthContradict rows not loaded: {exc}")
+        hc_records, load_notes = load_healthcontradict_records(raw_dir, hc)
+        warnings.extend(load_notes)
+        if hc_records is None:
+            warnings.append("HealthContradict rows not loaded; MEI/splits "
+                            "left [NOT RUN YET] (see manifest notes).")
 
     # 2. MEI set.
     print("[N0] Building MEI set ...")
@@ -1092,33 +1211,52 @@ def main(argv=None) -> int:
     if args.auto_push and args.dry_run:
         print("[N0] --auto_push ignored because --dry_run is set.")
     elif args.auto_push:
+        # Each step is guarded separately: a checkpoint, push or
+        # Telegram failure is logged and the run continues with the
+        # next step — no single failure aborts the whole auto_push.
         try:
             import utils.automation as auto
 
             status = "DONE" if unit_tests["overall"] == "PASS" else "FAILED"
-            auto.update_checkpoint(
-                "N0", status, GPU_HOURS, "manifests/n0_manifest.json",
-                metric,
-                f"N0 {unit_tests['overall']}: {metric}; "
-                f"HealthContradict licence: {manifest['licences']['healthcontradict'][:120]}")
+            try:
+                ok = auto.update_checkpoint(
+                    "N0", status, GPU_HOURS, "manifests/n0_manifest.json",
+                    metric,
+                    f"N0 {unit_tests['overall']}: {metric}; "
+                    f"HealthContradict licence: {manifest['licences']['healthcontradict'][:120]}")
+                print(f"[N0] update_checkpoint: {'ok' if ok else 'FAILED (logged, continuing)'}")
+            except Exception as exc:
+                print(f"[N0] update_checkpoint failed (logged, continuing): {exc}",
+                      file=sys.stderr)
             push_paths = ["CHECKPOINT.md", "manifests/n0_manifest.json"]
             for sf in split_files:
                 rel = os.path.relpath(sf, str(REPO_ROOT))
                 if rel.startswith("manifests/"):
                     push_paths.append(rel)
-            auto.git_push_outputs(f"N0: unit tests {unit_tests['overall']} "
-                                  f"({utcnow()})", sorted(set(push_paths)))
-            auto.send_telegram(
-                "MedRisk-Verify N0 done.\n"
-                f"Unit tests: {unit_tests['overall']} "
-                f"({unit_tests['n_pass']} PASS, {unit_tests['n_fail']} FAIL, "
-                f"{unit_tests['n_skipped']} SKIPPED)\n"
-                f"Components: {splits['n_components']}\n"
-                f"Cross-split overlap: {splits['overlap']}\n"
-                "CHECKPOINT: https://github.com/yeatasim-cse9/medrisk-verify/"
-                "blob/main/CHECKPOINT.md")
+            try:
+                ok = auto.git_push_outputs(
+                    f"N0: unit tests {unit_tests['overall']} ({utcnow()})",
+                    sorted(set(push_paths)))
+                print(f"[N0] git_push_outputs: {'ok' if ok else 'FAILED (logged, continuing)'}")
+            except Exception as exc:
+                print(f"[N0] git_push_outputs failed (logged, continuing): {exc}",
+                      file=sys.stderr)
+            try:
+                ok = auto.send_telegram(
+                    "MedRisk-Verify N0 done.\n"
+                    f"Unit tests: {unit_tests['overall']} "
+                    f"({unit_tests['n_pass']} PASS, {unit_tests['n_fail']} FAIL, "
+                    f"{unit_tests['n_skipped']} SKIPPED)\n"
+                    f"Components: {splits['n_components']}\n"
+                    f"Cross-split overlap: {splits['overlap']}\n"
+                    "CHECKPOINT: https://github.com/yeatasim-cse9/medrisk-verify/"
+                    "blob/main/CHECKPOINT.md")
+                print(f"[N0] send_telegram: {'ok' if ok else 'FAILED (logged, continuing)'}")
+            except Exception as exc:
+                print(f"[N0] send_telegram failed (logged, continuing): {exc}",
+                      file=sys.stderr)
         except Exception:
-            print("[N0] auto_push failed:", file=sys.stderr)
+            print("[N0] auto_push import failed:", file=sys.stderr)
             traceback.print_exc()
     else:
         print("[N0] --auto_push not set; checkpoint/push/Telegram skipped.")
