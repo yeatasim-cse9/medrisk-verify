@@ -1,0 +1,134 @@
+{
+  "step": "N4",
+  "script": "scripts/04_medhallu_external_eval.py",
+  "repo": "yeatasim-cse9/medrisk-verify",
+  "seed": 20261207,
+  "status": "DONE",
+  "stage": "N4",
+  "frozen_config": {
+    "beta": 0.0,
+    "gamma": 0.25,
+    "tau_0": 0.4,
+    "tau_x": 0.7,
+    "eta": 0.0,
+    "zeta": 1.0,
+    "max_windows_per_source": 16,
+    "window_tokens": [
+      256,
+      512
+    ],
+    "seed": 20261207
+  },
+  "dataset": {
+    "source": "UTAustin-AIHealth/MedHallu, config pqa_labeled (MIT)",
+    "n_pairs": 1000,
+    "n_items": 2000,
+    "difficulty_counts": {
+      "medium": 636,
+      "hard": 816,
+      "easy": 548
+    },
+    "hallucination_category_counts": {
+      "Mechanism and Pathway Misattribution": 66,
+      "Incomplete Information": 424,
+      "Misinterpretation of #Question#": 1504,
+      "Methodological and Evidence Fabrication": 6
+    },
+    "pqa_artificial_loaded": false
+  },
+  "judge_prompt": "Read the knowledge below and the candidate answer. Answer using ONLY what the knowledge states. Do not use outside medical knowledge. Do not explain. Reply with exactly one word: yes, no, or unclear.\n\n{passage}",
+  "judge_prompt_note": "N4-specific judge prompt (NOT the frozen Appendix-B stance prompt): the frozen prompt scores a QUESTION against a passage; this judge scores a CANDIDATE ANSWER against knowledge. Passage = 'Knowledge:\\n{knowledge}\\n\\nCandidate answer:\\n{answer}', truncated to 1024 tokens. qwen_joint_score = corrected P('yes') after empty-context prior subtraction.",
+  "scorer": {
+    "qwen": "Qwen/Qwen2.5-1.5B-Instruct + empty-context prior subtraction",
+    "minicheck": "lytang/MiniCheck-Flan-T5-Large",
+    "mrv": "frozen N2-v3 profile (n2.score_qwen_prior + n2.profile_q), response-level + sentence decomposition (min q_s, max b_s)"
+  },
+  "window_selection": {
+    "method": "BM25 top-16 in document order",
+    "min_words_per_window": 8,
+    "max_windows": 16,
+    "minicheck_windows_ranked_against": "the answer (claim)",
+    "mrv_response_windows_ranked_against": "the question",
+    "mrv_sentence_windows_ranked_against": "each answer sentence"
+  },
+  "metrics": {
+    "qwen_joint": {
+      "system": "qwen_joint",
+      "auprc": 0.571527,
+      "auprc_ci_low": 0.550292,
+      "auprc_ci_high": 0.595586,
+      "auroc": 0.597853,
+      "auroc_ci_low": 0.575828,
+      "auroc_ci_high": 0.621038,
+      "paired_accuracy": 0.6,
+      "paired_accuracy_ci_low": 0.569,
+      "paired_accuracy_ci_high": 0.63,
+      "n_pairs": 1000,
+      "n_items": 2000,
+      "n_abstained": 0,
+      "mean_score_truthful": 0.572554,
+      "mean_score_hallucinated": 0.507188,
+      "mean_paired_difference": 0.065365,
+      "n_bootstrap": 2000,
+      "n_bootstrap_skipped": 0
+    },
+    "minicheck": {
+      "system": "minicheck",
+      "auprc": 0.624328,
+      "auprc_ci_low": 0.600853,
+      "auprc_ci_high": 0.650062,
+      "auroc": 0.650698,
+      "auroc_ci_low": 0.626939,
+      "auroc_ci_high": 0.674511,
+      "paired_accuracy": 0.659,
+      "paired_accuracy_ci_low": 0.63,
+      "paired_accuracy_ci_high": 0.689,
+      "n_pairs": 1000,
+      "n_items": 2000,
+      "n_abstained": 0,
+      "mean_score_truthful": 0.477169,
+      "mean_score_hallucinated": 0.346924,
+      "mean_paired_difference": 0.130245,
+      "n_bootstrap": 2000,
+      "n_bootstrap_skipped": 0
+    },
+    "mrv": {
+      "system": "mrv",
+      "auprc": 0.564583,
+      "auprc_ci_low": 0.548306,
+      "auprc_ci_high": 0.584286,
+      "auroc": 0.576678,
+      "auroc_ci_low": 0.559996,
+      "auroc_ci_high": 0.592479,
+      "paired_accuracy": 0.253,
+      "paired_accuracy_ci_low": 0.227,
+      "paired_accuracy_ci_high": 0.28,
+      "n_pairs": 1000,
+      "n_items": 2000,
+      "n_abstained": 0,
+      "mean_score_truthful": 0.117393,
+      "mean_score_hallucinated": 0.049136,
+      "mean_paired_difference": 0.068257,
+      "n_bootstrap": 2000,
+      "n_bootstrap_skipped": 0
+    }
+  },
+  "n_items_scored": 2000,
+  "n_items_resumed": 0,
+  "n_abstained_mrv": 0,
+  "gpu_hours_used": 1.8413,
+  "kaggle_runtime_seconds": 6667.6,
+  "kaggle_version": "Version 1, medrisk-verify-stage-n4, finished 2026-12-08 10:52:07 UTC",
+  "recovery": {
+    "reason": "Kaggle run finished scoring (DONE) and uploaded e4_medhallu_scores.parquet to Release n4-medhallu-cache, but its git push of results/e4_medhallu.csv, results/n4_summary.json and CHECKPOINT.md was rejected ('[rejected] HEAD -> main (fetch first)') because N3 had pushed new commits to main after N4's clone (15:01 +06). No re-run: metrics were recomputed locally on 2026-12-08 from the released parquet with scripts/04's own compute_system_metrics (same code, seed 20261207, 2000 bootstrap resamples); point estimates match the Kaggle log exactly.",
+    "recovered_from": "GitHub Release n4-medhallu-cache / e4_medhallu_scores.parquet",
+    "recovered_at_utc": "2026-12-08 11:10 UTC"
+  },
+  "notes": [
+    "Qwen-confound control: MiniCheck (non-Qwen scorer) reported alongside Qwen joint judge and MRV on the same 1,000 pairs; MiniCheck never sees Qwen output.",
+    "MRV abstentions: 0 items with zero answer sentences (excluded from MRV metrics).",
+    "No replacement answers generated; no sentence-level labels fabricated; pqa_artificial never loaded.",
+    "FLAG: MRV paired accuracy 0.253 is BELOW chance (0.5) while MiniCheck is 0.659 and Qwen joint judge 0.600. The min-sentence aggregation (min_s q_s) penalises longer truthful answers (more sentences -> lower minimum); investigate before claiming MRV transfer on MedHallu. AUPRC/AUROC are above chance for all three systems."
+  ],
+  "warnings": []
+}
