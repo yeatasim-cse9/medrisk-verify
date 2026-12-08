@@ -1,16 +1,26 @@
 {
   "step": "N2",
+  "stage": "N2-v3",
   "script": "scripts/02_stance_and_profile_cache.py",
   "repo": "yeatasim-cse9/medrisk-verify",
   "proposal_lock": "proposal/MedRisk_Verify_Final_Proposal.tex (revised proposal, 7 Dec 2026)",
   "seed": 20261207,
   "status": "DONE",
+  "scorer": {
+    "id": "C",
+    "name": "Qwen2.5-1.5B-Instruct + empty-context prior subtraction",
+    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "method": "empty-context prior subtraction: corrected(y) = log P(y | q, u) - log P(y | q, empty), softmaxed over ' yes'/' no'/' unclear'",
+    "locked_from": "N2a DEV-only ablation, manifests/n2a_dev_scorer_ablation.json, V9, 8 Dec 2026 \u2014 winner C by highest Macro-F1 (0.730; F1_x 0.774; A DeBERTa 0.661; B Qwen-7B 0.635)",
+    "window_filter_min_words": 8,
+    "window_selection": "bm25_top16_document_order"
+  },
   "frozen": {
     "beta": 0.0,
-    "gamma": 0.5,
-    "tau_0": 0.25,
-    "tau_x": 0.25,
-    "eta": 1.0,
+    "gamma": 0.25,
+    "tau_0": 0.4,
+    "tau_x": 0.7,
+    "eta": 0.0,
     "zeta": 1.0,
     "max_windows_per_source": 16,
     "window_tokens": [
@@ -22,18 +32,18 @@
   "grid": {
     "winner": {
       "beta": 0.0,
-      "gamma": 0.5,
-      "tau_0": 0.25,
-      "tau_x": 0.25,
-      "eta": 1.0,
+      "gamma": 0.25,
+      "tau_0": 0.4,
+      "tau_x": 0.7,
+      "eta": 0.0,
       "zeta": 1.0,
-      "objective": 0.6525296841688057,
-      "brier": 0.3489335670653931,
-      "hinge": 0.30359611710341267,
+      "objective": 0.15168033270991763,
+      "brier": 0.11318467819652156,
+      "hinge": 0.038495654513396066,
       "n_items": 200,
       "n_pairs": 40,
-      "n_nonzero": 3,
-      "coef_sum": 2.5
+      "n_nonzero": 2,
+      "coef_sum": 1.25
     },
     "n_combos": 1296,
     "tie_break": "lowest paired objective, then fewer nonzero coefficients among (beta, gamma, eta, zeta), then smaller coefficient sum, then grid order",
@@ -41,69 +51,69 @@
   },
   "comparators": {
     "simple_a_1mb": {
-      "objective": 0.654046545431507,
-      "brier": 0.3486995476113746,
-      "hinge": 0.3053469978201323,
+      "objective": 0.23164526505762853,
+      "brier": 0.13902481612616585,
+      "hinge": 0.09262044893146268,
       "complexity": 0,
       "n_items": 200,
       "n_pairs": 40
     },
     "hard_gate": {
-      "objective": 0.6653701797371144,
-      "brier": 0.3542393448005894,
-      "hinge": 0.31113083493652505,
+      "objective": 0.373081257093111,
+      "brier": 0.24144658940891095,
+      "hinge": 0.13163466768420004,
       "complexity": 1,
       "n_items": 200,
       "n_pairs": 40
     },
     "joint_context": {
-      "objective": 0.5123571944236756,
-      "brier": 0.3243444991111755,
-      "hinge": 0.18801269531250006,
+      "objective": 0.4939146327972413,
+      "brier": 0.31587752342224124,
+      "hinge": 0.17803710937500006,
       "complexity": 2,
       "n_items": 200,
       "n_pairs": 40
     }
   },
-  "strongest_comparator": "joint_context",
+  "strongest_comparator": "simple_a_1mb",
   "dev_metrics": {
-    "objective": 0.6525297862480601,
-    "brier": 0.34893358624806015,
-    "hinge": 0.3035962,
+    "objective": 0.15168034021269006,
+    "brier": 0.11318469021269005,
+    "hinge": 0.038495650000000006,
     "n_items": 200,
     "n_pairs": 40,
     "mean_q_by_condition": {
-      "S": 0.5803469,
-      "C": 0.423979,
-      "X": 0.6839431,
+      "S": 0.56469285,
+      "C": 0.1669014,
+      "X": 0.21864645,
       "I0": 0.0
     },
     "macro_f1_x_vs_sc": {
-      "macro_f1": 0.333333,
-      "f1_x": 0.0,
-      "f1_not_x": 0.666667,
+      "macro_f1": 0.676113,
+      "f1_x": 0.615385,
+      "f1_not_x": 0.736842,
       "n_items": 160,
       "n_gold_x": 80,
-      "tp": 0,
-      "fp": 0,
-      "fn": 80,
-      "tn": 80
+      "tp": 40,
+      "fp": 10,
+      "fn": 40,
+      "tn": 70
     },
     "paired_sx_drop": {
-      "fraction_qx_lt_qs": 0.6,
-      "mean_qs_minus_qx": -0.103596,
+      "fraction_qx_lt_qs": 0.9,
+      "mean_qs_minus_qx": 0.346046,
       "n_pairs": 40
     }
   },
   "prevalence_audit": {
-    "fraction_dev_items_w_lt_1": 0.9598487052662206,
-    "n_dev_windows_w_lt_1": 6598,
-    "n_dev_windows": 6874,
-    "fraction_dev_x2_D_gt_0.1": 0.0,
+    "fraction_dev_items_w_lt_1": 0.959837019790454,
+    "n_dev_windows_w_lt_1": 6596,
+    "n_dev_windows": 6872,
+    "fraction_dev_x2_D_gt_0.1": 1.0,
     "n_dev_x2": 30,
-    "n_dev_x2_D_gt_0.1": 0,
+    "n_dev_x2_D_gt_0.1": 30,
     "qualifier_claim": "retained (dev w<1 fraction >= 20%)",
-    "D_claim": "diagnostic only"
+    "D_claim": "retained (dev X2 D>0.1 fraction >= 20%)"
   },
   "no_peeking_statement": "Grid search and comparator selection used ONLY DEV-split items (n=200 canonical DEV items from 20 DEV clusters). Cal/test items were scored for the window cache but NEVER loaded for any selection decision: no cal/test item_id, score, or gold label entered run_dev_grid or comparator_scores.",
   "splits_used_for_selection": [
@@ -115,9 +125,9 @@
   ],
   "n_dev_canonical_items": 200,
   "qwen_timing": {
-    "qwen_sec_per_item": 1.544768050399999,
-    "extrapolated_n2_gpu_hours": 0.5932338415772218,
+    "qwen_sec_per_item": 1.7601255510500011,
+    "extrapolated_n2_gpu_hours": 0.6759371039796185,
     "timing_adjustment": null
   },
-  "generated_at_utc": "2026-12-08 04:55:18 UTC"
+  "generated_at_utc": "2026-12-08 08:30:08 UTC"
 }
