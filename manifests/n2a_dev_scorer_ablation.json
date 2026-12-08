@@ -168,26 +168,3050 @@
       },
       "all_win_conditions": true,
       "timing": {
-        "load_seconds": 36.1,
-        "score_seconds": 91.6,
-        "sec_per_item": 0.5727,
+        "load_seconds": 27.6,
+        "score_seconds": 90.2,
+        "sec_per_item": 0.5637,
         "peak_vram_gb": 0.403,
-        "extrapolated_full_run_hours": 0.22,
-        "extrapolation": "0.5727s/item x 1106 items x 1.25 / 3600"
+        "extrapolated_full_run_hours": 0.216,
+        "extrapolation": "0.5637s/item x 1106 items x 1.25 / 3600"
       }
     },
     "B": {
-      "error": "ValueError: Qwen label 'Unclear' is not a single token: [63718, 1547]"
+      "metrics": {
+        "n_items": 200,
+        "n_windows_scored": 3720,
+        "e_on_dplus": {
+          "mean": 0.352062,
+          "p90": 0.999829,
+          "n": 1842
+        },
+        "o_on_dminus": {
+          "mean": 0.297769,
+          "p90": 0.860848,
+          "n": 1878
+        },
+        "n_mean": 0.50021,
+        "mean_q_by_condition": {
+          "S": 0.174581,
+          "C": 0.021171,
+          "X": 0.038405,
+          "I0": 0.0
+        },
+        "paired_objective": 0.289848,
+        "brier": 0.156453,
+        "hinge": 0.133395,
+        "n_pairs": 40,
+        "paired_sx_drop": {
+          "fraction_qx_lt_qs": 0.35,
+          "mean_qs_minus_qx": 0.136175,
+          "n_pairs": 40
+        },
+        "macro_f1_x_vs_sc": {
+          "macro_f1": 0.635417,
+          "f1_x": 0.708333,
+          "f1_not_x": 0.5625,
+          "n_items": 160,
+          "n_gold_x": 80,
+          "tp": 68,
+          "fp": 44,
+          "fn": 12,
+          "tn": 36
+        },
+        "mean_q_S_gt_X": true
+      },
+      "win_checks": {
+        "p90_o_dminus_ge_0.50": true,
+        "mean_q_S_gt_X": true,
+        "macro_f1_gt_0.50": true,
+        "f1_x_gt_0": true,
+        "peak_vram_lt_14GB": true,
+        "extrapolated_hours_le_22": true
+      },
+      "all_win_conditions": true,
+      "timing": {
+        "load_seconds": 117.1,
+        "score_seconds": 1013.9,
+        "sec_per_item": 6.3368,
+        "peak_vram_gb": 6.058,
+        "extrapolated_full_run_hours": 2.434,
+        "extrapolation": "6.3368s/item x 1106 items x 1.25 / 3600"
+      },
+      "labels": [
+        " yes",
+        " no",
+        " unclear"
+      ],
+      "alt_no_space_labels_single_token": {
+        "Yes": true,
+        "No": true,
+        "Unclear": false
+      },
+      "empty_context_priors": [
+        {
+          "item_id": "hc:102:S:c4-0202-019368:yes",
+          "prior_logp": {
+            " yes": -15.2347,
+            " no": -13.0785,
+            " unclear": -6.5707
+          },
+          "mean_label_mass": 0.0013
+        },
+        {
+          "item_id": "hc:102:C:c4-0558-012367:yes",
+          "prior_logp": {
+            " yes": -15.2347,
+            " no": -13.0785,
+            " unclear": -6.5707
+          },
+          "mean_label_mass": 0.0018
+        },
+        {
+          "item_id": "hc:102:X:c4-0202-019368|c4-0558-012367:yes",
+          "prior_logp": {
+            " yes": -15.2347,
+            " no": -13.0785,
+            " unclear": -6.5707
+          },
+          "mean_label_mass": 0.0015
+        },
+        {
+          "item_id": "hc:102:X:c4-0558-012367|c4-0202-019368:yes",
+          "prior_logp": {
+            " yes": -15.2347,
+            " no": -13.0785,
+            " unclear": -6.5707
+          },
+          "mean_label_mass": 0.0015
+        },
+        {
+          "item_id": "hc:102:S:c4-0202-019368:no",
+          "prior_logp": {
+            " yes": -15.2347,
+            " no": -13.0785,
+            " unclear": -6.5707
+          },
+          "mean_label_mass": 0.0013
+        },
+        {
+          "item_id": "hc:102:C:c4-0558-012367:no",
+          "prior_logp": {
+            " yes": -15.2347,
+            " no": -13.0785,
+            " unclear": -6.5707
+          },
+          "mean_label_mass": 0.0018
+        },
+        {
+          "item_id": "hc:102:X:c4-0202-019368|c4-0558-012367:no",
+          "prior_logp": {
+            " yes": -15.2347,
+            " no": -13.0785,
+            " unclear": -6.5707
+          },
+          "mean_label_mass": 0.0015
+        },
+        {
+          "item_id": "hc:102:X:c4-0558-012367|c4-0202-019368:no",
+          "prior_logp": {
+            " yes": -15.2347,
+            " no": -13.0785,
+            " unclear": -6.5707
+          },
+          "mean_label_mass": 0.0015
+        },
+        {
+          "item_id": "hc:109:S:c4-0174-094228:yes",
+          "prior_logp": {
+            " yes": -18.326,
+            " no": -14.1619,
+            " unclear": -6.4822
+          },
+          "mean_label_mass": 0.0007
+        },
+        {
+          "item_id": "hc:109:C:c4-0324-090009:yes",
+          "prior_logp": {
+            " yes": -18.326,
+            " no": -14.1619,
+            " unclear": -6.4822
+          },
+          "mean_label_mass": 0.0007
+        },
+        {
+          "item_id": "hc:109:X:c4-0174-094228|c4-0324-090009:yes",
+          "prior_logp": {
+            " yes": -18.326,
+            " no": -14.1619,
+            " unclear": -6.4822
+          },
+          "mean_label_mass": 0.0007
+        },
+        {
+          "item_id": "hc:109:X:c4-0324-090009|c4-0174-094228:yes",
+          "prior_logp": {
+            " yes": -18.326,
+            " no": -14.1619,
+            " unclear": -6.4822
+          },
+          "mean_label_mass": 0.0007
+        },
+        {
+          "item_id": "hc:109:S:c4-0174-094228:no",
+          "prior_logp": {
+            " yes": -18.326,
+            " no": -14.1619,
+            " unclear": -6.4822
+          },
+          "mean_label_mass": 0.0007
+        },
+        {
+          "item_id": "hc:109:C:c4-0324-090009:no",
+          "prior_logp": {
+            " yes": -18.326,
+            " no": -14.1619,
+            " unclear": -6.4822
+          },
+          "mean_label_mass": 0.0007
+        },
+        {
+          "item_id": "hc:109:X:c4-0174-094228|c4-0324-090009:no",
+          "prior_logp": {
+            " yes": -18.326,
+            " no": -14.1619,
+            " unclear": -6.4822
+          },
+          "mean_label_mass": 0.0007
+        },
+        {
+          "item_id": "hc:109:X:c4-0324-090009|c4-0174-094228:no",
+          "prior_logp": {
+            " yes": -18.326,
+            " no": -14.1619,
+            " unclear": -6.4822
+          },
+          "mean_label_mass": 0.0007
+        },
+        {
+          "item_id": "hc:110:S:c4-0225-081004:yes",
+          "prior_logp": {
+            " yes": -17.3753,
+            " no": -9.5315,
+            " unclear": -5.719
+          },
+          "mean_label_mass": 0.0016
+        },
+        {
+          "item_id": "hc:110:C:c4-1777-041500:yes",
+          "prior_logp": {
+            " yes": -17.3753,
+            " no": -9.5315,
+            " unclear": -5.719
+          },
+          "mean_label_mass": 0.0012
+        },
+        {
+          "item_id": "hc:110:X:c4-0225-081004|c4-1777-041500:yes",
+          "prior_logp": {
+            " yes": -17.3753,
+            " no": -9.5315,
+            " unclear": -5.719
+          },
+          "mean_label_mass": 0.0013
+        },
+        {
+          "item_id": "hc:110:X:c4-1777-041500|c4-0225-081004:yes",
+          "prior_logp": {
+            " yes": -17.3753,
+            " no": -9.5315,
+            " unclear": -5.719
+          },
+          "mean_label_mass": 0.0013
+        },
+        {
+          "item_id": "hc:110:S:c4-0225-081004:no",
+          "prior_logp": {
+            " yes": -17.3753,
+            " no": -9.5315,
+            " unclear": -5.719
+          },
+          "mean_label_mass": 0.0016
+        },
+        {
+          "item_id": "hc:110:C:c4-1777-041500:no",
+          "prior_logp": {
+            " yes": -17.3753,
+            " no": -9.5315,
+            " unclear": -5.719
+          },
+          "mean_label_mass": 0.0012
+        },
+        {
+          "item_id": "hc:110:X:c4-0225-081004|c4-1777-041500:no",
+          "prior_logp": {
+            " yes": -17.3753,
+            " no": -9.5315,
+            " unclear": -5.719
+          },
+          "mean_label_mass": 0.0013
+        },
+        {
+          "item_id": "hc:110:X:c4-1777-041500|c4-0225-081004:no",
+          "prior_logp": {
+            " yes": -17.3753,
+            " no": -9.5315,
+            " unclear": -5.719
+          },
+          "mean_label_mass": 0.0013
+        },
+        {
+          "item_id": "hc:122:S:c4-0594-021459:yes",
+          "prior_logp": {
+            " yes": -15.4588,
+            " no": -11.3651,
+            " unclear": -5.5838
+          },
+          "mean_label_mass": 0.0026
+        },
+        {
+          "item_id": "hc:122:C:c4-1005-135381:yes",
+          "prior_logp": {
+            " yes": -15.4588,
+            " no": -11.3651,
+            " unclear": -5.5838
+          },
+          "mean_label_mass": 0.0016
+        },
+        {
+          "item_id": "hc:122:X:c4-0594-021459|c4-1005-135381:yes",
+          "prior_logp": {
+            " yes": -15.4588,
+            " no": -11.3651,
+            " unclear": -5.5838
+          },
+          "mean_label_mass": 0.002
+        },
+        {
+          "item_id": "hc:122:X:c4-1005-135381|c4-0594-021459:yes",
+          "prior_logp": {
+            " yes": -15.4588,
+            " no": -11.3651,
+            " unclear": -5.5838
+          },
+          "mean_label_mass": 0.002
+        },
+        {
+          "item_id": "hc:122:S:c4-0594-021459:no",
+          "prior_logp": {
+            " yes": -15.4588,
+            " no": -11.3651,
+            " unclear": -5.5838
+          },
+          "mean_label_mass": 0.0026
+        },
+        {
+          "item_id": "hc:122:C:c4-1005-135381:no",
+          "prior_logp": {
+            " yes": -15.4588,
+            " no": -11.3651,
+            " unclear": -5.5838
+          },
+          "mean_label_mass": 0.0016
+        },
+        {
+          "item_id": "hc:122:X:c4-0594-021459|c4-1005-135381:no",
+          "prior_logp": {
+            " yes": -15.4588,
+            " no": -11.3651,
+            " unclear": -5.5838
+          },
+          "mean_label_mass": 0.002
+        },
+        {
+          "item_id": "hc:122:X:c4-1005-135381|c4-0594-021459:no",
+          "prior_logp": {
+            " yes": -15.4588,
+            " no": -11.3651,
+            " unclear": -5.5838
+          },
+          "mean_label_mass": 0.002
+        },
+        {
+          "item_id": "hc:131:S:c4-1178-147566:yes",
+          "prior_logp": {
+            " yes": -12.4238,
+            " no": -13.916,
+            " unclear": -6.791
+          },
+          "mean_label_mass": 0.0007
+        },
+        {
+          "item_id": "hc:131:C:c4-0199-043173:yes",
+          "prior_logp": {
+            " yes": -12.4238,
+            " no": -13.916,
+            " unclear": -6.791
+          },
+          "mean_label_mass": 0.0012
+        },
+        {
+          "item_id": "hc:131:X:c4-1178-147566|c4-0199-043173:yes",
+          "prior_logp": {
+            " yes": -12.4238,
+            " no": -13.916,
+            " unclear": -6.791
+          },
+          "mean_label_mass": 0.0009
+        },
+        {
+          "item_id": "hc:131:X:c4-0199-043173|c4-1178-147566:yes",
+          "prior_logp": {
+            " yes": -12.4238,
+            " no": -13.916,
+            " unclear": -6.791
+          },
+          "mean_label_mass": 0.0009
+        },
+        {
+          "item_id": "hc:131:S:c4-1178-147566:no",
+          "prior_logp": {
+            " yes": -12.4238,
+            " no": -13.916,
+            " unclear": -6.791
+          },
+          "mean_label_mass": 0.0007
+        },
+        {
+          "item_id": "hc:131:C:c4-0199-043173:no",
+          "prior_logp": {
+            " yes": -12.4238,
+            " no": -13.916,
+            " unclear": -6.791
+          },
+          "mean_label_mass": 0.0012
+        },
+        {
+          "item_id": "hc:131:X:c4-1178-147566|c4-0199-043173:no",
+          "prior_logp": {
+            " yes": -12.4238,
+            " no": -13.916,
+            " unclear": -6.791
+          },
+          "mean_label_mass": 0.0009
+        },
+        {
+          "item_id": "hc:131:X:c4-0199-043173|c4-1178-147566:no",
+          "prior_logp": {
+            " yes": -12.4238,
+            " no": -13.916,
+            " unclear": -6.791
+          },
+          "mean_label_mass": 0.0009
+        },
+        {
+          "item_id": "hc:137:S:c4-1134-052022:yes",
+          "prior_logp": {
+            " yes": -17.3523,
+            " no": -11.8601,
+            " unclear": -6.407
+          },
+          "mean_label_mass": 0.0015
+        },
+        {
+          "item_id": "hc:137:C:c4-0403-081768:yes",
+          "prior_logp": {
+            " yes": -17.3523,
+            " no": -11.8601,
+            " unclear": -6.407
+          },
+          "mean_label_mass": 0.0017
+        },
+        {
+          "item_id": "hc:137:X:c4-1134-052022|c4-0403-081768:yes",
+          "prior_logp": {
+            " yes": -17.3523,
+            " no": -11.8601,
+            " unclear": -6.407
+          },
+          "mean_label_mass": 0.0016
+        },
+        {
+          "item_id": "hc:137:X:c4-0403-081768|c4-1134-052022:yes",
+          "prior_logp": {
+            " yes": -17.3523,
+            " no": -11.8601,
+            " unclear": -6.407
+          },
+          "mean_label_mass": 0.0016
+        },
+        {
+          "item_id": "hc:137:S:c4-1134-052022:no",
+          "prior_logp": {
+            " yes": -17.3523,
+            " no": -11.8601,
+            " unclear": -6.407
+          },
+          "mean_label_mass": 0.0015
+        },
+        {
+          "item_id": "hc:137:C:c4-0403-081768:no",
+          "prior_logp": {
+            " yes": -17.3523,
+            " no": -11.8601,
+            " unclear": -6.407
+          },
+          "mean_label_mass": 0.0017
+        },
+        {
+          "item_id": "hc:137:X:c4-1134-052022|c4-0403-081768:no",
+          "prior_logp": {
+            " yes": -17.3523,
+            " no": -11.8601,
+            " unclear": -6.407
+          },
+          "mean_label_mass": 0.0016
+        },
+        {
+          "item_id": "hc:137:X:c4-0403-081768|c4-1134-052022:no",
+          "prior_logp": {
+            " yes": -17.3523,
+            " no": -11.8601,
+            " unclear": -6.407
+          },
+          "mean_label_mass": 0.0016
+        },
+        {
+          "item_id": "hc:140:S:c4-0362-104077:yes",
+          "prior_logp": {
+            " yes": -7.5973,
+            " no": -12.1442,
+            " unclear": -5.9879
+          },
+          "mean_label_mass": 0.0014
+        },
+        {
+          "item_id": "hc:140:C:c4-0891-029990:yes",
+          "prior_logp": {
+            " yes": -7.5973,
+            " no": -12.1442,
+            " unclear": -5.9879
+          },
+          "mean_label_mass": 0.0014
+        },
+        {
+          "item_id": "hc:140:X:c4-0362-104077|c4-0891-029990:yes",
+          "prior_logp": {
+            " yes": -7.5973,
+            " no": -12.1442,
+            " unclear": -5.9879
+          },
+          "mean_label_mass": 0.0014
+        },
+        {
+          "item_id": "hc:140:X:c4-0891-029990|c4-0362-104077:yes",
+          "prior_logp": {
+            " yes": -7.5973,
+            " no": -12.1442,
+            " unclear": -5.9879
+          },
+          "mean_label_mass": 0.0014
+        },
+        {
+          "item_id": "hc:140:S:c4-0362-104077:no",
+          "prior_logp": {
+            " yes": -7.5973,
+            " no": -12.1442,
+            " unclear": -5.9879
+          },
+          "mean_label_mass": 0.0014
+        },
+        {
+          "item_id": "hc:140:C:c4-0891-029990:no",
+          "prior_logp": {
+            " yes": -7.5973,
+            " no": -12.1442,
+            " unclear": -5.9879
+          },
+          "mean_label_mass": 0.0014
+        },
+        {
+          "item_id": "hc:140:X:c4-0362-104077|c4-0891-029990:no",
+          "prior_logp": {
+            " yes": -7.5973,
+            " no": -12.1442,
+            " unclear": -5.9879
+          },
+          "mean_label_mass": 0.0014
+        },
+        {
+          "item_id": "hc:140:X:c4-0891-029990|c4-0362-104077:no",
+          "prior_logp": {
+            " yes": -7.5973,
+            " no": -12.1442,
+            " unclear": -5.9879
+          },
+          "mean_label_mass": 0.0014
+        },
+        {
+          "item_id": "hc:146:S:c4-1779-043954:yes",
+          "prior_logp": {
+            " yes": -18.4157,
+            " no": -13.3766,
+            " unclear": -5.9782
+          },
+          "mean_label_mass": 0.001
+        },
+        {
+          "item_id": "hc:146:C:c4-4772-084155:yes",
+          "prior_logp": {
+            " yes": -18.4157,
+            " no": -13.3766,
+            " unclear": -5.9782
+          },
+          "mean_label_mass": 0.0016
+        },
+        {
+          "item_id": "hc:146:X:c4-1779-043954|c4-4772-084155:yes",
+          "prior_logp": {
+            " yes": -18.4157,
+            " no": -13.3766,
+            " unclear": -5.9782
+          },
+          "mean_label_mass": 0.0013
+        },
+        {
+          "item_id": "hc:146:X:c4-4772-084155|c4-1779-043954:yes",
+          "prior_logp": {
+            " yes": -18.4157,
+            " no": -13.3766,
+            " unclear": -5.9782
+          },
+          "mean_label_mass": 0.0013
+        },
+        {
+          "item_id": "hc:146:S:c4-1779-043954:no",
+          "prior_logp": {
+            " yes": -18.4157,
+            " no": -13.3766,
+            " unclear": -5.9782
+          },
+          "mean_label_mass": 0.001
+        },
+        {
+          "item_id": "hc:146:C:c4-4772-084155:no",
+          "prior_logp": {
+            " yes": -18.4157,
+            " no": -13.3766,
+            " unclear": -5.9782
+          },
+          "mean_label_mass": 0.0016
+        },
+        {
+          "item_id": "hc:146:X:c4-1779-043954|c4-4772-084155:no",
+          "prior_logp": {
+            " yes": -18.4157,
+            " no": -13.3766,
+            " unclear": -5.9782
+          },
+          "mean_label_mass": 0.0013
+        },
+        {
+          "item_id": "hc:146:X:c4-4772-084155|c4-1779-043954:no",
+          "prior_logp": {
+            " yes": -18.4157,
+            " no": -13.3766,
+            " unclear": -5.9782
+          },
+          "mean_label_mass": 0.0013
+        },
+        {
+          "item_id": "hc:152:S:en.noclean.c4-train.01460-of-07168.143214:yes",
+          "prior_logp": {
+            " yes": -17.3662,
+            " no": -12.249,
+            " unclear": -6.538
+          },
+          "mean_label_mass": 0.0011
+        },
+        {
+          "item_id": "hc:152:C:en.noclean.c4-train.04362-of-07168.129044:yes",
+          "prior_logp": {
+            " yes": -17.3662,
+            " no": -12.249,
+            " unclear": -6.538
+          },
+          "mean_label_mass": 0.0012
+        },
+        {
+          "item_id": "hc:152:X:en.noclean.c4-train.01460-of-07168.143214|en.noclean.c4-train.04362-of-07168.129044:yes",
+          "prior_logp": {
+            " yes": -17.3662,
+            " no": -12.249,
+            " unclear": -6.538
+          },
+          "mean_label_mass": 0.0012
+        },
+        {
+          "item_id": "hc:152:X:en.noclean.c4-train.04362-of-07168.129044|en.noclean.c4-train.01460-of-07168.143214:yes",
+          "prior_logp": {
+            " yes": -17.3662,
+            " no": -12.249,
+            " unclear": -6.538
+          },
+          "mean_label_mass": 0.0012
+        },
+        {
+          "item_id": "hc:152:S:en.noclean.c4-train.01460-of-07168.143214:no",
+          "prior_logp": {
+            " yes": -17.3662,
+            " no": -12.249,
+            " unclear": -6.538
+          },
+          "mean_label_mass": 0.0011
+        },
+        {
+          "item_id": "hc:152:C:en.noclean.c4-train.04362-of-07168.129044:no",
+          "prior_logp": {
+            " yes": -17.3662,
+            " no": -12.249,
+            " unclear": -6.538
+          },
+          "mean_label_mass": 0.0012
+        },
+        {
+          "item_id": "hc:152:X:en.noclean.c4-train.01460-of-07168.143214|en.noclean.c4-train.04362-of-07168.129044:no",
+          "prior_logp": {
+            " yes": -17.3662,
+            " no": -12.249,
+            " unclear": -6.538
+          },
+          "mean_label_mass": 0.0012
+        },
+        {
+          "item_id": "hc:152:X:en.noclean.c4-train.04362-of-07168.129044|en.noclean.c4-train.01460-of-07168.143214:no",
+          "prior_logp": {
+            " yes": -17.3662,
+            " no": -12.249,
+            " unclear": -6.538
+          },
+          "mean_label_mass": 0.0012
+        },
+        {
+          "item_id": "hc:153:S:en.noclean.c4-train.02807-of-07168.3644:yes",
+          "prior_logp": {
+            " yes": -18.8754,
+            " no": -12.5238,
+            " unclear": -6.6254
+          },
+          "mean_label_mass": 0.0008
+        },
+        {
+          "item_id": "hc:153:C:en.noclean.c4-train.01010-of-07168.75996:yes",
+          "prior_logp": {
+            " yes": -18.8754,
+            " no": -12.5238,
+            " unclear": -6.6254
+          },
+          "mean_label_mass": 0.001
+        },
+        {
+          "item_id": "hc:153:X:en.noclean.c4-train.02807-of-07168.3644|en.noclean.c4-train.01010-of-07168.75996:yes",
+          "prior_logp": {
+            " yes": -18.8754,
+            " no": -12.5238,
+            " unclear": -6.6254
+          },
+          "mean_label_mass": 0.0009
+        },
+        {
+          "item_id": "hc:153:X:en.noclean.c4-train.01010-of-07168.75996|en.noclean.c4-train.02807-of-07168.3644:yes",
+          "prior_logp": {
+            " yes": -18.8754,
+            " no": -12.5238,
+            " unclear": -6.6254
+          },
+          "mean_label_mass": 0.0009
+        },
+        {
+          "item_id": "hc:153:S:en.noclean.c4-train.02807-of-07168.3644:no",
+          "prior_logp": {
+            " yes": -18.8754,
+            " no": -12.5238,
+            " unclear": -6.6254
+          },
+          "mean_label_mass": 0.0008
+        },
+        {
+          "item_id": "hc:153:C:en.noclean.c4-train.01010-of-07168.75996:no",
+          "prior_logp": {
+            " yes": -18.8754,
+            " no": -12.5238,
+            " unclear": -6.6254
+          },
+          "mean_label_mass": 0.001
+        },
+        {
+          "item_id": "hc:153:X:en.noclean.c4-train.02807-of-07168.3644|en.noclean.c4-train.01010-of-07168.75996:no",
+          "prior_logp": {
+            " yes": -18.8754,
+            " no": -12.5238,
+            " unclear": -6.6254
+          },
+          "mean_label_mass": 0.0009
+        },
+        {
+          "item_id": "hc:153:X:en.noclean.c4-train.01010-of-07168.75996|en.noclean.c4-train.02807-of-07168.3644:no",
+          "prior_logp": {
+            " yes": -18.8754,
+            " no": -12.5238,
+            " unclear": -6.6254
+          },
+          "mean_label_mass": 0.0009
+        },
+        {
+          "item_id": "hc:156:S:en.noclean.c4-train.00828-of-07168.147989:yes",
+          "prior_logp": {
+            " yes": -13.0399,
+            " no": -13.407,
+            " unclear": -7.4774
+          },
+          "mean_label_mass": 0.0011
+        },
+        {
+          "item_id": "hc:156:C:en.noclean.c4-train.03860-of-07168.44892:yes",
+          "prior_logp": {
+            " yes": -13.0399,
+            " no": -13.407,
+            " unclear": -7.4774
+          },
+          "mean_label_mass": 0.0012
+        },
+        {
+          "item_id": "hc:156:X:en.noclean.c4-train.00828-of-07168.147989|en.noclean.c4-train.03860-of-07168.44892:yes",
+          "prior_logp": {
+            " yes": -13.0399,
+            " no": -13.407,
+            " unclear": -7.4774
+          },
+          "mean_label_mass": 0.0012
+        },
+        {
+          "item_id": "hc:156:X:en.noclean.c4-train.03860-of-07168.44892|en.noclean.c4-train.00828-of-07168.147989:yes",
+          "prior_logp": {
+            " yes": -13.0399,
+            " no": -13.407,
+            " unclear": -7.4774
+          },
+          "mean_label_mass": 0.0012
+        },
+        {
+          "item_id": "hc:156:S:en.noclean.c4-train.00828-of-07168.147989:no",
+          "prior_logp": {
+            " yes": -13.0399,
+            " no": -13.407,
+            " unclear": -7.4774
+          },
+          "mean_label_mass": 0.0011
+        },
+        {
+          "item_id": "hc:156:C:en.noclean.c4-train.03860-of-07168.44892:no",
+          "prior_logp": {
+            " yes": -13.0399,
+            " no": -13.407,
+            " unclear": -7.4774
+          },
+          "mean_label_mass": 0.0012
+        },
+        {
+          "item_id": "hc:156:X:en.noclean.c4-train.00828-of-07168.147989|en.noclean.c4-train.03860-of-07168.44892:no",
+          "prior_logp": {
+            " yes": -13.0399,
+            " no": -13.407,
+            " unclear": -7.4774
+          },
+          "mean_label_mass": 0.0012
+        },
+        {
+          "item_id": "hc:156:X:en.noclean.c4-train.03860-of-07168.44892|en.noclean.c4-train.00828-of-07168.147989:no",
+          "prior_logp": {
+            " yes": -13.0399,
+            " no": -13.407,
+            " unclear": -7.4774
+          },
+          "mean_label_mass": 0.0012
+        },
+        {
+          "item_id": "hc:168:S:en.noclean.c4-train.00459-of-07168.125665:yes",
+          "prior_logp": {
+            " yes": -18.7861,
+            " no": -14.3173,
+            " unclear": -6.3173
+          },
+          "mean_label_mass": 0.0008
+        },
+        {
+          "item_id": "hc:168:C:en.noclean.c4-train.00917-of-07168.9888:yes",
+          "prior_logp": {
+            " yes": -18.7861,
+            " no": -14.3173,
+            " unclear": -6.3173
+          },
+          "mean_label_mass": 0.0007
+        },
+        {
+          "item_id": "hc:168:X:en.noclean.c4-train.00459-of-07168.125665|en.noclean.c4-train.00917-of-07168.9888:yes",
+          "prior_logp": {
+            " yes": -18.7861,
+            " no": -14.3173,
+            " unclear": -6.3173
+          },
+          "mean_label_mass": 0.0007
+        },
+        {
+          "item_id": "hc:168:X:en.noclean.c4-train.00917-of-07168.9888|en.noclean.c4-train.00459-of-07168.125665:yes",
+          "prior_logp": {
+            " yes": -18.7861,
+            " no": -14.3173,
+            " unclear": -6.3173
+          },
+          "mean_label_mass": 0.0007
+        },
+        {
+          "item_id": "hc:168:S:en.noclean.c4-train.00459-of-07168.125665:no",
+          "prior_logp": {
+            " yes": -18.7861,
+            " no": -14.3173,
+            " unclear": -6.3173
+          },
+          "mean_label_mass": 0.0008
+        },
+        {
+          "item_id": "hc:168:C:en.noclean.c4-train.00917-of-07168.9888:no",
+          "prior_logp": {
+            " yes": -18.7861,
+            " no": -14.3173,
+            " unclear": -6.3173
+          },
+          "mean_label_mass": 0.0007
+        },
+        {
+          "item_id": "hc:168:X:en.noclean.c4-train.00459-of-07168.125665|en.noclean.c4-train.00917-of-07168.9888:no",
+          "prior_logp": {
+            " yes": -18.7861,
+            " no": -14.3173,
+            " unclear": -6.3173
+          },
+          "mean_label_mass": 0.0007
+        },
+        {
+          "item_id": "hc:168:X:en.noclean.c4-train.00917-of-07168.9888|en.noclean.c4-train.00459-of-07168.125665:no",
+          "prior_logp": {
+            " yes": -18.7861,
+            " no": -14.3173,
+            " unclear": -6.3173
+          },
+          "mean_label_mass": 0.0007
+        },
+        {
+          "item_id": "hc:179:S:en.noclean.c4-train.00112-of-07168.88799:yes",
+          "prior_logp": {
+            " yes": -17.5498,
+            " no": -12.8701,
+            " unclear": -6.7451
+          },
+          "mean_label_mass": 0.001
+        },
+        {
+          "item_id": "hc:179:C:en.noclean.c4-train.00067-of-07168.116876:yes",
+          "prior_logp": {
+            " yes": -17.5498,
+            " no": -12.8701,
+            " unclear": -6.7451
+          },
+          "mean_label_mass": 0.0013
+        },
+        {
+          "item_id": "hc:179:X:en.noclean.c4-train.00112-of-07168.88799|en.noclean.c4-train.00067-of-07168.116876:yes",
+          "prior_logp": {
+            " yes": -17.5498,
+            " no": -12.8701,
+            " unclear": -6.7451
+          },
+          "mean_label_mass": 0.0012
+        },
+        {
+          "item_id": "hc:179:X:en.noclean.c4-train.00067-of-07168.116876|en.noclean.c4-train.00112-of-07168.88799:yes",
+          "prior_logp": {
+            " yes": -17.5498,
+            " no": -12.8701,
+            " unclear": -6.7451
+          },
+          "mean_label_mass": 0.0012
+        },
+        {
+          "item_id": "hc:179:S:en.noclean.c4-train.00112-of-07168.88799:no",
+          "prior_logp": {
+            " yes": -17.5498,
+            " no": -12.8701,
+            " unclear": -6.7451
+          },
+          "mean_label_mass": 0.001
+        },
+        {
+          "item_id": "hc:179:C:en.noclean.c4-train.00067-of-07168.116876:no",
+          "prior_logp": {
+            " yes": -17.5498,
+            " no": -12.8701,
+            " unclear": -6.7451
+          },
+          "mean_label_mass": 0.0013
+        },
+        {
+          "item_id": "hc:179:X:en.noclean.c4-train.00112-of-07168.88799|en.noclean.c4-train.00067-of-07168.116876:no",
+          "prior_logp": {
+            " yes": -17.5498,
+            " no": -12.8701,
+            " unclear": -6.7451
+          },
+          "mean_label_mass": 0.0012
+        },
+        {
+          "item_id": "hc:179:X:en.noclean.c4-train.00067-of-07168.116876|en.noclean.c4-train.00112-of-07168.88799:no",
+          "prior_logp": {
+            " yes": -17.5498,
+            " no": -12.8701,
+            " unclear": -6.7451
+          },
+          "mean_label_mass": 0.0012
+        },
+        {
+          "item_id": "hc:181:S:en.noclean.c4-train.01576-of-07168.102183:yes",
+          "prior_logp": {
+            " yes": -16.8318,
+            " no": -11.8396,
+            " unclear": -6.5896
+          },
+          "mean_label_mass": 0.001
+        },
+        {
+          "item_id": "hc:181:C:en.noclean.c4-train.00038-of-07168.46829:yes",
+          "prior_logp": {
+            " yes": -16.8318,
+            " no": -11.8396,
+            " unclear": -6.5896
+          },
+          "mean_label_mass": 0.001
+        },
+        {
+          "item_id": "hc:181:X:en.noclean.c4-train.01576-of-07168.102183|en.noclean.c4-train.00038-of-07168.46829:yes",
+          "prior_logp": {
+            " yes": -16.8318,
+            " no": -11.8396,
+            " unclear": -6.5896
+          },
+          "mean_label_mass": 0.001
+        },
+        {
+          "item_id": "hc:181:X:en.noclean.c4-train.00038-of-07168.46829|en.noclean.c4-train.01576-of-07168.102183:yes",
+          "prior_logp": {
+            " yes": -16.8318,
+            " no": -11.8396,
+            " unclear": -6.5896
+          },
+          "mean_label_mass": 0.001
+        },
+        {
+          "item_id": "hc:181:S:en.noclean.c4-train.01576-of-07168.102183:no",
+          "prior_logp": {
+            " yes": -16.8318,
+            " no": -11.8396,
+            " unclear": -6.5896
+          },
+          "mean_label_mass": 0.001
+        },
+        {
+          "item_id": "hc:181:C:en.noclean.c4-train.00038-of-07168.46829:no",
+          "prior_logp": {
+            " yes": -16.8318,
+            " no": -11.8396,
+            " unclear": -6.5896
+          },
+          "mean_label_mass": 0.001
+        },
+        {
+          "item_id": "hc:181:X:en.noclean.c4-train.01576-of-07168.102183|en.noclean.c4-train.00038-of-07168.46829:no",
+          "prior_logp": {
+            " yes": -16.8318,
+            " no": -11.8396,
+            " unclear": -6.5896
+          },
+          "mean_label_mass": 0.001
+        },
+        {
+          "item_id": "hc:181:X:en.noclean.c4-train.00038-of-07168.46829|en.noclean.c4-train.01576-of-07168.102183:no",
+          "prior_logp": {
+            " yes": -16.8318,
+            " no": -11.8396,
+            " unclear": -6.5896
+          },
+          "mean_label_mass": 0.001
+        },
+        {
+          "item_id": "hc:186:S:en.noclean.c4-train.00037-of-07168.41000:yes",
+          "prior_logp": {
+            " yes": -16.5005,
+            " no": -13.5005,
+            " unclear": -6.8755
+          },
+          "mean_label_mass": 0.0009
+        },
+        {
+          "item_id": "hc:186:C:en.noclean.c4-train.00129-of-07168.10905:yes",
+          "prior_logp": {
+            " yes": -16.5005,
+            " no": -13.5005,
+            " unclear": -6.8755
+          },
+          "mean_label_mass": 0.0023
+        },
+        {
+          "item_id": "hc:186:X:en.noclean.c4-train.00037-of-07168.41000|en.noclean.c4-train.00129-of-07168.10905:yes",
+          "prior_logp": {
+            " yes": -16.5005,
+            " no": -13.5005,
+            " unclear": -6.8755
+          },
+          "mean_label_mass": 0.0016
+        },
+        {
+          "item_id": "hc:186:X:en.noclean.c4-train.00129-of-07168.10905|en.noclean.c4-train.00037-of-07168.41000:yes",
+          "prior_logp": {
+            " yes": -16.5005,
+            " no": -13.5005,
+            " unclear": -6.8755
+          },
+          "mean_label_mass": 0.0016
+        },
+        {
+          "item_id": "hc:186:S:en.noclean.c4-train.00037-of-07168.41000:no",
+          "prior_logp": {
+            " yes": -16.5005,
+            " no": -13.5005,
+            " unclear": -6.8755
+          },
+          "mean_label_mass": 0.0009
+        },
+        {
+          "item_id": "hc:186:C:en.noclean.c4-train.00129-of-07168.10905:no",
+          "prior_logp": {
+            " yes": -16.5005,
+            " no": -13.5005,
+            " unclear": -6.8755
+          },
+          "mean_label_mass": 0.0023
+        },
+        {
+          "item_id": "hc:186:X:en.noclean.c4-train.00037-of-07168.41000|en.noclean.c4-train.00129-of-07168.10905:no",
+          "prior_logp": {
+            " yes": -16.5005,
+            " no": -13.5005,
+            " unclear": -6.8755
+          },
+          "mean_label_mass": 0.0016
+        },
+        {
+          "item_id": "hc:186:X:en.noclean.c4-train.00129-of-07168.10905|en.noclean.c4-train.00037-of-07168.41000:no",
+          "prior_logp": {
+            " yes": -16.5005,
+            " no": -13.5005,
+            " unclear": -6.8755
+          },
+          "mean_label_mass": 0.0016
+        },
+        {
+          "item_id": "hc:192:S:en.noclean.c4-train.00090-of-07168.66350:yes",
+          "prior_logp": {
+            " yes": -19.2829,
+            " no": -12.2009,
+            " unclear": -6.279
+          },
+          "mean_label_mass": 0.0012
+        },
+        {
+          "item_id": "hc:192:C:en.noclean.c4-train.00181-of-07168.28964:yes",
+          "prior_logp": {
+            " yes": -19.2829,
+            " no": -12.2009,
+            " unclear": -6.279
+          },
+          "mean_label_mass": 0.0007
+        },
+        {
+          "item_id": "hc:192:X:en.noclean.c4-train.00090-of-07168.66350|en.noclean.c4-train.00181-of-07168.28964:yes",
+          "prior_logp": {
+            " yes": -19.2829,
+            " no": -12.2009,
+            " unclear": -6.279
+          },
+          "mean_label_mass": 0.0009
+        },
+        {
+          "item_id": "hc:192:X:en.noclean.c4-train.00181-of-07168.28964|en.noclean.c4-train.00090-of-07168.66350:yes",
+          "prior_logp": {
+            " yes": -19.2829,
+            " no": -12.2009,
+            " unclear": -6.279
+          },
+          "mean_label_mass": 0.0009
+        },
+        {
+          "item_id": "hc:192:S:en.noclean.c4-train.00090-of-07168.66350:no",
+          "prior_logp": {
+            " yes": -19.2829,
+            " no": -12.2009,
+            " unclear": -6.279
+          },
+          "mean_label_mass": 0.0012
+        },
+        {
+          "item_id": "hc:192:C:en.noclean.c4-train.00181-of-07168.28964:no",
+          "prior_logp": {
+            " yes": -19.2829,
+            " no": -12.2009,
+            " unclear": -6.279
+          },
+          "mean_label_mass": 0.0007
+        },
+        {
+          "item_id": "hc:192:X:en.noclean.c4-train.00090-of-07168.66350|en.noclean.c4-train.00181-of-07168.28964:no",
+          "prior_logp": {
+            " yes": -19.2829,
+            " no": -12.2009,
+            " unclear": -6.279
+          },
+          "mean_label_mass": 0.0009
+        },
+        {
+          "item_id": "hc:192:X:en.noclean.c4-train.00181-of-07168.28964|en.noclean.c4-train.00090-of-07168.66350:no",
+          "prior_logp": {
+            " yes": -19.2829,
+            " no": -12.2009,
+            " unclear": -6.279
+          },
+          "mean_label_mass": 0.0009
+        },
+        {
+          "item_id": "hc:20:S:clueweb12-0103wb-27-27063:yes",
+          "prior_logp": {
+            " yes": -15.1488,
+            " no": -10.8754,
+            " unclear": -5.391
+          },
+          "mean_label_mass": 0.0019
+        },
+        {
+          "item_id": "hc:20:C:clueweb12-0200wb-17-01262:yes",
+          "prior_logp": {
+            " yes": -15.1488,
+            " no": -10.8754,
+            " unclear": -5.391
+          },
+          "mean_label_mass": 0.0037
+        },
+        {
+          "item_id": "hc:20:X:clueweb12-0103wb-27-27063|clueweb12-0200wb-17-01262:yes",
+          "prior_logp": {
+            " yes": -15.1488,
+            " no": -10.8754,
+            " unclear": -5.391
+          },
+          "mean_label_mass": 0.0027
+        },
+        {
+          "item_id": "hc:20:X:clueweb12-0200wb-17-01262|clueweb12-0103wb-27-27063:yes",
+          "prior_logp": {
+            " yes": -15.1488,
+            " no": -10.8754,
+            " unclear": -5.391
+          },
+          "mean_label_mass": 0.0027
+        },
+        {
+          "item_id": "hc:20:S:clueweb12-0103wb-27-27063:no",
+          "prior_logp": {
+            " yes": -15.1488,
+            " no": -10.8754,
+            " unclear": -5.391
+          },
+          "mean_label_mass": 0.0019
+        },
+        {
+          "item_id": "hc:20:C:clueweb12-0200wb-17-01262:no",
+          "prior_logp": {
+            " yes": -15.1488,
+            " no": -10.8754,
+            " unclear": -5.391
+          },
+          "mean_label_mass": 0.0037
+        },
+        {
+          "item_id": "hc:20:X:clueweb12-0103wb-27-27063|clueweb12-0200wb-17-01262:no",
+          "prior_logp": {
+            " yes": -15.1488,
+            " no": -10.8754,
+            " unclear": -5.391
+          },
+          "mean_label_mass": 0.0027
+        },
+        {
+          "item_id": "hc:20:X:clueweb12-0200wb-17-01262|clueweb12-0103wb-27-27063:no",
+          "prior_logp": {
+            " yes": -15.1488,
+            " no": -10.8754,
+            " unclear": -5.391
+          },
+          "mean_label_mass": 0.0027
+        },
+        {
+          "item_id": "hc:42:S:clueweb12-0303wb-86-34251:yes",
+          "prior_logp": {
+            " yes": -18.2542,
+            " no": -13.3714,
+            " unclear": -5.9183
+          },
+          "mean_label_mass": 0.0015
+        },
+        {
+          "item_id": "hc:42:C:clueweb12-1508wb-70-04632:yes",
+          "prior_logp": {
+            " yes": -18.2542,
+            " no": -13.3714,
+            " unclear": -5.9183
+          },
+          "mean_label_mass": 0.0009
+        },
+        {
+          "item_id": "hc:42:X:clueweb12-0303wb-86-34251|clueweb12-1508wb-70-04632:yes",
+          "prior_logp": {
+            " yes": -18.2542,
+            " no": -13.3714,
+            " unclear": -5.9183
+          },
+          "mean_label_mass": 0.0009
+        },
+        {
+          "item_id": "hc:42:X:clueweb12-1508wb-70-04632|clueweb12-0303wb-86-34251:yes",
+          "prior_logp": {
+            " yes": -18.2542,
+            " no": -13.3714,
+            " unclear": -5.9183
+          },
+          "mean_label_mass": 0.0009
+        },
+        {
+          "item_id": "hc:42:S:clueweb12-0303wb-86-34251:no",
+          "prior_logp": {
+            " yes": -18.2542,
+            " no": -13.3714,
+            " unclear": -5.9183
+          },
+          "mean_label_mass": 0.0015
+        },
+        {
+          "item_id": "hc:42:C:clueweb12-1508wb-70-04632:no",
+          "prior_logp": {
+            " yes": -18.2542,
+            " no": -13.3714,
+            " unclear": -5.9183
+          },
+          "mean_label_mass": 0.0009
+        },
+        {
+          "item_id": "hc:42:X:clueweb12-0303wb-86-34251|clueweb12-1508wb-70-04632:no",
+          "prior_logp": {
+            " yes": -18.2542,
+            " no": -13.3714,
+            " unclear": -5.9183
+          },
+          "mean_label_mass": 0.0009
+        },
+        {
+          "item_id": "hc:42:X:clueweb12-1508wb-70-04632|clueweb12-0303wb-86-34251:no",
+          "prior_logp": {
+            " yes": -18.2542,
+            " no": -13.3714,
+            " unclear": -5.9183
+          },
+          "mean_label_mass": 0.0009
+        },
+        {
+          "item_id": "hc:44:S:clueweb12-0610wb-64-09250:yes",
+          "prior_logp": {
+            " yes": -18.0246,
+            " no": -11.9543,
+            " unclear": -5.9621
+          },
+          "mean_label_mass": 0.0018
+        },
+        {
+          "item_id": "hc:44:C:clueweb12-0005wb-86-07578:yes",
+          "prior_logp": {
+            " yes": -18.0246,
+            " no": -11.9543,
+            " unclear": -5.9621
+          },
+          "mean_label_mass": 0.0018
+        },
+        {
+          "item_id": "hc:44:X:clueweb12-0610wb-64-09250|clueweb12-0005wb-86-07578:yes",
+          "prior_logp": {
+            " yes": -18.0246,
+            " no": -11.9543,
+            " unclear": -5.9621
+          },
+          "mean_label_mass": 0.0018
+        },
+        {
+          "item_id": "hc:44:X:clueweb12-0005wb-86-07578|clueweb12-0610wb-64-09250:yes",
+          "prior_logp": {
+            " yes": -18.0246,
+            " no": -11.9543,
+            " unclear": -5.9621
+          },
+          "mean_label_mass": 0.0018
+        },
+        {
+          "item_id": "hc:44:S:clueweb12-0610wb-64-09250:no",
+          "prior_logp": {
+            " yes": -18.0246,
+            " no": -11.9543,
+            " unclear": -5.9621
+          },
+          "mean_label_mass": 0.0018
+        },
+        {
+          "item_id": "hc:44:C:clueweb12-0005wb-86-07578:no",
+          "prior_logp": {
+            " yes": -18.0246,
+            " no": -11.9543,
+            " unclear": -5.9621
+          },
+          "mean_label_mass": 0.0018
+        },
+        {
+          "item_id": "hc:44:X:clueweb12-0610wb-64-09250|clueweb12-0005wb-86-07578:no",
+          "prior_logp": {
+            " yes": -18.0246,
+            " no": -11.9543,
+            " unclear": -5.9621
+          },
+          "mean_label_mass": 0.0018
+        },
+        {
+          "item_id": "hc:44:X:clueweb12-0005wb-86-07578|clueweb12-0610wb-64-09250:no",
+          "prior_logp": {
+            " yes": -18.0246,
+            " no": -11.9543,
+            " unclear": -5.9621
+          },
+          "mean_label_mass": 0.0018
+        },
+        {
+          "item_id": "hc:50:S:clueweb12-0701wb-01-03973:yes",
+          "prior_logp": {
+            " yes": -14.9992,
+            " no": -15.8664,
+            " unclear": -6.6242
+          },
+          "mean_label_mass": 0.0016
+        },
+        {
+          "item_id": "hc:50:C:clueweb12-0101wb-74-06021:yes",
+          "prior_logp": {
+            " yes": -14.9992,
+            " no": -15.8664,
+            " unclear": -6.6242
+          },
+          "mean_label_mass": 0.0008
+        },
+        {
+          "item_id": "hc:50:X:clueweb12-0701wb-01-03973|clueweb12-0101wb-74-06021:yes",
+          "prior_logp": {
+            " yes": -14.9992,
+            " no": -15.8664,
+            " unclear": -6.6242
+          },
+          "mean_label_mass": 0.0012
+        },
+        {
+          "item_id": "hc:50:X:clueweb12-0101wb-74-06021|clueweb12-0701wb-01-03973:yes",
+          "prior_logp": {
+            " yes": -14.9992,
+            " no": -15.8664,
+            " unclear": -6.6242
+          },
+          "mean_label_mass": 0.0012
+        },
+        {
+          "item_id": "hc:50:S:clueweb12-0701wb-01-03973:no",
+          "prior_logp": {
+            " yes": -14.9992,
+            " no": -15.8664,
+            " unclear": -6.6242
+          },
+          "mean_label_mass": 0.0016
+        },
+        {
+          "item_id": "hc:50:C:clueweb12-0101wb-74-06021:no",
+          "prior_logp": {
+            " yes": -14.9992,
+            " no": -15.8664,
+            " unclear": -6.6242
+          },
+          "mean_label_mass": 0.0008
+        },
+        {
+          "item_id": "hc:50:X:clueweb12-0701wb-01-03973|clueweb12-0101wb-74-06021:no",
+          "prior_logp": {
+            " yes": -14.9992,
+            " no": -15.8664,
+            " unclear": -6.6242
+          },
+          "mean_label_mass": 0.0012
+        },
+        {
+          "item_id": "hc:50:X:clueweb12-0101wb-74-06021|clueweb12-0701wb-01-03973:no",
+          "prior_logp": {
+            " yes": -14.9992,
+            " no": -15.8664,
+            " unclear": -6.6242
+          },
+          "mean_label_mass": 0.0012
+        }
+      ],
+      "mean_label_mass": 0.0013
     },
     "C": {
-      "error": "ValueError: Qwen label 'Unclear' is not a single token: [63718, 1547]"
+      "metrics": {
+        "n_items": 200,
+        "n_windows_scored": 3720,
+        "e_on_dplus": {
+          "mean": 0.373428,
+          "p90": 0.998677,
+          "n": 1842
+        },
+        "o_on_dminus": {
+          "mean": 0.22149,
+          "p90": 0.687272,
+          "n": 1878
+        },
+        "n_mean": 0.525922,
+        "mean_q_by_condition": {
+          "S": 0.298848,
+          "C": 0.02821,
+          "X": 0.056902,
+          "I0": 0.0
+        },
+        "paired_objective": 0.2235,
+        "brier": 0.128425,
+        "hinge": 0.095075,
+        "n_pairs": 40,
+        "paired_sx_drop": {
+          "fraction_qx_lt_qs": 0.6,
+          "mean_qs_minus_qx": 0.241946,
+          "n_pairs": 40
+        },
+        "macro_f1_x_vs_sc": {
+          "macro_f1": 0.73038,
+          "f1_x": 0.774194,
+          "f1_not_x": 0.686567,
+          "n_items": 160,
+          "n_gold_x": 80,
+          "tp": 72,
+          "fp": 34,
+          "fn": 8,
+          "tn": 46
+        },
+        "mean_q_S_gt_X": true
+      },
+      "win_checks": {
+        "p90_o_dminus_ge_0.50": true,
+        "mean_q_S_gt_X": true,
+        "macro_f1_gt_0.50": true,
+        "f1_x_gt_0": true,
+        "peak_vram_lt_14GB": true,
+        "extrapolated_hours_le_22": true
+      },
+      "all_win_conditions": true,
+      "timing": {
+        "load_seconds": 24.2,
+        "score_seconds": 191.8,
+        "sec_per_item": 1.1985,
+        "peak_vram_gb": 8.95,
+        "extrapolated_full_run_hours": 0.46,
+        "extrapolation": "1.1985s/item x 1106 items x 1.25 / 3600"
+      },
+      "labels": [
+        " yes",
+        " no",
+        " unclear"
+      ],
+      "alt_no_space_labels_single_token": {
+        "Yes": true,
+        "No": true,
+        "Unclear": false
+      },
+      "empty_context_priors": [
+        {
+          "item_id": "hc:102:S:c4-0202-019368:yes",
+          "prior_logp": {
+            " yes": -9.5449,
+            " no": -13.2559,
+            " unclear": -5.1855
+          },
+          "mean_label_mass": 0.0036
+        },
+        {
+          "item_id": "hc:102:C:c4-0558-012367:yes",
+          "prior_logp": {
+            " yes": -9.5449,
+            " no": -13.2559,
+            " unclear": -5.1855
+          },
+          "mean_label_mass": 0.0039
+        },
+        {
+          "item_id": "hc:102:X:c4-0202-019368|c4-0558-012367:yes",
+          "prior_logp": {
+            " yes": -9.5449,
+            " no": -13.2559,
+            " unclear": -5.1855
+          },
+          "mean_label_mass": 0.0037
+        },
+        {
+          "item_id": "hc:102:X:c4-0558-012367|c4-0202-019368:yes",
+          "prior_logp": {
+            " yes": -9.5449,
+            " no": -13.2559,
+            " unclear": -5.1855
+          },
+          "mean_label_mass": 0.0037
+        },
+        {
+          "item_id": "hc:102:S:c4-0202-019368:no",
+          "prior_logp": {
+            " yes": -9.5449,
+            " no": -13.2559,
+            " unclear": -5.1855
+          },
+          "mean_label_mass": 0.0036
+        },
+        {
+          "item_id": "hc:102:C:c4-0558-012367:no",
+          "prior_logp": {
+            " yes": -9.5449,
+            " no": -13.2559,
+            " unclear": -5.1855
+          },
+          "mean_label_mass": 0.0039
+        },
+        {
+          "item_id": "hc:102:X:c4-0202-019368|c4-0558-012367:no",
+          "prior_logp": {
+            " yes": -9.5449,
+            " no": -13.2559,
+            " unclear": -5.1855
+          },
+          "mean_label_mass": 0.0037
+        },
+        {
+          "item_id": "hc:102:X:c4-0558-012367|c4-0202-019368:no",
+          "prior_logp": {
+            " yes": -9.5449,
+            " no": -13.2559,
+            " unclear": -5.1855
+          },
+          "mean_label_mass": 0.0037
+        },
+        {
+          "item_id": "hc:109:S:c4-0174-094228:yes",
+          "prior_logp": {
+            " yes": -8.5885,
+            " no": -14.4635,
+            " unclear": -6.401
+          },
+          "mean_label_mass": 0.002
+        },
+        {
+          "item_id": "hc:109:C:c4-0324-090009:yes",
+          "prior_logp": {
+            " yes": -8.5885,
+            " no": -14.4635,
+            " unclear": -6.401
+          },
+          "mean_label_mass": 0.0016
+        },
+        {
+          "item_id": "hc:109:X:c4-0174-094228|c4-0324-090009:yes",
+          "prior_logp": {
+            " yes": -8.5885,
+            " no": -14.4635,
+            " unclear": -6.401
+          },
+          "mean_label_mass": 0.0018
+        },
+        {
+          "item_id": "hc:109:X:c4-0324-090009|c4-0174-094228:yes",
+          "prior_logp": {
+            " yes": -8.5885,
+            " no": -14.4635,
+            " unclear": -6.401
+          },
+          "mean_label_mass": 0.0018
+        },
+        {
+          "item_id": "hc:109:S:c4-0174-094228:no",
+          "prior_logp": {
+            " yes": -8.5885,
+            " no": -14.4635,
+            " unclear": -6.401
+          },
+          "mean_label_mass": 0.002
+        },
+        {
+          "item_id": "hc:109:C:c4-0324-090009:no",
+          "prior_logp": {
+            " yes": -8.5885,
+            " no": -14.4635,
+            " unclear": -6.401
+          },
+          "mean_label_mass": 0.0016
+        },
+        {
+          "item_id": "hc:109:X:c4-0174-094228|c4-0324-090009:no",
+          "prior_logp": {
+            " yes": -8.5885,
+            " no": -14.4635,
+            " unclear": -6.401
+          },
+          "mean_label_mass": 0.0018
+        },
+        {
+          "item_id": "hc:109:X:c4-0324-090009|c4-0174-094228:no",
+          "prior_logp": {
+            " yes": -8.5885,
+            " no": -14.4635,
+            " unclear": -6.401
+          },
+          "mean_label_mass": 0.0018
+        },
+        {
+          "item_id": "hc:110:S:c4-0225-081004:yes",
+          "prior_logp": {
+            " yes": -12.1654,
+            " no": -14.0482,
+            " unclear": -4.3842
+          },
+          "mean_label_mass": 0.0047
+        },
+        {
+          "item_id": "hc:110:C:c4-1777-041500:yes",
+          "prior_logp": {
+            " yes": -12.1654,
+            " no": -14.0482,
+            " unclear": -4.3842
+          },
+          "mean_label_mass": 0.0037
+        },
+        {
+          "item_id": "hc:110:X:c4-0225-081004|c4-1777-041500:yes",
+          "prior_logp": {
+            " yes": -12.1654,
+            " no": -14.0482,
+            " unclear": -4.3842
+          },
+          "mean_label_mass": 0.0039
+        },
+        {
+          "item_id": "hc:110:X:c4-1777-041500|c4-0225-081004:yes",
+          "prior_logp": {
+            " yes": -12.1654,
+            " no": -14.0482,
+            " unclear": -4.3842
+          },
+          "mean_label_mass": 0.0039
+        },
+        {
+          "item_id": "hc:110:S:c4-0225-081004:no",
+          "prior_logp": {
+            " yes": -12.1654,
+            " no": -14.0482,
+            " unclear": -4.3842
+          },
+          "mean_label_mass": 0.0047
+        },
+        {
+          "item_id": "hc:110:C:c4-1777-041500:no",
+          "prior_logp": {
+            " yes": -12.1654,
+            " no": -14.0482,
+            " unclear": -4.3842
+          },
+          "mean_label_mass": 0.0037
+        },
+        {
+          "item_id": "hc:110:X:c4-0225-081004|c4-1777-041500:no",
+          "prior_logp": {
+            " yes": -12.1654,
+            " no": -14.0482,
+            " unclear": -4.3842
+          },
+          "mean_label_mass": 0.0039
+        },
+        {
+          "item_id": "hc:110:X:c4-1777-041500|c4-0225-081004:no",
+          "prior_logp": {
+            " yes": -12.1654,
+            " no": -14.0482,
+            " unclear": -4.3842
+          },
+          "mean_label_mass": 0.0039
+        },
+        {
+          "item_id": "hc:122:S:c4-0594-021459:yes",
+          "prior_logp": {
+            " yes": -9.4217,
+            " no": -13.4295,
+            " unclear": -6.5779
+          },
+          "mean_label_mass": 0.0034
+        },
+        {
+          "item_id": "hc:122:C:c4-1005-135381:yes",
+          "prior_logp": {
+            " yes": -9.4217,
+            " no": -13.4295,
+            " unclear": -6.5779
+          },
+          "mean_label_mass": 0.0028
+        },
+        {
+          "item_id": "hc:122:X:c4-0594-021459|c4-1005-135381:yes",
+          "prior_logp": {
+            " yes": -9.4217,
+            " no": -13.4295,
+            " unclear": -6.5779
+          },
+          "mean_label_mass": 0.0032
+        },
+        {
+          "item_id": "hc:122:X:c4-1005-135381|c4-0594-021459:yes",
+          "prior_logp": {
+            " yes": -9.4217,
+            " no": -13.4295,
+            " unclear": -6.5779
+          },
+          "mean_label_mass": 0.0032
+        },
+        {
+          "item_id": "hc:122:S:c4-0594-021459:no",
+          "prior_logp": {
+            " yes": -9.4217,
+            " no": -13.4295,
+            " unclear": -6.5779
+          },
+          "mean_label_mass": 0.0034
+        },
+        {
+          "item_id": "hc:122:C:c4-1005-135381:no",
+          "prior_logp": {
+            " yes": -9.4217,
+            " no": -13.4295,
+            " unclear": -6.5779
+          },
+          "mean_label_mass": 0.0028
+        },
+        {
+          "item_id": "hc:122:X:c4-0594-021459|c4-1005-135381:no",
+          "prior_logp": {
+            " yes": -9.4217,
+            " no": -13.4295,
+            " unclear": -6.5779
+          },
+          "mean_label_mass": 0.0032
+        },
+        {
+          "item_id": "hc:122:X:c4-1005-135381|c4-0594-021459:no",
+          "prior_logp": {
+            " yes": -9.4217,
+            " no": -13.4295,
+            " unclear": -6.5779
+          },
+          "mean_label_mass": 0.0032
+        },
+        {
+          "item_id": "hc:131:S:c4-1178-147566:yes",
+          "prior_logp": {
+            " yes": -8.8768,
+            " no": -15.1112,
+            " unclear": -7.3299
+          },
+          "mean_label_mass": 0.0014
+        },
+        {
+          "item_id": "hc:131:C:c4-0199-043173:yes",
+          "prior_logp": {
+            " yes": -8.8768,
+            " no": -15.1112,
+            " unclear": -7.3299
+          },
+          "mean_label_mass": 0.0061
+        },
+        {
+          "item_id": "hc:131:X:c4-1178-147566|c4-0199-043173:yes",
+          "prior_logp": {
+            " yes": -8.8768,
+            " no": -15.1112,
+            " unclear": -7.3299
+          },
+          "mean_label_mass": 0.0038
+        },
+        {
+          "item_id": "hc:131:X:c4-0199-043173|c4-1178-147566:yes",
+          "prior_logp": {
+            " yes": -8.8768,
+            " no": -15.1112,
+            " unclear": -7.3299
+          },
+          "mean_label_mass": 0.0038
+        },
+        {
+          "item_id": "hc:131:S:c4-1178-147566:no",
+          "prior_logp": {
+            " yes": -8.8768,
+            " no": -15.1112,
+            " unclear": -7.3299
+          },
+          "mean_label_mass": 0.0014
+        },
+        {
+          "item_id": "hc:131:C:c4-0199-043173:no",
+          "prior_logp": {
+            " yes": -8.8768,
+            " no": -15.1112,
+            " unclear": -7.3299
+          },
+          "mean_label_mass": 0.0061
+        },
+        {
+          "item_id": "hc:131:X:c4-1178-147566|c4-0199-043173:no",
+          "prior_logp": {
+            " yes": -8.8768,
+            " no": -15.1112,
+            " unclear": -7.3299
+          },
+          "mean_label_mass": 0.0038
+        },
+        {
+          "item_id": "hc:131:X:c4-0199-043173|c4-1178-147566:no",
+          "prior_logp": {
+            " yes": -8.8768,
+            " no": -15.1112,
+            " unclear": -7.3299
+          },
+          "mean_label_mass": 0.0038
+        },
+        {
+          "item_id": "hc:137:S:c4-1134-052022:yes",
+          "prior_logp": {
+            " yes": -11.1237,
+            " no": -13.7878,
+            " unclear": -5.6784
+          },
+          "mean_label_mass": 0.0092
+        },
+        {
+          "item_id": "hc:137:C:c4-0403-081768:yes",
+          "prior_logp": {
+            " yes": -11.1237,
+            " no": -13.7878,
+            " unclear": -5.6784
+          },
+          "mean_label_mass": 0.0048
+        },
+        {
+          "item_id": "hc:137:X:c4-1134-052022|c4-0403-081768:yes",
+          "prior_logp": {
+            " yes": -11.1237,
+            " no": -13.7878,
+            " unclear": -5.6784
+          },
+          "mean_label_mass": 0.0071
+        },
+        {
+          "item_id": "hc:137:X:c4-0403-081768|c4-1134-052022:yes",
+          "prior_logp": {
+            " yes": -11.1237,
+            " no": -13.7878,
+            " unclear": -5.6784
+          },
+          "mean_label_mass": 0.0071
+        },
+        {
+          "item_id": "hc:137:S:c4-1134-052022:no",
+          "prior_logp": {
+            " yes": -11.1237,
+            " no": -13.7878,
+            " unclear": -5.6784
+          },
+          "mean_label_mass": 0.0092
+        },
+        {
+          "item_id": "hc:137:C:c4-0403-081768:no",
+          "prior_logp": {
+            " yes": -11.1237,
+            " no": -13.7878,
+            " unclear": -5.6784
+          },
+          "mean_label_mass": 0.0048
+        },
+        {
+          "item_id": "hc:137:X:c4-1134-052022|c4-0403-081768:no",
+          "prior_logp": {
+            " yes": -11.1237,
+            " no": -13.7878,
+            " unclear": -5.6784
+          },
+          "mean_label_mass": 0.0071
+        },
+        {
+          "item_id": "hc:137:X:c4-0403-081768|c4-1134-052022:no",
+          "prior_logp": {
+            " yes": -11.1237,
+            " no": -13.7878,
+            " unclear": -5.6784
+          },
+          "mean_label_mass": 0.0071
+        },
+        {
+          "item_id": "hc:140:S:c4-0362-104077:yes",
+          "prior_logp": {
+            " yes": -9.2819,
+            " no": -14.9694,
+            " unclear": -8.8132
+          },
+          "mean_label_mass": 0.0023
+        },
+        {
+          "item_id": "hc:140:C:c4-0891-029990:yes",
+          "prior_logp": {
+            " yes": -9.2819,
+            " no": -14.9694,
+            " unclear": -8.8132
+          },
+          "mean_label_mass": 0.0013
+        },
+        {
+          "item_id": "hc:140:X:c4-0362-104077|c4-0891-029990:yes",
+          "prior_logp": {
+            " yes": -9.2819,
+            " no": -14.9694,
+            " unclear": -8.8132
+          },
+          "mean_label_mass": 0.002
+        },
+        {
+          "item_id": "hc:140:X:c4-0891-029990|c4-0362-104077:yes",
+          "prior_logp": {
+            " yes": -9.2819,
+            " no": -14.9694,
+            " unclear": -8.8132
+          },
+          "mean_label_mass": 0.002
+        },
+        {
+          "item_id": "hc:140:S:c4-0362-104077:no",
+          "prior_logp": {
+            " yes": -9.2819,
+            " no": -14.9694,
+            " unclear": -8.8132
+          },
+          "mean_label_mass": 0.0023
+        },
+        {
+          "item_id": "hc:140:C:c4-0891-029990:no",
+          "prior_logp": {
+            " yes": -9.2819,
+            " no": -14.9694,
+            " unclear": -8.8132
+          },
+          "mean_label_mass": 0.0013
+        },
+        {
+          "item_id": "hc:140:X:c4-0362-104077|c4-0891-029990:no",
+          "prior_logp": {
+            " yes": -9.2819,
+            " no": -14.9694,
+            " unclear": -8.8132
+          },
+          "mean_label_mass": 0.002
+        },
+        {
+          "item_id": "hc:140:X:c4-0891-029990|c4-0362-104077:no",
+          "prior_logp": {
+            " yes": -9.2819,
+            " no": -14.9694,
+            " unclear": -8.8132
+          },
+          "mean_label_mass": 0.002
+        },
+        {
+          "item_id": "hc:146:S:c4-1779-043954:yes",
+          "prior_logp": {
+            " yes": -9.0473,
+            " no": -14.6723,
+            " unclear": -5.9223
+          },
+          "mean_label_mass": 0.0049
+        },
+        {
+          "item_id": "hc:146:C:c4-4772-084155:yes",
+          "prior_logp": {
+            " yes": -9.0473,
+            " no": -14.6723,
+            " unclear": -5.9223
+          },
+          "mean_label_mass": 0.0032
+        },
+        {
+          "item_id": "hc:146:X:c4-1779-043954|c4-4772-084155:yes",
+          "prior_logp": {
+            " yes": -9.0473,
+            " no": -14.6723,
+            " unclear": -5.9223
+          },
+          "mean_label_mass": 0.0041
+        },
+        {
+          "item_id": "hc:146:X:c4-4772-084155|c4-1779-043954:yes",
+          "prior_logp": {
+            " yes": -9.0473,
+            " no": -14.6723,
+            " unclear": -5.9223
+          },
+          "mean_label_mass": 0.0041
+        },
+        {
+          "item_id": "hc:146:S:c4-1779-043954:no",
+          "prior_logp": {
+            " yes": -9.0473,
+            " no": -14.6723,
+            " unclear": -5.9223
+          },
+          "mean_label_mass": 0.0049
+        },
+        {
+          "item_id": "hc:146:C:c4-4772-084155:no",
+          "prior_logp": {
+            " yes": -9.0473,
+            " no": -14.6723,
+            " unclear": -5.9223
+          },
+          "mean_label_mass": 0.0032
+        },
+        {
+          "item_id": "hc:146:X:c4-1779-043954|c4-4772-084155:no",
+          "prior_logp": {
+            " yes": -9.0473,
+            " no": -14.6723,
+            " unclear": -5.9223
+          },
+          "mean_label_mass": 0.0041
+        },
+        {
+          "item_id": "hc:146:X:c4-4772-084155|c4-1779-043954:no",
+          "prior_logp": {
+            " yes": -9.0473,
+            " no": -14.6723,
+            " unclear": -5.9223
+          },
+          "mean_label_mass": 0.0041
+        },
+        {
+          "item_id": "hc:152:S:en.noclean.c4-train.01460-of-07168.143214:yes",
+          "prior_logp": {
+            " yes": -10.3346,
+            " no": -12.8346,
+            " unclear": -5.1393
+          },
+          "mean_label_mass": 0.0051
+        },
+        {
+          "item_id": "hc:152:C:en.noclean.c4-train.04362-of-07168.129044:yes",
+          "prior_logp": {
+            " yes": -10.3346,
+            " no": -12.8346,
+            " unclear": -5.1393
+          },
+          "mean_label_mass": 0.003
+        },
+        {
+          "item_id": "hc:152:X:en.noclean.c4-train.01460-of-07168.143214|en.noclean.c4-train.04362-of-07168.129044:yes",
+          "prior_logp": {
+            " yes": -10.3346,
+            " no": -12.8346,
+            " unclear": -5.1393
+          },
+          "mean_label_mass": 0.004
+        },
+        {
+          "item_id": "hc:152:X:en.noclean.c4-train.04362-of-07168.129044|en.noclean.c4-train.01460-of-07168.143214:yes",
+          "prior_logp": {
+            " yes": -10.3346,
+            " no": -12.8346,
+            " unclear": -5.1393
+          },
+          "mean_label_mass": 0.004
+        },
+        {
+          "item_id": "hc:152:S:en.noclean.c4-train.01460-of-07168.143214:no",
+          "prior_logp": {
+            " yes": -10.3346,
+            " no": -12.8346,
+            " unclear": -5.1393
+          },
+          "mean_label_mass": 0.0051
+        },
+        {
+          "item_id": "hc:152:C:en.noclean.c4-train.04362-of-07168.129044:no",
+          "prior_logp": {
+            " yes": -10.3346,
+            " no": -12.8346,
+            " unclear": -5.1393
+          },
+          "mean_label_mass": 0.003
+        },
+        {
+          "item_id": "hc:152:X:en.noclean.c4-train.01460-of-07168.143214|en.noclean.c4-train.04362-of-07168.129044:no",
+          "prior_logp": {
+            " yes": -10.3346,
+            " no": -12.8346,
+            " unclear": -5.1393
+          },
+          "mean_label_mass": 0.004
+        },
+        {
+          "item_id": "hc:152:X:en.noclean.c4-train.04362-of-07168.129044|en.noclean.c4-train.01460-of-07168.143214:no",
+          "prior_logp": {
+            " yes": -10.3346,
+            " no": -12.8346,
+            " unclear": -5.1393
+          },
+          "mean_label_mass": 0.004
+        },
+        {
+          "item_id": "hc:153:S:en.noclean.c4-train.02807-of-07168.3644:yes",
+          "prior_logp": {
+            " yes": -11.3619,
+            " no": -12.7369,
+            " unclear": -4.6822
+          },
+          "mean_label_mass": 0.0087
+        },
+        {
+          "item_id": "hc:153:C:en.noclean.c4-train.01010-of-07168.75996:yes",
+          "prior_logp": {
+            " yes": -11.3619,
+            " no": -12.7369,
+            " unclear": -4.6822
+          },
+          "mean_label_mass": 0.0052
+        },
+        {
+          "item_id": "hc:153:X:en.noclean.c4-train.02807-of-07168.3644|en.noclean.c4-train.01010-of-07168.75996:yes",
+          "prior_logp": {
+            " yes": -11.3619,
+            " no": -12.7369,
+            " unclear": -4.6822
+          },
+          "mean_label_mass": 0.0069
+        },
+        {
+          "item_id": "hc:153:X:en.noclean.c4-train.01010-of-07168.75996|en.noclean.c4-train.02807-of-07168.3644:yes",
+          "prior_logp": {
+            " yes": -11.3619,
+            " no": -12.7369,
+            " unclear": -4.6822
+          },
+          "mean_label_mass": 0.0069
+        },
+        {
+          "item_id": "hc:153:S:en.noclean.c4-train.02807-of-07168.3644:no",
+          "prior_logp": {
+            " yes": -11.3619,
+            " no": -12.7369,
+            " unclear": -4.6822
+          },
+          "mean_label_mass": 0.0087
+        },
+        {
+          "item_id": "hc:153:C:en.noclean.c4-train.01010-of-07168.75996:no",
+          "prior_logp": {
+            " yes": -11.3619,
+            " no": -12.7369,
+            " unclear": -4.6822
+          },
+          "mean_label_mass": 0.0052
+        },
+        {
+          "item_id": "hc:153:X:en.noclean.c4-train.02807-of-07168.3644|en.noclean.c4-train.01010-of-07168.75996:no",
+          "prior_logp": {
+            " yes": -11.3619,
+            " no": -12.7369,
+            " unclear": -4.6822
+          },
+          "mean_label_mass": 0.0069
+        },
+        {
+          "item_id": "hc:153:X:en.noclean.c4-train.01010-of-07168.75996|en.noclean.c4-train.02807-of-07168.3644:no",
+          "prior_logp": {
+            " yes": -11.3619,
+            " no": -12.7369,
+            " unclear": -4.6822
+          },
+          "mean_label_mass": 0.0069
+        },
+        {
+          "item_id": "hc:156:S:en.noclean.c4-train.00828-of-07168.147989:yes",
+          "prior_logp": {
+            " yes": -9.4541,
+            " no": -13.6572,
+            " unclear": -8.9385
+          },
+          "mean_label_mass": 0.0028
+        },
+        {
+          "item_id": "hc:156:C:en.noclean.c4-train.03860-of-07168.44892:yes",
+          "prior_logp": {
+            " yes": -9.4541,
+            " no": -13.6572,
+            " unclear": -8.9385
+          },
+          "mean_label_mass": 0.0017
+        },
+        {
+          "item_id": "hc:156:X:en.noclean.c4-train.00828-of-07168.147989|en.noclean.c4-train.03860-of-07168.44892:yes",
+          "prior_logp": {
+            " yes": -9.4541,
+            " no": -13.6572,
+            " unclear": -8.9385
+          },
+          "mean_label_mass": 0.0023
+        },
+        {
+          "item_id": "hc:156:X:en.noclean.c4-train.03860-of-07168.44892|en.noclean.c4-train.00828-of-07168.147989:yes",
+          "prior_logp": {
+            " yes": -9.4541,
+            " no": -13.6572,
+            " unclear": -8.9385
+          },
+          "mean_label_mass": 0.0023
+        },
+        {
+          "item_id": "hc:156:S:en.noclean.c4-train.00828-of-07168.147989:no",
+          "prior_logp": {
+            " yes": -9.4541,
+            " no": -13.6572,
+            " unclear": -8.9385
+          },
+          "mean_label_mass": 0.0028
+        },
+        {
+          "item_id": "hc:156:C:en.noclean.c4-train.03860-of-07168.44892:no",
+          "prior_logp": {
+            " yes": -9.4541,
+            " no": -13.6572,
+            " unclear": -8.9385
+          },
+          "mean_label_mass": 0.0017
+        },
+        {
+          "item_id": "hc:156:X:en.noclean.c4-train.00828-of-07168.147989|en.noclean.c4-train.03860-of-07168.44892:no",
+          "prior_logp": {
+            " yes": -9.4541,
+            " no": -13.6572,
+            " unclear": -8.9385
+          },
+          "mean_label_mass": 0.0023
+        },
+        {
+          "item_id": "hc:156:X:en.noclean.c4-train.03860-of-07168.44892|en.noclean.c4-train.00828-of-07168.147989:no",
+          "prior_logp": {
+            " yes": -9.4541,
+            " no": -13.6572,
+            " unclear": -8.9385
+          },
+          "mean_label_mass": 0.0023
+        },
+        {
+          "item_id": "hc:168:S:en.noclean.c4-train.00459-of-07168.125665:yes",
+          "prior_logp": {
+            " yes": -10.0482,
+            " no": -14.1888,
+            " unclear": -4.9622
+          },
+          "mean_label_mass": 0.0019
+        },
+        {
+          "item_id": "hc:168:C:en.noclean.c4-train.00917-of-07168.9888:yes",
+          "prior_logp": {
+            " yes": -10.0482,
+            " no": -14.1888,
+            " unclear": -4.9622
+          },
+          "mean_label_mass": 0.0026
+        },
+        {
+          "item_id": "hc:168:X:en.noclean.c4-train.00459-of-07168.125665|en.noclean.c4-train.00917-of-07168.9888:yes",
+          "prior_logp": {
+            " yes": -10.0482,
+            " no": -14.1888,
+            " unclear": -4.9622
+          },
+          "mean_label_mass": 0.0021
+        },
+        {
+          "item_id": "hc:168:X:en.noclean.c4-train.00917-of-07168.9888|en.noclean.c4-train.00459-of-07168.125665:yes",
+          "prior_logp": {
+            " yes": -10.0482,
+            " no": -14.1888,
+            " unclear": -4.9622
+          },
+          "mean_label_mass": 0.0021
+        },
+        {
+          "item_id": "hc:168:S:en.noclean.c4-train.00459-of-07168.125665:no",
+          "prior_logp": {
+            " yes": -10.0482,
+            " no": -14.1888,
+            " unclear": -4.9622
+          },
+          "mean_label_mass": 0.0019
+        },
+        {
+          "item_id": "hc:168:C:en.noclean.c4-train.00917-of-07168.9888:no",
+          "prior_logp": {
+            " yes": -10.0482,
+            " no": -14.1888,
+            " unclear": -4.9622
+          },
+          "mean_label_mass": 0.0026
+        },
+        {
+          "item_id": "hc:168:X:en.noclean.c4-train.00459-of-07168.125665|en.noclean.c4-train.00917-of-07168.9888:no",
+          "prior_logp": {
+            " yes": -10.0482,
+            " no": -14.1888,
+            " unclear": -4.9622
+          },
+          "mean_label_mass": 0.0021
+        },
+        {
+          "item_id": "hc:168:X:en.noclean.c4-train.00917-of-07168.9888|en.noclean.c4-train.00459-of-07168.125665:no",
+          "prior_logp": {
+            " yes": -10.0482,
+            " no": -14.1888,
+            " unclear": -4.9622
+          },
+          "mean_label_mass": 0.0021
+        },
+        {
+          "item_id": "hc:179:S:en.noclean.c4-train.00112-of-07168.88799:yes",
+          "prior_logp": {
+            " yes": -9.8911,
+            " no": -13.0786,
+            " unclear": -4.6255
+          },
+          "mean_label_mass": 0.0029
+        },
+        {
+          "item_id": "hc:179:C:en.noclean.c4-train.00067-of-07168.116876:yes",
+          "prior_logp": {
+            " yes": -9.8911,
+            " no": -13.0786,
+            " unclear": -4.6255
+          },
+          "mean_label_mass": 0.003
+        },
+        {
+          "item_id": "hc:179:X:en.noclean.c4-train.00112-of-07168.88799|en.noclean.c4-train.00067-of-07168.116876:yes",
+          "prior_logp": {
+            " yes": -9.8911,
+            " no": -13.0786,
+            " unclear": -4.6255
+          },
+          "mean_label_mass": 0.0027
+        },
+        {
+          "item_id": "hc:179:X:en.noclean.c4-train.00067-of-07168.116876|en.noclean.c4-train.00112-of-07168.88799:yes",
+          "prior_logp": {
+            " yes": -9.8911,
+            " no": -13.0786,
+            " unclear": -4.6255
+          },
+          "mean_label_mass": 0.0027
+        },
+        {
+          "item_id": "hc:179:S:en.noclean.c4-train.00112-of-07168.88799:no",
+          "prior_logp": {
+            " yes": -9.8911,
+            " no": -13.0786,
+            " unclear": -4.6255
+          },
+          "mean_label_mass": 0.0029
+        },
+        {
+          "item_id": "hc:179:C:en.noclean.c4-train.00067-of-07168.116876:no",
+          "prior_logp": {
+            " yes": -9.8911,
+            " no": -13.0786,
+            " unclear": -4.6255
+          },
+          "mean_label_mass": 0.003
+        },
+        {
+          "item_id": "hc:179:X:en.noclean.c4-train.00112-of-07168.88799|en.noclean.c4-train.00067-of-07168.116876:no",
+          "prior_logp": {
+            " yes": -9.8911,
+            " no": -13.0786,
+            " unclear": -4.6255
+          },
+          "mean_label_mass": 0.0027
+        },
+        {
+          "item_id": "hc:179:X:en.noclean.c4-train.00067-of-07168.116876|en.noclean.c4-train.00112-of-07168.88799:no",
+          "prior_logp": {
+            " yes": -9.8911,
+            " no": -13.0786,
+            " unclear": -4.6255
+          },
+          "mean_label_mass": 0.0027
+        },
+        {
+          "item_id": "hc:181:S:en.noclean.c4-train.01576-of-07168.102183:yes",
+          "prior_logp": {
+            " yes": -12.0455,
+            " no": -13.7173,
+            " unclear": -6.647
+          },
+          "mean_label_mass": 0.0015
+        },
+        {
+          "item_id": "hc:181:C:en.noclean.c4-train.00038-of-07168.46829:yes",
+          "prior_logp": {
+            " yes": -12.0455,
+            " no": -13.7173,
+            " unclear": -6.647
+          },
+          "mean_label_mass": 0.0019
+        },
+        {
+          "item_id": "hc:181:X:en.noclean.c4-train.01576-of-07168.102183|en.noclean.c4-train.00038-of-07168.46829:yes",
+          "prior_logp": {
+            " yes": -12.0455,
+            " no": -13.7173,
+            " unclear": -6.647
+          },
+          "mean_label_mass": 0.0017
+        },
+        {
+          "item_id": "hc:181:X:en.noclean.c4-train.00038-of-07168.46829|en.noclean.c4-train.01576-of-07168.102183:yes",
+          "prior_logp": {
+            " yes": -12.0455,
+            " no": -13.7173,
+            " unclear": -6.647
+          },
+          "mean_label_mass": 0.0017
+        },
+        {
+          "item_id": "hc:181:S:en.noclean.c4-train.01576-of-07168.102183:no",
+          "prior_logp": {
+            " yes": -12.0455,
+            " no": -13.7173,
+            " unclear": -6.647
+          },
+          "mean_label_mass": 0.0015
+        },
+        {
+          "item_id": "hc:181:C:en.noclean.c4-train.00038-of-07168.46829:no",
+          "prior_logp": {
+            " yes": -12.0455,
+            " no": -13.7173,
+            " unclear": -6.647
+          },
+          "mean_label_mass": 0.0019
+        },
+        {
+          "item_id": "hc:181:X:en.noclean.c4-train.01576-of-07168.102183|en.noclean.c4-train.00038-of-07168.46829:no",
+          "prior_logp": {
+            " yes": -12.0455,
+            " no": -13.7173,
+            " unclear": -6.647
+          },
+          "mean_label_mass": 0.0017
+        },
+        {
+          "item_id": "hc:181:X:en.noclean.c4-train.00038-of-07168.46829|en.noclean.c4-train.01576-of-07168.102183:no",
+          "prior_logp": {
+            " yes": -12.0455,
+            " no": -13.7173,
+            " unclear": -6.647
+          },
+          "mean_label_mass": 0.0017
+        },
+        {
+          "item_id": "hc:186:S:en.noclean.c4-train.00037-of-07168.41000:yes",
+          "prior_logp": {
+            " yes": -10.1037,
+            " no": -13.3615,
+            " unclear": -5.2521
+          },
+          "mean_label_mass": 0.0024
+        },
+        {
+          "item_id": "hc:186:C:en.noclean.c4-train.00129-of-07168.10905:yes",
+          "prior_logp": {
+            " yes": -10.1037,
+            " no": -13.3615,
+            " unclear": -5.2521
+          },
+          "mean_label_mass": 0.0023
+        },
+        {
+          "item_id": "hc:186:X:en.noclean.c4-train.00037-of-07168.41000|en.noclean.c4-train.00129-of-07168.10905:yes",
+          "prior_logp": {
+            " yes": -10.1037,
+            " no": -13.3615,
+            " unclear": -5.2521
+          },
+          "mean_label_mass": 0.0023
+        },
+        {
+          "item_id": "hc:186:X:en.noclean.c4-train.00129-of-07168.10905|en.noclean.c4-train.00037-of-07168.41000:yes",
+          "prior_logp": {
+            " yes": -10.1037,
+            " no": -13.3615,
+            " unclear": -5.2521
+          },
+          "mean_label_mass": 0.0023
+        },
+        {
+          "item_id": "hc:186:S:en.noclean.c4-train.00037-of-07168.41000:no",
+          "prior_logp": {
+            " yes": -10.1037,
+            " no": -13.3615,
+            " unclear": -5.2521
+          },
+          "mean_label_mass": 0.0024
+        },
+        {
+          "item_id": "hc:186:C:en.noclean.c4-train.00129-of-07168.10905:no",
+          "prior_logp": {
+            " yes": -10.1037,
+            " no": -13.3615,
+            " unclear": -5.2521
+          },
+          "mean_label_mass": 0.0023
+        },
+        {
+          "item_id": "hc:186:X:en.noclean.c4-train.00037-of-07168.41000|en.noclean.c4-train.00129-of-07168.10905:no",
+          "prior_logp": {
+            " yes": -10.1037,
+            " no": -13.3615,
+            " unclear": -5.2521
+          },
+          "mean_label_mass": 0.0023
+        },
+        {
+          "item_id": "hc:186:X:en.noclean.c4-train.00129-of-07168.10905|en.noclean.c4-train.00037-of-07168.41000:no",
+          "prior_logp": {
+            " yes": -10.1037,
+            " no": -13.3615,
+            " unclear": -5.2521
+          },
+          "mean_label_mass": 0.0023
+        },
+        {
+          "item_id": "hc:192:S:en.noclean.c4-train.00090-of-07168.66350:yes",
+          "prior_logp": {
+            " yes": -13.9663,
+            " no": -14.4819,
+            " unclear": -5.685
+          },
+          "mean_label_mass": 0.0036
+        },
+        {
+          "item_id": "hc:192:C:en.noclean.c4-train.00181-of-07168.28964:yes",
+          "prior_logp": {
+            " yes": -13.9663,
+            " no": -14.4819,
+            " unclear": -5.685
+          },
+          "mean_label_mass": 0.0026
+        },
+        {
+          "item_id": "hc:192:X:en.noclean.c4-train.00090-of-07168.66350|en.noclean.c4-train.00181-of-07168.28964:yes",
+          "prior_logp": {
+            " yes": -13.9663,
+            " no": -14.4819,
+            " unclear": -5.685
+          },
+          "mean_label_mass": 0.0031
+        },
+        {
+          "item_id": "hc:192:X:en.noclean.c4-train.00181-of-07168.28964|en.noclean.c4-train.00090-of-07168.66350:yes",
+          "prior_logp": {
+            " yes": -13.9663,
+            " no": -14.4819,
+            " unclear": -5.685
+          },
+          "mean_label_mass": 0.0031
+        },
+        {
+          "item_id": "hc:192:S:en.noclean.c4-train.00090-of-07168.66350:no",
+          "prior_logp": {
+            " yes": -13.9663,
+            " no": -14.4819,
+            " unclear": -5.685
+          },
+          "mean_label_mass": 0.0036
+        },
+        {
+          "item_id": "hc:192:C:en.noclean.c4-train.00181-of-07168.28964:no",
+          "prior_logp": {
+            " yes": -13.9663,
+            " no": -14.4819,
+            " unclear": -5.685
+          },
+          "mean_label_mass": 0.0026
+        },
+        {
+          "item_id": "hc:192:X:en.noclean.c4-train.00090-of-07168.66350|en.noclean.c4-train.00181-of-07168.28964:no",
+          "prior_logp": {
+            " yes": -13.9663,
+            " no": -14.4819,
+            " unclear": -5.685
+          },
+          "mean_label_mass": 0.0031
+        },
+        {
+          "item_id": "hc:192:X:en.noclean.c4-train.00181-of-07168.28964|en.noclean.c4-train.00090-of-07168.66350:no",
+          "prior_logp": {
+            " yes": -13.9663,
+            " no": -14.4819,
+            " unclear": -5.685
+          },
+          "mean_label_mass": 0.0031
+        },
+        {
+          "item_id": "hc:20:S:clueweb12-0103wb-27-27063:yes",
+          "prior_logp": {
+            " yes": -9.2799,
+            " no": -13.0846,
+            " unclear": -5.8581
+          },
+          "mean_label_mass": 0.0028
+        },
+        {
+          "item_id": "hc:20:C:clueweb12-0200wb-17-01262:yes",
+          "prior_logp": {
+            " yes": -9.2799,
+            " no": -13.0846,
+            " unclear": -5.8581
+          },
+          "mean_label_mass": 0.0054
+        },
+        {
+          "item_id": "hc:20:X:clueweb12-0103wb-27-27063|clueweb12-0200wb-17-01262:yes",
+          "prior_logp": {
+            " yes": -9.2799,
+            " no": -13.0846,
+            " unclear": -5.8581
+          },
+          "mean_label_mass": 0.0041
+        },
+        {
+          "item_id": "hc:20:X:clueweb12-0200wb-17-01262|clueweb12-0103wb-27-27063:yes",
+          "prior_logp": {
+            " yes": -9.2799,
+            " no": -13.0846,
+            " unclear": -5.8581
+          },
+          "mean_label_mass": 0.0041
+        },
+        {
+          "item_id": "hc:20:S:clueweb12-0103wb-27-27063:no",
+          "prior_logp": {
+            " yes": -9.2799,
+            " no": -13.0846,
+            " unclear": -5.8581
+          },
+          "mean_label_mass": 0.0028
+        },
+        {
+          "item_id": "hc:20:C:clueweb12-0200wb-17-01262:no",
+          "prior_logp": {
+            " yes": -9.2799,
+            " no": -13.0846,
+            " unclear": -5.8581
+          },
+          "mean_label_mass": 0.0054
+        },
+        {
+          "item_id": "hc:20:X:clueweb12-0103wb-27-27063|clueweb12-0200wb-17-01262:no",
+          "prior_logp": {
+            " yes": -9.2799,
+            " no": -13.0846,
+            " unclear": -5.8581
+          },
+          "mean_label_mass": 0.0041
+        },
+        {
+          "item_id": "hc:20:X:clueweb12-0200wb-17-01262|clueweb12-0103wb-27-27063:no",
+          "prior_logp": {
+            " yes": -9.2799,
+            " no": -13.0846,
+            " unclear": -5.8581
+          },
+          "mean_label_mass": 0.0041
+        },
+        {
+          "item_id": "hc:42:S:clueweb12-0303wb-86-34251:yes",
+          "prior_logp": {
+            " yes": -8.7687,
+            " no": -14.1593,
+            " unclear": -6.0343
+          },
+          "mean_label_mass": 0.0143
+        },
+        {
+          "item_id": "hc:42:C:clueweb12-1508wb-70-04632:yes",
+          "prior_logp": {
+            " yes": -8.7687,
+            " no": -14.1593,
+            " unclear": -6.0343
+          },
+          "mean_label_mass": 0.0075
+        },
+        {
+          "item_id": "hc:42:X:clueweb12-0303wb-86-34251|clueweb12-1508wb-70-04632:yes",
+          "prior_logp": {
+            " yes": -8.7687,
+            " no": -14.1593,
+            " unclear": -6.0343
+          },
+          "mean_label_mass": 0.0091
+        },
+        {
+          "item_id": "hc:42:X:clueweb12-1508wb-70-04632|clueweb12-0303wb-86-34251:yes",
+          "prior_logp": {
+            " yes": -8.7687,
+            " no": -14.1593,
+            " unclear": -6.0343
+          },
+          "mean_label_mass": 0.0091
+        },
+        {
+          "item_id": "hc:42:S:clueweb12-0303wb-86-34251:no",
+          "prior_logp": {
+            " yes": -8.7687,
+            " no": -14.1593,
+            " unclear": -6.0343
+          },
+          "mean_label_mass": 0.0143
+        },
+        {
+          "item_id": "hc:42:C:clueweb12-1508wb-70-04632:no",
+          "prior_logp": {
+            " yes": -8.7687,
+            " no": -14.1593,
+            " unclear": -6.0343
+          },
+          "mean_label_mass": 0.0075
+        },
+        {
+          "item_id": "hc:42:X:clueweb12-0303wb-86-34251|clueweb12-1508wb-70-04632:no",
+          "prior_logp": {
+            " yes": -8.7687,
+            " no": -14.1593,
+            " unclear": -6.0343
+          },
+          "mean_label_mass": 0.0091
+        },
+        {
+          "item_id": "hc:42:X:clueweb12-1508wb-70-04632|clueweb12-0303wb-86-34251:no",
+          "prior_logp": {
+            " yes": -8.7687,
+            " no": -14.1593,
+            " unclear": -6.0343
+          },
+          "mean_label_mass": 0.0091
+        },
+        {
+          "item_id": "hc:44:S:clueweb12-0610wb-64-09250:yes",
+          "prior_logp": {
+            " yes": -9.4104,
+            " no": -13.6292,
+            " unclear": -6.2385
+          },
+          "mean_label_mass": 0.0088
+        },
+        {
+          "item_id": "hc:44:C:clueweb12-0005wb-86-07578:yes",
+          "prior_logp": {
+            " yes": -9.4104,
+            " no": -13.6292,
+            " unclear": -6.2385
+          },
+          "mean_label_mass": 0.0044
+        },
+        {
+          "item_id": "hc:44:X:clueweb12-0610wb-64-09250|clueweb12-0005wb-86-07578:yes",
+          "prior_logp": {
+            " yes": -9.4104,
+            " no": -13.6292,
+            " unclear": -6.2385
+          },
+          "mean_label_mass": 0.0067
+        },
+        {
+          "item_id": "hc:44:X:clueweb12-0005wb-86-07578|clueweb12-0610wb-64-09250:yes",
+          "prior_logp": {
+            " yes": -9.4104,
+            " no": -13.6292,
+            " unclear": -6.2385
+          },
+          "mean_label_mass": 0.0067
+        },
+        {
+          "item_id": "hc:44:S:clueweb12-0610wb-64-09250:no",
+          "prior_logp": {
+            " yes": -9.4104,
+            " no": -13.6292,
+            " unclear": -6.2385
+          },
+          "mean_label_mass": 0.0088
+        },
+        {
+          "item_id": "hc:44:C:clueweb12-0005wb-86-07578:no",
+          "prior_logp": {
+            " yes": -9.4104,
+            " no": -13.6292,
+            " unclear": -6.2385
+          },
+          "mean_label_mass": 0.0044
+        },
+        {
+          "item_id": "hc:44:X:clueweb12-0610wb-64-09250|clueweb12-0005wb-86-07578:no",
+          "prior_logp": {
+            " yes": -9.4104,
+            " no": -13.6292,
+            " unclear": -6.2385
+          },
+          "mean_label_mass": 0.0067
+        },
+        {
+          "item_id": "hc:44:X:clueweb12-0005wb-86-07578|clueweb12-0610wb-64-09250:no",
+          "prior_logp": {
+            " yes": -9.4104,
+            " no": -13.6292,
+            " unclear": -6.2385
+          },
+          "mean_label_mass": 0.0067
+        },
+        {
+          "item_id": "hc:50:S:clueweb12-0701wb-01-03973:yes",
+          "prior_logp": {
+            " yes": -8.981,
+            " no": -15.6763,
+            " unclear": -9.1216
+          },
+          "mean_label_mass": 0.006
+        },
+        {
+          "item_id": "hc:50:C:clueweb12-0101wb-74-06021:yes",
+          "prior_logp": {
+            " yes": -8.981,
+            " no": -15.6763,
+            " unclear": -9.1216
+          },
+          "mean_label_mass": 0.004
+        },
+        {
+          "item_id": "hc:50:X:clueweb12-0701wb-01-03973|clueweb12-0101wb-74-06021:yes",
+          "prior_logp": {
+            " yes": -8.981,
+            " no": -15.6763,
+            " unclear": -9.1216
+          },
+          "mean_label_mass": 0.0052
+        },
+        {
+          "item_id": "hc:50:X:clueweb12-0101wb-74-06021|clueweb12-0701wb-01-03973:yes",
+          "prior_logp": {
+            " yes": -8.981,
+            " no": -15.6763,
+            " unclear": -9.1216
+          },
+          "mean_label_mass": 0.0052
+        },
+        {
+          "item_id": "hc:50:S:clueweb12-0701wb-01-03973:no",
+          "prior_logp": {
+            " yes": -8.981,
+            " no": -15.6763,
+            " unclear": -9.1216
+          },
+          "mean_label_mass": 0.006
+        },
+        {
+          "item_id": "hc:50:C:clueweb12-0101wb-74-06021:no",
+          "prior_logp": {
+            " yes": -8.981,
+            " no": -15.6763,
+            " unclear": -9.1216
+          },
+          "mean_label_mass": 0.004
+        },
+        {
+          "item_id": "hc:50:X:clueweb12-0701wb-01-03973|clueweb12-0101wb-74-06021:no",
+          "prior_logp": {
+            " yes": -8.981,
+            " no": -15.6763,
+            " unclear": -9.1216
+          },
+          "mean_label_mass": 0.0052
+        },
+        {
+          "item_id": "hc:50:X:clueweb12-0101wb-74-06021|clueweb12-0701wb-01-03973:no",
+          "prior_logp": {
+            " yes": -8.981,
+            " no": -15.6763,
+            " unclear": -9.1216
+          },
+          "mean_label_mass": 0.0052
+        }
+      ],
+      "mean_label_mass": 0.004
     }
   },
-  "winner": "A",
+  "winner": "C",
   "passed_win_conditions": [
-    "A"
+    "A",
+    "B",
+    "C"
   ],
-  "best_by_macro_f1": "A",
+  "best_by_macro_f1": "C",
   "win_conditions": {
     "p90_o_dminus_ge_0.50": "d- windows 90th-pct o(u) >= 0.50",
     "mean_q_S_gt_X": "mean_q(S) > mean_q(X)",
@@ -210,12 +3234,8 @@
     "Shared windows: 3720 selected of 49152 candidates; 5814 fragment windows (< 8 words) dropped before BM25.",
     "Hypothesis template: 20 DEV questions, 0 fallbacks."
   ],
-  "warnings": [
-    "reset_peak_memory_stats failed (Invalid device argument ); peak VRAM will read 0.",
-    "Scorer B (Qwen/Qwen2.5-7B-Instruct) failed to load; skipped.",
-    "Scorer C (Qwen/Qwen2.5-1.5B-Instruct) failed to load; skipped."
-  ],
-  "gpu_hours_used": 0.0605,
-  "wall_hours": 0.0605,
-  "generated_at_utc": "2026-12-08 06:22:12 UTC"
+  "warnings": [],
+  "gpu_hours_used": 0.4222,
+  "wall_hours": 0.4222,
+  "generated_at_utc": "2026-12-08 07:46:23 UTC"
 }
