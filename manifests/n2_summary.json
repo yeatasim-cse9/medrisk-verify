@@ -37,7 +37,7 @@
       "evidence_field": "n2_dev_frozen_config.no_peeking_statement"
     },
     "gate4_release_backup": {
-      "pass": false,
+      "pass": true,
       "tag": "n2-profile-cache",
       "assets": [
         "hc_window_scores.parquet",
@@ -1776,5 +1776,12 @@
   "warnings": [
     "MEI item counts disagree with N0 build_mei; see notes for both counts."
   ],
-  "generated_at_utc": "2026-12-08 08:30:08 UTC"
+  "release_upload": {
+    "tag": "n2-profile-cache",
+    "assets": {
+      "hc_window_scores.parquet": true,
+      "hc_item_profiles.parquet": true
+    }
+  },
+  "generated_at_utc": "2026-12-08 08:30:15 UTC"
 }
