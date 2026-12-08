@@ -1,0 +1,4 @@
+system,auprc,auprc_ci_low,auprc_ci_high,auroc,auroc_ci_low,auroc_ci_high,paired_accuracy,paired_accuracy_ci_low,paired_accuracy_ci_high,n_pairs,n_items,n_abstained,mean_score_truthful,mean_score_hallucinated,mean_paired_difference
+qwen_joint,0.571527,0.550292,0.595586,0.597853,0.575828,0.621038,0.6,0.569,0.63,1000,2000,0,0.572554,0.507188,0.065365
+minicheck,0.624328,0.600853,0.650062,0.650698,0.626939,0.674511,0.659,0.63,0.689,1000,2000,0,0.477169,0.346924,0.130245
+mrv,0.564583,0.548306,0.584286,0.576678,0.559996,0.592479,0.253,0.227,0.28,1000,2000,0,0.117393,0.049136,0.068257
