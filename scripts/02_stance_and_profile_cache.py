@@ -14,6 +14,28 @@ cal/test information. Everything else in N2 is unchanged (hard
 evidence-join assertion, Qwen timing gate, checkpoint/resume,
 DEV-only grid freeze, seed 20261207).
 
+N2-v3 (8 Dec 2026): scorer C LOCKED from the N2a DEV-only ablation
+(manifests/n2a_dev_scorer_ablation.json, V9, 8 Dec 2026). The
+ablation compared A (DeBERTa-v3-base-mnli-fever-anli), B (Qwen2.5-7B
+4-bit + prior subtraction) and C (Qwen2.5-1.5B + prior subtraction)
+on the same BM25 top-16 windows; ALL THREE passed all 6 win
+conditions, and C won by the pre-committed rule (highest Macro-F1):
+C Macro-F1 0.730 / F1_x 0.774 (A 0.661 / 0.64; B 0.635 / 0.708),
+p90 o(u) on d- 0.687, mean_q S=0.299 > X=0.057 (5.2x separation),
+1.199 s/item, extrapolated full run 0.46 GPU-hours. The winning
+change is EMPTY-CONTEXT PRIOR SUBTRACTION: corrected(y) =
+log P(y | q, u) - log P(y | q, empty), softmaxed over the three
+labels — it took Qwen2.5-1.5B from F1_x = 0.000 (N2-v2: P('no')
+effectively dead, b(E) ~ 0.006 always) to F1_x = 0.774, while the
+proposal's primary model (Qwen2.5-1.5B-Instruct) stays unchanged.
+N2-v3 also applies the <8-word fragment filter (drop
+fragment/title-only windows with fewer than 8 words BEFORE BM25
+ranking, uniformly across all baselines — a bare 4-word title
+"Selenium for preventing cancer." scored e=0.997 in the N2-v2
+diagnostic). The joint-context comparator keeps the PLAIN scorer
+(no prior subtraction) — it is a frozen baseline, not the method.
+Everything else is unchanged from N2-v2.
+
 Day 6 - Day 10, Stage N2. Run on Kaggle GPU T4 (1x GPU,
 ``CUDA_VISIBLE_DEVICES=0``, Internet ON, Secrets ON):
 
@@ -50,15 +72,21 @@ Sections 4, 5, 9; Appendices B and C):
    logged into n2_summary.json (grouped-by-question 25/45/30, seed
    20261207) — filling the gap the N0 manifest left (splits=None).
 3. REAL QWEN TIMING CHECK on the first 20 real non-empty HC MEI items
-   (Qwen/Qwen2.5-1.5B-Instruct FP16, softmax of mean token
-   log-likelihood over ' yes', ' no', ' unclear', identical prompt
-   prefix). Logs actual qwen_sec_per_item and extrapolated total N2
-   GPU-hours; if extrapolated N2 > 22.0 h, max_windows_per_source is
-   auto-capped to 10 and the adjustment logged (timing re-measured).
-   Gate: qwen_sec_per_item must be > 0.01 s — microsecond scoring is
-   treated as a bug and aborts (never silently passed).
+   (Qwen/Qwen2.5-1.5B-Instruct FP16, empty-context prior subtraction
+   — corrected(y) = log P(y | q, u) - log P(y | q, empty), softmaxed
+   over ' yes', ' no', ' unclear', identical prompt prefix; the
+   timing check uses this same scoring path, including the one extra
+   empty-context forward per item). Logs actual qwen_sec_per_item and
+   extrapolated total N2 GPU-hours; if extrapolated N2 > 22.0 h,
+   max_windows_per_source is auto-capped to 10 and the adjustment
+   logged (timing re-measured). Gate: qwen_sec_per_item must be >
+   0.01 s — microsecond scoring is treated as a bug and aborts
+   (never silently passed).
 4. FULL CACHING: ALL HC MEI items (dev, cal, test) are scored with
-   Qwen2.5-1.5B-Instruct; raw window-level primitives (item_id,
+   Qwen2.5-1.5B-Instruct + empty-context prior subtraction (scorer C,
+   locked from the N2a V9 ablation); fragment/title-only windows with
+   fewer than 8 words are dropped BEFORE BM25 ranking, uniformly
+   across all baselines. Raw window-level primitives (item_id,
    cluster_id, split, condition, source_id, window_idx, e_u, o_u, n_u,
    m_u, v_u) are cached to
    /kaggle/working/n2_out/hc_window_scores.parquet, and
@@ -142,6 +170,13 @@ ZETA_VALUES = (0.0, 0.5, 1.0)
 HINGE_MARGIN = 0.20
 
 MODEL_QWEN = "Qwen/Qwen2.5-1.5B-Instruct"
+# N2-v3 scorer C (locked 8 Dec 2026, N2a ablation V9 winner):
+# Qwen2.5-1.5B-Instruct + empty-context prior subtraction.
+SCORER_ID = "C"
+SCORER_NAME = ("Qwen2.5-1.5B-Instruct + empty-context prior subtraction")
+# N2-v3 window rule (user-set 8 Dec 2026): drop fragment/title-only
+# windows with fewer than 8 words, uniformly across all baselines.
+MIN_WORDS_PER_WINDOW = 8
 RELEASE_TAG = "n2-profile-cache"
 GITHUB_RAW_BASE = ("https://raw.githubusercontent.com/yeatasim-cse9/"
                    "medrisk-verify/main")
@@ -935,6 +970,68 @@ def score_joint_qwen(qwen, question: str, evidence_text: str, device: str):
 
 
 # ---------------------------------------------------------------------------
+# N2-v3 scorer C: Qwen + empty-context prior subtraction (LOCKED).
+# Copied from scripts/02a_dev_scorer_ablation.py — the exact math that
+# won the N2a ablation (Macro-F1 0.730, F1_x 0.774). Copied, NOT
+# imported: 02a imports this module, so an import would be circular.
+# ---------------------------------------------------------------------------
+# Keys of n1.load_qwen's cand dict: it stores the token ids of the
+# leading-space labels (' yes'/' no'/' unclear') under the STRIPPED
+# keys 'yes'/'no'/'unclear'. The log-prob dicts below are keyed by
+# those same stripped keys, and the correction indexes them via
+# _LABEL_KEYS — never by hardcoded 'Yes'/'No'/'Unclear'. That exact
+# mismatch (dict keyed by leading-space labels, lookup without the
+# space) crashed the N2a V8 run with KeyError: 'Yes'.
+_LABEL_KEYS = ("yes", "no", "unclear")
+
+
+def _qwen_label_logprobs(model, tok, cand, prompt: str, device: str):
+    """Log-probs of the 3 labels at the final position (log-softmax
+    over the full vocab, then pick the 3 label ids). Returns
+    (logp dict keyed by 'yes'/'no'/'unclear', total mass of the 3
+    labels)."""
+    import torch
+
+    inputs = tok(prompt, return_tensors="pt").to(device)
+    with torch.no_grad():
+        logits = model(**inputs).logits[0, -1, :].float()
+    logp = torch.log_softmax(logits, dim=-1)
+    out = {}
+    mass = 0.0
+    for key in _LABEL_KEYS:
+        out[key] = float(logp[cand[key]])
+        mass += float(torch.exp(logp[cand[key]]))
+    return out, mass
+
+
+def score_qwen_prior(qwen, question: str, windows: list, device: str):
+    """Per-window (e, o, n) with empty-context prior subtraction.
+
+    prior = log P(y | q, empty passage) -- one forward per item.
+    corrected(y) = log P(y | q, u) - prior(y); (e, o, n) = softmax of
+    the 3 corrected values. Returns (rows, prior, mean_label_mass)
+    where rows are (e, o, n) per window in input order."""
+    import torch  # noqa: F401  (kept for parity with n1.score_qwen)
+
+    model, tok, cand = qwen
+    empty_prompt = STANCE_PROMPT.format(passage="", question=question)
+    prior, prior_mass = _qwen_label_logprobs(model, tok, cand,
+                                             empty_prompt, device)
+    rows = []
+    masses = [prior_mass]
+    for win in windows:
+        prompt = STANCE_PROMPT.format(passage=win, question=question)
+        lp, mass = _qwen_label_logprobs(model, tok, cand, prompt, device)
+        masses.append(mass)
+        corr = [lp[k] - prior[k] for k in _LABEL_KEYS]
+        mx = max(corr)
+        exps = [math.exp(c - mx) for c in corr]
+        tot = sum(exps)
+        rows.append(tuple(e / tot for e in exps))
+    return rows, prior, sum(masses) / len(masses)
+
+
+# ---------------------------------------------------------------------------
 # Query-focused window selection — N2-v2 (fixes the 91.3% truncation bug)
 # ---------------------------------------------------------------------------
 BM25_K1 = 1.5
@@ -1040,24 +1137,26 @@ def rank_windows(question: str, windows: list):
 
 
 def select_windows_for_source(text: str, question: str, max_windows: int):
-    """Query-focused window selection (N2-v2).
+    """Query-focused window selection (N2-v2, N2-v3 filter).
 
     Builds ALL 1-2 sentence sliding windows (stride 1) of one source
-    document, ranks them against the question with BM25, and returns
-    the top `max_windows` in ORIGINAL DOCUMENT ORDER (candidate
-    index order). Returns (selected, n_candidate, stats) where
-    selected is a list of (candidate_idx, window_text) in document
-    order and stats records method, counts and mean ranking scores.
-    N2 (and N1) ranked by distinct-token overlap and broke ties by
-    earliest position, so among ~350 long-document windows the top 16
-    were effectively the intro — 91.3% truncation and dev
-    mean_q(X) > mean_q(S). BM25 (TF x IDF, length-normalised)
-    separates truly relevant windows (e.g. late Results/Conclusion
-    sentences) from early generic ones.
+    document, drops fragment/title-only windows with fewer than
+    MIN_WORDS_PER_WINDOW (8) words BEFORE ranking (N2-v3 user rule —
+    a bare 4-word title scored e=0.997 in the N2-v2 diagnostic),
+    ranks the rest against the question with BM25, and returns the
+    top `max_windows` in ORIGINAL DOCUMENT ORDER (candidate index
+    order). Returns (selected, n_candidate, stats) where selected is
+    a list of (candidate_idx, window_text) in document order,
+    n_candidate is the PRE-FILTER candidate count (the truncation
+    denominator), and stats records method, ranked/selected/dropped
+    counts and mean ranking scores. Candidate indices keep their
+    ORIGINAL pre-filter numbering, so the cache still shows WHERE in
+    the document each scored window came from.
     """
     sentences = n1.split_sentences(text)
     if not sentences:
-        return [], 0, {"method": "bm25", "n_ranked": 0, "n_selected": 0,
+        return [], 0, {"method": "bm25", "n_ranked": 0, "n_candidate": 0,
+                       "n_dropped": 0, "n_selected": 0,
                        "mean_score_selected": 0.0, "mean_score_all": 0.0}
     candidates = []  # (candidate_idx, text); index order = doc order
     for i in range(len(sentences)):
@@ -1066,13 +1165,22 @@ def select_windows_for_source(text: str, question: str, max_windows: int):
                 break
             candidates.append((len(candidates),
                                " ".join(sentences[i:i + size])))
-    ranked, method = rank_windows(question, candidates)
+    # N2-v3: <8-word fragment filter BEFORE ranking.
+    kept = []
+    n_dropped = 0
+    for idx, win_text in candidates:
+        if len(win_text.split()) < MIN_WORDS_PER_WINDOW:
+            n_dropped += 1
+            continue
+        kept.append((idx, win_text))
+    ranked, method = rank_windows(question, kept)
     top = ranked[:max_windows]
     selected = sorted(top, key=lambda t: t[0])  # document order
     mean_all = (sum(s for _, _, s in ranked) / len(ranked)
                 if ranked else 0.0)
     mean_sel = (sum(s for _, _, s in top) / len(top) if top else 0.0)
-    stats = {"method": method, "n_ranked": len(candidates),
+    stats = {"method": method, "n_ranked": len(kept),
+             "n_candidate": len(candidates), "n_dropped": n_dropped,
              "n_selected": len(selected),
              "mean_score_selected": round(mean_sel, 6),
              "mean_score_all": round(mean_all, 6)}
@@ -1092,7 +1200,8 @@ def windows_for_item(item: dict, max_windows: int):
     document each scored window came from."""
     scored = []
     n_candidate = 0
-    sel = {"method": "bm25", "n_ranked": 0, "n_selected": 0,
+    sel = {"method": "bm25", "n_ranked": 0, "n_candidate": 0,
+           "n_dropped": 0, "n_selected": 0,
            "score_selected_sum": 0.0, "score_all_sum": 0.0,
            "n_sources": 0}
     slots = n1.extract_slots(item["question"])
@@ -1101,6 +1210,8 @@ def windows_for_item(item: dict, max_windows: int):
             src["text"], item["question"], max_windows)
         n_candidate += n_cand
         sel["n_ranked"] += stats["n_ranked"]
+        sel["n_candidate"] += stats["n_candidate"]
+        sel["n_dropped"] += stats["n_dropped"]
         sel["n_selected"] += stats["n_selected"]
         sel["score_selected_sum"] += (stats["mean_score_selected"]
                                       * stats["n_selected"])
@@ -1116,14 +1227,18 @@ def windows_for_item(item: dict, max_windows: int):
 
 
 def score_item_windows(qwen, item: dict, scored_windows: list, device: str):
-    """Score one item's windows with Qwen. Returns (rows, seconds):
-    rows are window-primitive dicts (no text), seconds is wall time.
-    window_idx is the window's ORIGINAL candidate index in its
-    source document (N2-v2), so the cache records where each scored
-    window came from."""
+    """Score one item's windows with Qwen + empty-context prior
+    subtraction (scorer C, locked N2-v3). Returns (rows, seconds,
+    prior, mean_label_mass): rows are window-primitive dicts (no
+    text), seconds is wall time, prior is the item's empty-context
+    log-prob dict, mean_label_mass is the mean 3-label mass over the
+    prior + window forwards. window_idx is the window's ORIGINAL
+    candidate index in its source document (N2-v2), so the cache
+    records where each scored window came from."""
     t0 = time.perf_counter()
     wins = [w for _, w, _, _, _ in scored_windows]
-    e_o_n = n1.score_qwen(qwen, item["question"], wins, device)
+    e_o_n, prior, mass = score_qwen_prior(qwen, item["question"], wins,
+                                          device)
     rows = []
     for (src_id, _win, m, v, cand_idx), (e, o, n_) in zip(scored_windows, e_o_n):
         rows.append({
@@ -1137,7 +1252,7 @@ def score_item_windows(qwen, item: dict, scored_windows: list, device: str):
             "n_u": round(float(n_), 6),
             "m_u": round(float(m), 6), "v_u": round(float(v), 6),
         })
-    return rows, time.perf_counter() - t0
+    return rows, time.perf_counter() - t0, prior, mass
 
 
 # ---------------------------------------------------------------------------
@@ -1366,6 +1481,58 @@ def run_selftest() -> int:
           and abs(drop - 0.15) < 1e-9,
           f"frac={frac} drop={drop} n={n_pairs}")
 
+    # --- 6. N2-v3: <8-word fragment filter + scorer-C wiring ---
+    text = ("Selenium for preventing cancer. "
+            "Selenium is a trace element that the body needs in small "
+            "amounts for normal functioning and health maintenance over "
+            "many years of life. "
+            "Some studies suggest selenium may lower cancer risk in some "
+            "populations with low baseline selenium status and intake.")
+    sel3, n_cand3, stats3 = select_windows_for_source(
+        text, "Does selenium help prevent cancer?", 16)
+    texts3 = [t for _, t in sel3]
+    check("fragment filter drops 4-word title-only window",
+          not any(t.strip() == "Selenium for preventing cancer."
+                  for t in texts3) and stats3["n_dropped"] >= 1,
+          f"n_dropped={stats3['n_dropped']} n_cand={n_cand3}")
+    check("fragment filter keeps original candidate indices",
+          all(idx >= 0 for idx, _ in sel3) and len(sel3) > 0)
+    check("fragment filter reports pre-filter candidate count",
+          stats3["n_candidate"] == n_cand3 and n_cand3 > len(sel3),
+          f"n_candidate={stats3['n_candidate']} n_cand={n_cand3}")
+    check("scorer C is locked (SCORER_ID == 'C')",
+          SCORER_ID == "C" and MIN_WORDS_PER_WINDOW == 8,
+          f"SCORER_ID={SCORER_ID} MIN_WORDS={MIN_WORDS_PER_WINDOW}")
+    # Regression (N2a V8 crash): the prior-subtraction lookup must
+    # index the label dict via _LABEL_KEYS, never by hardcoded
+    # 'Yes'/'No'/'Unclear' — n1's cand dict is keyed by the STRIPPED
+    # forms, and the hardcoded no-space-capitals form raised
+    # KeyError: 'Yes' on scorer B's first item.
+    src = Path(__file__).read_text()
+    _start = src.index("def score_qwen_prior")
+    _end = src.index("# ---", _start)
+    _body = src[_start:_end]
+    check("score_qwen_prior indexes labels via _LABEL_KEYS only",
+          not re.search(r'\b(lp|prior)\["(Yes|No|Unclear)"\]', _body)
+          and "for k in _LABEL_KEYS" in _body,
+          "hardcoded label lookup still present")
+    check("_LABEL_KEYS are n1 cand keys (stripped leading-space labels)",
+          list(_LABEL_KEYS) == [w.strip() for w in
+                                (" yes", " no", " unclear")],
+          str(_LABEL_KEYS))
+    _siw = src[src.index("def score_item_windows"):
+               src.index("# ---", src.index("def score_item_windows"))]
+    check("score_item_windows uses the prior-subtraction scorer",
+          "score_qwen_prior(qwen" in _siw
+          and "n1.score_qwen" not in _siw,
+          "window scoring still calls the plain scorer")
+    _tc = src[src.index("\n    def _timing_check(max_w):"):
+              src.index("qwen_sec_per_item, extrapolated_n2",
+                        src.index("\n    def _timing_check(max_w):"))]
+    check("timing check measures the real (prior-subtraction) path",
+          "score_qwen_prior(qwen" in _tc,
+          "timing check still calls the plain scorer")
+
     print(f"[N2 selftest] {'ALL PASS' if not failures else str(failures)} "
           f"({len(failures)} failures).")
     return 1 if failures else 0
@@ -1376,8 +1543,10 @@ def run_selftest() -> int:
 # ---------------------------------------------------------------------------
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(
-        description="MedRisk-Verify N2: full stance inference, dev grid "
-                    "freeze & profile cache (Kaggle T4 1x, FP16, "
+        description="MedRisk-Verify N2-v3: full stance inference with "
+                    "locked scorer C (Qwen2.5-1.5B + empty-context prior "
+                    "subtraction), <8-word fragment filter, BM25 top-16; "
+                    "dev grid freeze & profile cache (Kaggle T4 1x, FP16, "
                     "<= 22 GPU-device-hours; HC MEI all splits).")
     parser.add_argument("--out_dir", default="/kaggle/working/n2_out",
                         help="Working output directory.")
@@ -1442,6 +1611,7 @@ def main(argv=None) -> int:
         if args.dry_run:
             summary = {
                 "step": "N2",
+                "stage": "N2-v3",
                 "script": "scripts/02_stance_and_profile_cache.py",
                 "repo": "yeatasim-cse9/medrisk-verify",
                 "proposal_lock": "proposal/MedRisk_Verify_Final_Proposal.tex "
@@ -1461,6 +1631,7 @@ def main(argv=None) -> int:
             return 0
         summary = {
             "step": "N2",
+            "stage": "N2-v3",
             "script": "scripts/02_stance_and_profile_cache.py",
             "repo": "yeatasim-cse9/medrisk-verify",
             "proposal_lock": "proposal/MedRisk_Verify_Final_Proposal.tex "
@@ -1602,6 +1773,7 @@ def main(argv=None) -> int:
         print(f"[N2] {reason}; writing models_not_run manifest, exit 0.")
         summary = {
             "step": "N2",
+            "stage": "N2-v3",
             "script": "scripts/02_stance_and_profile_cache.py",
             "repo": "yeatasim-cse9/medrisk-verify",
             "proposal_lock": "proposal/MedRisk_Verify_Final_Proposal.tex "
@@ -1643,16 +1815,18 @@ def main(argv=None) -> int:
                      {"mei_report": mei_report, "healthfc": healthfc_info})
 
     def _timing_check(max_w):
-        """Score the first 20 real non-empty items with Qwen; return
-        (sec_per_item, extrapolated_n2_hours)."""
+        """Score the first 20 real non-empty items with the N2-v3
+        scorer (Qwen + empty-context prior subtraction — the REAL
+        scoring path, including the one extra empty-context forward
+        per item); return (sec_per_item, extrapolated_n2_hours)."""
         t0 = time.perf_counter()
         n_windows = 0
         for it in timing_items:
             scored, _, _ = windows_for_item(it, max_w)
             n_windows += len(scored)
             if scored:
-                n1.score_qwen(qwen, it["question"],
-                              [w for _, w, _, _, _ in scored], device)
+                score_qwen_prior(qwen, it["question"],
+                                 [w for _, w, _, _, _ in scored], device)
         secs = time.perf_counter() - t0
         sec_per_item = secs / len(timing_items)
         extrapolated = (sec_per_item * len(items) / 3600.0
@@ -1725,10 +1899,12 @@ def main(argv=None) -> int:
     scored_count = 0
     # N2-v2 window-selection totals (only items scored in THIS run;
     # resumed items were selected in the run that checkpointed them).
-    sel_totals = {"method": "bm25", "n_ranked": 0, "n_selected": 0,
+    sel_totals = {"method": "bm25", "n_ranked": 0, "n_candidate": 0,
+                  "n_dropped": 0, "n_selected": 0,
                   "score_selected_sum": 0.0, "score_all_sum": 0.0,
                   "n_sources": 0, "n_items": 0}
     n_resumed = 0
+    prior_masses = []  # mean 3-label mass per scored item (N2-v3)
     items_sorted = sorted(items, key=lambda x: x["item_id"])
     for it in items_sorted:
         if it["item_id"] in completed_ids:
@@ -1744,10 +1920,14 @@ def main(argv=None) -> int:
             scored, n_cand, sel_stats = windows_for_item(it, max_windows)
             n_candidate_windows += n_cand
             n_scored_windows += len(scored)
-            rows, secs = score_item_windows(qwen, it, scored, device)
+            rows, secs, _prior, mass = score_item_windows(
+                qwen, it, scored, device)
             qwen_seconds += secs
             qwen_items_scored += 1
+            prior_masses.append(mass)
             sel_totals["n_ranked"] += sel_stats["n_ranked"]
+            sel_totals["n_candidate"] += sel_stats["n_candidate"]
+            sel_totals["n_dropped"] += sel_stats["n_dropped"]
             sel_totals["n_selected"] += sel_stats["n_selected"]
             sel_totals["score_selected_sum"] += sel_stats["score_selected_sum"]
             sel_totals["score_all_sum"] += sel_stats["score_all_sum"]
@@ -1783,11 +1963,15 @@ def main(argv=None) -> int:
                       "n_window_rows": len(all_rows)})
     truncation_rate = (100.0 * (n_candidate_windows - n_scored_windows)
                        / n_candidate_windows) if n_candidate_windows else 0.0
-    notes.append("N2-v2: windows selected by BM25 top-16 per source in "
-                 "document order (not first-16 by token overlap).")
-    print(f"[N2] Windows (BM25 top-{max_windows}/source): "
+    notes.append("N2-v3: scorer C (Qwen2.5-1.5B + empty-context prior "
+                 "subtraction, locked from the N2a V9 ablation); windows "
+                 "selected by BM25 top-16 per source in document order "
+                 "after the <8-word fragment filter (not first-16 by "
+                 "token overlap).")
+    print(f"[N2] Windows (BM25 top-{max_windows}/source, <8-word filter): "
           f"{n_scored_windows} scored of "
-          f"{n_candidate_windows} candidates; truncation "
+          f"{n_candidate_windows} candidates; "
+          f"{sel_totals['n_dropped']} fragments dropped; truncation "
           f"{truncation_rate:.2f}% (N1 was 53.8% at 6 windows; N2 was "
           f"91.27% at first-16). Raw truncation stays high by "
           f"construction (~350 candidates/item vs a 16/source cap) — "
@@ -1958,12 +2142,28 @@ def main(argv=None) -> int:
     # ---- Write manifests ----
     frozen_config = {
         "step": "N2",
+        "stage": "N2-v3",
         "script": "scripts/02_stance_and_profile_cache.py",
         "repo": "yeatasim-cse9/medrisk-verify",
         "proposal_lock": "proposal/MedRisk_Verify_Final_Proposal.tex "
                          "(revised proposal, 7 Dec 2026)",
         "seed": SEED,
         "status": "DONE",
+        "scorer": {
+            "id": SCORER_ID,
+            "name": SCORER_NAME,
+            "model": MODEL_QWEN,
+            "method": ("empty-context prior subtraction: corrected(y) = "
+                       "log P(y | q, u) - log P(y | q, empty), softmaxed "
+                       "over ' yes'/' no'/' unclear'"),
+            "locked_from": ("N2a DEV-only ablation, "
+                            "manifests/n2a_dev_scorer_ablation.json, V9, "
+                            "8 Dec 2026 — winner C by highest Macro-F1 "
+                            "(0.730; F1_x 0.774; A DeBERTa 0.661; "
+                            "B Qwen-7B 0.635)"),
+            "window_filter_min_words": MIN_WORDS_PER_WINDOW,
+            "window_selection": "bm25_top16_document_order",
+        },
         "frozen": frozen,
         "grid": {"winner": winner, "n_combos": len(grid_results),
                  "tie_break": ("lowest paired objective, then fewer "
@@ -2037,12 +2237,31 @@ def main(argv=None) -> int:
     }
     summary = {
         "step": "N2",
+        "stage": "N2-v3",
         "script": "scripts/02_stance_and_profile_cache.py",
         "repo": "yeatasim-cse9/medrisk-verify",
         "proposal_lock": "proposal/MedRisk_Verify_Final_Proposal.tex "
                          "(revised proposal, 7 Dec 2026)",
         "seed": SEED,
         "status": "DONE",
+        "scorer": {
+            "id": SCORER_ID,
+            "name": SCORER_NAME,
+            "model": MODEL_QWEN,
+            "method": ("empty-context prior subtraction: corrected(y) = "
+                       "log P(y | q, u) - log P(y | q, empty), softmaxed "
+                       "over ' yes'/' no'/' unclear'"),
+            "locked_from": ("N2a DEV-only ablation, "
+                            "manifests/n2a_dev_scorer_ablation.json, V9, "
+                            "8 Dec 2026 — winner C by highest Macro-F1 "
+                            "(0.730; F1_x 0.774)"),
+            "window_filter_min_words": MIN_WORDS_PER_WINDOW,
+            "window_selection": "bm25_top16_document_order",
+            "mean_label_mass": (
+                round(sum(prior_masses) / len(prior_masses), 6)
+                if prior_masses else None),
+            "n_items_with_prior": len(prior_masses),
+        },
         "gates": gates,
         "mei_report": mei_report,
         "mei_cross_check_n0": mei_check_counts,
@@ -2066,6 +2285,9 @@ def main(argv=None) -> int:
             "bm25_k1": BM25_K1, "bm25_b": BM25_B,
             "fallback_method": "tfidf_cosine",
             "windows_ranked_total": sel_totals["n_ranked"],
+            "windows_candidates_total": sel_totals["n_candidate"],
+            "fragments_dropped_total": sel_totals["n_dropped"],
+            "min_words_per_window": MIN_WORDS_PER_WINDOW,
             "windows_selected_total": sel_totals["n_selected"],
             "mean_bm25_selected": (
                 round(sel_totals["score_selected_sum"]
@@ -2078,9 +2300,12 @@ def main(argv=None) -> int:
             "n_items_covered": sel_totals["n_items"],
             "n_items_resumed_without_selection_stats": n_resumed,
             "selection_order": ("document order (original candidate "
-                                "position) after BM25 ranking"),
-            "note": ("N2-v2: raw truncation stays high by construction "
-                     "(~350 candidate windows per item vs a 16-per-source "
+                                "position) after BM25 ranking, after the "
+                                "<8-word fragment filter"),
+            "note": ("N2-v3: scorer C (Qwen2.5-1.5B + empty-context prior "
+                     "subtraction) + <8-word fragment filter. Raw "
+                     "truncation stays high by construction (~350 "
+                     "candidate windows per item vs a 16-per-source "
                      "cap). The fix changes WHICH windows are scored; "
                      "judge it by mean_q(S) vs mean_q(X), the paired "
                      "objective and Macro-F1, not by the raw truncation "
@@ -2099,7 +2324,8 @@ def main(argv=None) -> int:
         "frozen_summary": frozen,
         "notes": notes, "warnings": warnings,
     }
-    metric = (f"Qwen sec/item: {qwen_sec_per_item:.3f}; truncation: "
+    metric = (f"N2-v3 scorer C (Qwen2.5-1.5B + prior subtraction): "
+              f"Qwen sec/item: {qwen_sec_per_item:.3f}; truncation: "
               f"{truncation_rate:.1f}%; items: {len(items)}; windows: "
               f"{len(all_rows)}; extrapolated N2: {extrapolated_n2:.2f}h; "
               f"GPU hours: {gpu_hours_used:.2f}")
@@ -2131,7 +2357,7 @@ def main(argv=None) -> int:
                       file=sys.stderr)
     else:
         print("[N2] --auto_push not set; manifests written locally only.")
-    print(f"[N2] {utcnow()} — N2 finished (DONE). {metric}")
+    print(f"[N2] {utcnow()} — N2-v3 finished (DONE). {metric}")
     return 0
 
 
@@ -2155,7 +2381,7 @@ def do_auto_push(status, metric, gpu_hours_used, summary, frozen_config=None,
                   f"{exc}", file=sys.stderr)
         try:
             ok = auto.git_push_outputs(
-                "N2: manifests/n2_summary.json, "
+                "N2-v3: manifests/n2_summary.json, "
                 "manifests/n2_dev_frozen_config.json",
                 ["CHECKPOINT.md", "manifests/n2_summary.json",
                  "manifests/n2_dev_frozen_config.json"])
@@ -2189,7 +2415,7 @@ def do_auto_push(status, metric, gpu_hours_used, summary, frozen_config=None,
                          f"comparator={frozen_config['strongest_comparator']}; "
                          f"release {RELEASE_TAG}: {release_result['assets']}.")
             ok = auto.send_telegram(
-                f"MedRisk-Verify N2 {status}: {metric}.{extra}")
+                f"MedRisk-Verify N2-v3 {status}: {metric}.{extra}")
             print(f"[N2] send_telegram: "
                   f"{'ok' if ok else 'FAILED (logged, continuing)'}")
         except Exception as exc:
