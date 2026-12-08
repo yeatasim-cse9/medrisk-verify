@@ -299,8 +299,12 @@ def score_qwen_prior(qwen, question: str, windows: list, device: str):
         prompt = n2.STANCE_PROMPT.format(passage=win, question=question)
         lp, mass = _qwen_label_logprobs(model, tok, cand, prompt, device)
         masses.append(mass)
-        corr = [lp["Yes"] - prior["Yes"], lp["No"] - prior["No"],
-                lp["Unclear"] - prior["Unclear"]]
+        # NOTE: index by QWEN_LABELS, never by hardcoded 'Yes'/'No'/
+        # 'Unclear' — the dict keys ARE the labels (leading-space
+        # ' yes'/' no'/' unclear'), and hardcoding the no-space forms
+        # crashed scorer B on its first item in the V8 run (KeyError).
+        corr = [lp[QWEN_LABELS[i]] - prior[QWEN_LABELS[i]]
+                for i in range(3)]
         mx = max(corr)
         exps = [math.exp(c - mx) for c in corr]
         tot = sum(exps)
@@ -631,6 +635,20 @@ def run_selftest() -> int:
           m["mean_q_S_gt_X"], str(m["mean_q_by_condition"]))
     wc = win_checks(m, peak_vram_gb=5.0, extrapolated_hours=1.0)
     check("synthetic: all win checks pass", all(wc.values()), str(wc))
+
+    # Regression (V8 crash): the prior-subtraction lookup must index the
+    # label dict by QWEN_LABELS, never by hardcoded no-space 'Yes'/'No'/
+    # 'Unclear' — the dict keys ARE the leading-space labels, and the
+    # hardcoded form raised KeyError: 'Yes' on scorer B's first item.
+    src = Path(__file__).read_text()
+    _start = src.index("def score_qwen_prior")
+    _end = src.index("# ---", _start)
+    _body = src[_start:_end]
+    check("score_qwen_prior indexes labels via QWEN_LABELS only",
+          not re.search(r'\b(lp|prior)\["(Yes|No|Unclear)"\]', _body),
+          "hardcoded no-space label lookup still present")
+    check("QWEN_LABELS are leading-space labels",
+          all(w.startswith(" ") for w in QWEN_LABELS), str(QWEN_LABELS))
 
     print(f"[N2a selftest] {len(failures)} failures.")
     return 1 if failures else 0
