@@ -1,0 +1,17 @@
+metric,value,note
+n_pairs,1000,MedHallu pqa_labeled pairs (cached N4 Parquet)
+zero_tie_fraction_mrv_min_sentence,0.658,fraction of pairs with q(T)==0 AND q(H)==0 (mrv_score)
+zero_fraction_truthful_mrv,0.73,
+zero_fraction_hallucinated_mrv,0.878,
+zero_tie_fraction_mrv_response_level,0.139,fraction of pairs with q_resp(T)==0 AND q_resp(H)==0
+zero_fraction_truthful_mrv_q_resp,0.139,
+zero_fraction_hallucinated_mrv_q_resp,0.139,
+paired_accuracy_mrv_strict_ties_as_failures,0.253,N4 headline 0.253; ties counted as failures
+paired_accuracy_mrv_excluding_zero_ties,0.739766,among 342 non-tied pairs
+paired_accuracy_mrv_response_level_q_resp,0.0,"STRUCTURAL: q_resp is question-level (identical within all 1000 pairs), so paired accuracy 0.0 / AUPRC 0.5 by construction; the informative response-level comparison is the tie fraction (0.139 vs 0.658)."
+auprc_qwen_joint_control,0.571527,
+paired_accuracy_qwen_joint_control,0.6,
+auprc_minicheck_control,0.624328,
+paired_accuracy_minicheck_control,0.659,
+ungated_sentence_s_E_AUPRC,,NOT RECOVERABLE: per-sentence ungated s_s was never saved in the N4 Parquet; CPU-only script has no model access. Not fabricated.
+ungated_sentence_s_E_paired_accuracy,,NOT RECOVERABLE (see above).

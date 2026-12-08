@@ -2,10 +2,10 @@
 
 - **Repo:** `https://github.com/yeatasim-cse9/medrisk-verify`
 - **Proposal Lock:** `proposal/MedRisk_Verify_Final_Proposal.tex` (revised proposal, 7 Dec 2026)
-- **Last Updated:** 2026-12-08 11:06 UTC
+- **Last Updated:** 2026-12-08 12:16 UTC
 - **Total Kaggle GPU-Quota-Hours Used:** 3.623 / 40.0 hr
-- **Current Stage:** READY FOR N5 (`05_cluster_crc_cert_and_stats.py`)
-- **Next Action Required:** Run N5 on Kaggle CPU (`Save & Run All (Commit)`)
+- **Current Stage:** READY FOR N6 (`06_optional_retrieval_and_7b_check.py`)
+- **Next Action Required:** Run N6 on Kaggle T4 (1x GPU) (`Save & Run All (Commit)`)
 
 > **Budget note:** the revised proposal (7 Dec 2026, §7, Table 5) caps
 > GPU use at **40 quota-hours**. This supersedes the 80-hour figure in
@@ -23,7 +23,7 @@
 | N2 | `02_stance_and_profile_cache.py` | [x] DONE | 0.425 | manifests/n2_summary.json | N2-v3 scorer C (Qwen2.5-1.5B + prior subtraction): Qwen sec/item: 1.760; truncation: 91.3%; items: 1106; windows: 28626; extrapolated N2: 0.68h; GPU hours: 0.43 |
 | N3 | `03_baselines_and_native_eval.py` | [x] DONE | 1.357 | results/e1_summary.csv, results/e3_summary.csv | N3 DONE winner(dev)=simple MRV-dev-obj=0.1517 E1=1106 items E3=1859 items GPU=1.36h gates=8/8 |
 | N4 | `04_medhallu_external_eval.py` | [x] DONE | 1.841 | results/e4_medhallu.csv | N4 DONE: qwen_joint AUPRC=0.571527 AUROC=0.597853 paired_acc=0.6 | minicheck AUPRC=0.624328 AUROC=0.650698 paired_acc=0.659 | mrv AUPRC=0.564583 AUROC=0.576678 paired_acc=0.253 |
-| N5 | `05_cluster_crc_cert_and_stats.py` | [ ] PENDING | 0.0 | `results/e2_e5_final.csv` | Retention delta: NOT RUN |
+| N5 | `05_cluster_crc_cert_and_stats.py` | [x] DONE | 0.000 | results/e2_e5_final.csv, results/e4_tie_diagnostic.csv, results/latex_tables.tex, figures/ | N5 DONE: H2 U-diff=0.0 [-0.24, 0.24] p_holm=1.0; H1 F1-diff=0.044129 [-0.057301, 0.148312] p_holm=0.814; E4 zero-tie=0.658; gates 10/10 |
 | N6 | `06_optional_retrieval_and_7b_check.py` | [ ] PENDING | 0.0 | `results/n6_stress.csv` | 7B / Retrieval check: NOT RUN |
 
 ## Verified Run Log
@@ -41,3 +41,4 @@
 - 2026-12-08 08:30 UTC: [N2] N2 DONE: N2-v3 scorer C (Qwen2.5-1.5B + prior subtraction): Qwen sec/item: 1.760; truncation: 91.3%; items: 1106; windows: 28626; extrapolated N2: 0.68h; GPU hours: 0.43
 - 2026-12-08 10:27 UTC: [N3] N3 DONE: N3 DONE winner(dev)=simple MRV-dev-obj=0.1517 E1=1106 items E3=1859 items GPU=1.36h gates=8/8
 - 2026-12-08 11:06 UTC: [N4] N4 DONE (recovered push): MedHallu 1000 pairs, 2000 items, GPU 1.84h; Kaggle git push rejected (fetch first) after N3 commits; results rebuilt from release parquet and pushed from local; stage READY FOR N5.
+- 2026-12-08 12:16 UTC: [N5] N5 DONE: N5 DONE: H2 U-diff=0.0 [-0.24, 0.24] p_holm=1.0; H1 F1-diff=0.044129 [-0.057301, 0.148312] p_holm=0.814; E4 zero-tie=0.658; gates 10/10

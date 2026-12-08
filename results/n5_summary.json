@@ -1,0 +1,2789 @@
+{
+  "step": "N5",
+  "stage": "N5",
+  "script": "scripts/05_cluster_crc_cert_and_stats.py",
+  "repo": "yeatasim-cse9/medrisk-verify",
+  "seed": 20261207,
+  "status": "DONE",
+  "frozen_config": {
+    "beta": 0.0,
+    "gamma": 0.25,
+    "tau_0": 0.4,
+    "tau_x": 0.7,
+    "eta": 0.0,
+    "zeta": 1.0
+  },
+  "design_note": {
+    "operative_spec": "DAY_16_TO_21_EXECUTION_GUIDE.md Step 16.1 (guide implemented as written)",
+    "guide_calibration": {
+      "primary": "per-group alpha_Action=0.05, alpha_General=0.15, delta*=0.10/(2*J)=0.025, J=2 policies",
+      "sensitivity": "pooled marginal alpha=0.10 (delta*=0.025)"
+    },
+    "proposal_calibration_section6": {
+      "primary": "pooled alpha=0.10, delta*=0.05; per-group thresholds descriptive only; group-level alpha_Action=0.05 withdrawn as infeasible (needs n>=72 cal clusters for Clinical-Action)",
+      "implemented_here": "guide per-group as primary PLUS pooled alpha=0.10/delta*=0.025 marginal AND proposal pooled alpha=0.10/delta*=0.05, all labelled in e2_e5_final.csv"
+    },
+    "cross_fitting": "Proposal Sec 6.4 primary evaluation is 3-fold cross-fitting over the 81 HealthContradict clusters. The guide implements the single 25/45/30 split as primary plus 20 repeated splits as sensitivity. Cross-fitting NOT run here; thesis text must be aligned.",
+    "holm_family": "Proposal corrects across H1/H2/H3a. Guide/task corrects STRICTLY on primary H1 & H2. H3a (E3) is secondary here with unadjusted p-values.",
+    "h1_comparator": "Proposal H1 names the two-sided NLI/QA baseline (DeBERTa). The dev-selected strongest simple comparator is score-only (no verdict), so no verdict-F1 contrast vs 'simple' exists; H1 is MRV vs DeBERTa. H2 is MRV vs 'simple'.",
+    "e4_ungated_s_gap": "Per-sentence ungated s_s was never saved in the N4 Parquet and cannot be recomputed on CPU (no model access). Ungated s(E) AUPRC / paired accuracy are NOT reported; continuous controls in the Parquet are used instead."
+  },
+  "e2": {
+    "healthcontradict": {
+      "guide_per_group": {
+        "mrv": {
+          "calibration": {
+            "Clinical-Action": {
+              "lam_crc": 1.0,
+              "lam_cert": 1.0,
+              "lam_final": 1.0,
+              "n_r": 9,
+              "alpha_r": 0.05,
+              "delta_star": 0.025,
+              "crc_min_n": 19,
+              "cert_min_n": 72,
+              "nontrivial": false
+            },
+            "General": {
+              "lam_crc": 0.673117,
+              "lam_cert": 0.96097,
+              "lam_final": 0.96097,
+              "n_r": 27,
+              "alpha_r": 0.15,
+              "delta_star": 0.025,
+              "crc_min_n": 6,
+              "cert_min_n": 23,
+              "nontrivial": true
+            }
+          },
+          "lambda_by_group": {
+            "General": 0.96097,
+            "Clinical-Action": 1.0
+          },
+          "test": {
+            "n_clusters": 25,
+            "n_eligible_clusters": 25,
+            "n_clusters_with_s": 25,
+            "U_mean": 0.0,
+            "cluster_any_error_risk": 0.0,
+            "all_item_coverage": 0.0,
+            "accepted_set_unsupported_fraction": 0.0,
+            "per_item_false_acceptance": 0.0,
+            "n_accepted_items": 0,
+            "n_items": 250,
+            "n_accepted_nonsupported": 0,
+            "n_nonsupported": 200
+          },
+          "test_retained_supported_items": 0,
+          "size_stratified": [
+            {
+              "n_clusters": 25,
+              "n_eligible_clusters": 25,
+              "n_clusters_with_s": 25,
+              "U_mean": 0.0,
+              "cluster_any_error_risk": 0.0,
+              "all_item_coverage": 0.0,
+              "accepted_set_unsupported_fraction": 0.0,
+              "per_item_false_acceptance": 0.0,
+              "n_accepted_items": 0,
+              "n_items": 250,
+              "n_accepted_nonsupported": 0,
+              "n_nonsupported": 200,
+              "size_bucket": "small",
+              "size_min": 10,
+              "size_max": 10
+            },
+            {
+              "n_clusters": 0,
+              "n_eligible_clusters": 0,
+              "n_clusters_with_s": 0,
+              "U_mean": null,
+              "cluster_any_error_risk": null,
+              "all_item_coverage": 0.0,
+              "accepted_set_unsupported_fraction": 0.0,
+              "per_item_false_acceptance": 0.0,
+              "n_accepted_items": 0,
+              "n_items": 0,
+              "n_accepted_nonsupported": 0,
+              "n_nonsupported": 0,
+              "size_bucket": "medium",
+              "size_min": null,
+              "size_max": null
+            },
+            {
+              "n_clusters": 0,
+              "n_eligible_clusters": 0,
+              "n_clusters_with_s": 0,
+              "U_mean": null,
+              "cluster_any_error_risk": null,
+              "all_item_coverage": 0.0,
+              "accepted_set_unsupported_fraction": 0.0,
+              "per_item_false_acceptance": 0.0,
+              "n_accepted_items": 0,
+              "n_items": 0,
+              "n_accepted_nonsupported": 0,
+              "n_nonsupported": 0,
+              "size_bucket": "large",
+              "size_min": null,
+              "size_max": null
+            }
+          ],
+          "n_test_clusters": 25,
+          "n_test_clusters_eligible": 25,
+          "n_test_clusters_with_s": 25
+        },
+        "simple": {
+          "calibration": {
+            "Clinical-Action": {
+              "lam_crc": 1.0,
+              "lam_cert": 1.0,
+              "lam_final": 1.0,
+              "n_r": 9,
+              "alpha_r": 0.05,
+              "delta_star": 0.025,
+              "crc_min_n": 19,
+              "cert_min_n": 72,
+              "nontrivial": false
+            },
+            "General": {
+              "lam_crc": 0.704363,
+              "lam_cert": 0.96097,
+              "lam_final": 0.96097,
+              "n_r": 27,
+              "alpha_r": 0.15,
+              "delta_star": 0.025,
+              "crc_min_n": 6,
+              "cert_min_n": 23,
+              "nontrivial": true
+            }
+          },
+          "lambda_by_group": {
+            "General": 0.96097,
+            "Clinical-Action": 1.0
+          },
+          "test": {
+            "n_clusters": 25,
+            "n_eligible_clusters": 25,
+            "n_clusters_with_s": 25,
+            "U_mean": 0.0,
+            "cluster_any_error_risk": 0.0,
+            "all_item_coverage": 0.0,
+            "accepted_set_unsupported_fraction": 0.0,
+            "per_item_false_acceptance": 0.0,
+            "n_accepted_items": 0,
+            "n_items": 250,
+            "n_accepted_nonsupported": 0,
+            "n_nonsupported": 200
+          },
+          "test_retained_supported_items": 0,
+          "size_stratified": [
+            {
+              "n_clusters": 25,
+              "n_eligible_clusters": 25,
+              "n_clusters_with_s": 25,
+              "U_mean": 0.0,
+              "cluster_any_error_risk": 0.0,
+              "all_item_coverage": 0.0,
+              "accepted_set_unsupported_fraction": 0.0,
+              "per_item_false_acceptance": 0.0,
+              "n_accepted_items": 0,
+              "n_items": 250,
+              "n_accepted_nonsupported": 0,
+              "n_nonsupported": 200,
+              "size_bucket": "small",
+              "size_min": 10,
+              "size_max": 10
+            },
+            {
+              "n_clusters": 0,
+              "n_eligible_clusters": 0,
+              "n_clusters_with_s": 0,
+              "U_mean": null,
+              "cluster_any_error_risk": null,
+              "all_item_coverage": 0.0,
+              "accepted_set_unsupported_fraction": 0.0,
+              "per_item_false_acceptance": 0.0,
+              "n_accepted_items": 0,
+              "n_items": 0,
+              "n_accepted_nonsupported": 0,
+              "n_nonsupported": 0,
+              "size_bucket": "medium",
+              "size_min": null,
+              "size_max": null
+            },
+            {
+              "n_clusters": 0,
+              "n_eligible_clusters": 0,
+              "n_clusters_with_s": 0,
+              "U_mean": null,
+              "cluster_any_error_risk": null,
+              "all_item_coverage": 0.0,
+              "accepted_set_unsupported_fraction": 0.0,
+              "per_item_false_acceptance": 0.0,
+              "n_accepted_items": 0,
+              "n_items": 0,
+              "n_accepted_nonsupported": 0,
+              "n_nonsupported": 0,
+              "size_bucket": "large",
+              "size_min": null,
+              "size_max": null
+            }
+          ],
+          "n_test_clusters": 25,
+          "n_test_clusters_eligible": 25,
+          "n_test_clusters_with_s": 25
+        }
+      },
+      "pooled_marginal": {
+        "mrv": {
+          "calibration": {
+            "pooled": {
+              "lam_crc": 0.707564,
+              "lam_cert": 0.96097,
+              "lam_final": 0.96097,
+              "n_r": 36,
+              "alpha_r": 0.1,
+              "delta_star": 0.025,
+              "crc_min_n": 9,
+              "cert_min_n": 36,
+              "nontrivial": true
+            }
+          },
+          "lambda_by_group": {
+            "General": 0.96097,
+            "Clinical-Action": 0.96097
+          },
+          "test": {
+            "n_clusters": 25,
+            "n_eligible_clusters": 25,
+            "n_clusters_with_s": 25,
+            "U_mean": 0.0,
+            "cluster_any_error_risk": 0.0,
+            "all_item_coverage": 0.0,
+            "accepted_set_unsupported_fraction": 0.0,
+            "per_item_false_acceptance": 0.0,
+            "n_accepted_items": 0,
+            "n_items": 250,
+            "n_accepted_nonsupported": 0,
+            "n_nonsupported": 200
+          },
+          "test_retained_supported_items": 0,
+          "size_stratified": [
+            {
+              "n_clusters": 25,
+              "n_eligible_clusters": 25,
+              "n_clusters_with_s": 25,
+              "U_mean": 0.0,
+              "cluster_any_error_risk": 0.0,
+              "all_item_coverage": 0.0,
+              "accepted_set_unsupported_fraction": 0.0,
+              "per_item_false_acceptance": 0.0,
+              "n_accepted_items": 0,
+              "n_items": 250,
+              "n_accepted_nonsupported": 0,
+              "n_nonsupported": 200,
+              "size_bucket": "small",
+              "size_min": 10,
+              "size_max": 10
+            },
+            {
+              "n_clusters": 0,
+              "n_eligible_clusters": 0,
+              "n_clusters_with_s": 0,
+              "U_mean": null,
+              "cluster_any_error_risk": null,
+              "all_item_coverage": 0.0,
+              "accepted_set_unsupported_fraction": 0.0,
+              "per_item_false_acceptance": 0.0,
+              "n_accepted_items": 0,
+              "n_items": 0,
+              "n_accepted_nonsupported": 0,
+              "n_nonsupported": 0,
+              "size_bucket": "medium",
+              "size_min": null,
+              "size_max": null
+            },
+            {
+              "n_clusters": 0,
+              "n_eligible_clusters": 0,
+              "n_clusters_with_s": 0,
+              "U_mean": null,
+              "cluster_any_error_risk": null,
+              "all_item_coverage": 0.0,
+              "accepted_set_unsupported_fraction": 0.0,
+              "per_item_false_acceptance": 0.0,
+              "n_accepted_items": 0,
+              "n_items": 0,
+              "n_accepted_nonsupported": 0,
+              "n_nonsupported": 0,
+              "size_bucket": "large",
+              "size_min": null,
+              "size_max": null
+            }
+          ],
+          "n_test_clusters": 25,
+          "n_test_clusters_eligible": 25,
+          "n_test_clusters_with_s": 25
+        },
+        "simple": {
+          "calibration": {
+            "pooled": {
+              "lam_crc": 0.733714,
+              "lam_cert": 0.96097,
+              "lam_final": 0.96097,
+              "n_r": 36,
+              "alpha_r": 0.1,
+              "delta_star": 0.025,
+              "crc_min_n": 9,
+              "cert_min_n": 36,
+              "nontrivial": true
+            }
+          },
+          "lambda_by_group": {
+            "General": 0.96097,
+            "Clinical-Action": 0.96097
+          },
+          "test": {
+            "n_clusters": 25,
+            "n_eligible_clusters": 25,
+            "n_clusters_with_s": 25,
+            "U_mean": 0.0,
+            "cluster_any_error_risk": 0.0,
+            "all_item_coverage": 0.0,
+            "accepted_set_unsupported_fraction": 0.0,
+            "per_item_false_acceptance": 0.0,
+            "n_accepted_items": 0,
+            "n_items": 250,
+            "n_accepted_nonsupported": 0,
+            "n_nonsupported": 200
+          },
+          "test_retained_supported_items": 0,
+          "size_stratified": [
+            {
+              "n_clusters": 25,
+              "n_eligible_clusters": 25,
+              "n_clusters_with_s": 25,
+              "U_mean": 0.0,
+              "cluster_any_error_risk": 0.0,
+              "all_item_coverage": 0.0,
+              "accepted_set_unsupported_fraction": 0.0,
+              "per_item_false_acceptance": 0.0,
+              "n_accepted_items": 0,
+              "n_items": 250,
+              "n_accepted_nonsupported": 0,
+              "n_nonsupported": 200,
+              "size_bucket": "small",
+              "size_min": 10,
+              "size_max": 10
+            },
+            {
+              "n_clusters": 0,
+              "n_eligible_clusters": 0,
+              "n_clusters_with_s": 0,
+              "U_mean": null,
+              "cluster_any_error_risk": null,
+              "all_item_coverage": 0.0,
+              "accepted_set_unsupported_fraction": 0.0,
+              "per_item_false_acceptance": 0.0,
+              "n_accepted_items": 0,
+              "n_items": 0,
+              "n_accepted_nonsupported": 0,
+              "n_nonsupported": 0,
+              "size_bucket": "medium",
+              "size_min": null,
+              "size_max": null
+            },
+            {
+              "n_clusters": 0,
+              "n_eligible_clusters": 0,
+              "n_clusters_with_s": 0,
+              "U_mean": null,
+              "cluster_any_error_risk": null,
+              "all_item_coverage": 0.0,
+              "accepted_set_unsupported_fraction": 0.0,
+              "per_item_false_acceptance": 0.0,
+              "n_accepted_items": 0,
+              "n_items": 0,
+              "n_accepted_nonsupported": 0,
+              "n_nonsupported": 0,
+              "size_bucket": "large",
+              "size_min": null,
+              "size_max": null
+            }
+          ],
+          "n_test_clusters": 25,
+          "n_test_clusters_eligible": 25,
+          "n_test_clusters_with_s": 25
+        }
+      },
+      "proposal_pooled": {
+        "mrv": {
+          "calibration": {
+            "pooled": {
+              "lam_crc": 0.707564,
+              "lam_cert": 0.96097,
+              "lam_final": 0.96097,
+              "n_r": 36,
+              "alpha_r": 0.1,
+              "delta_star": 0.05,
+              "crc_min_n": 9,
+              "cert_min_n": 29,
+              "nontrivial": true
+            }
+          },
+          "lambda_by_group": {
+            "General": 0.96097,
+            "Clinical-Action": 0.96097
+          },
+          "test": {
+            "n_clusters": 25,
+            "n_eligible_clusters": 25,
+            "n_clusters_with_s": 25,
+            "U_mean": 0.0,
+            "cluster_any_error_risk": 0.0,
+            "all_item_coverage": 0.0,
+            "accepted_set_unsupported_fraction": 0.0,
+            "per_item_false_acceptance": 0.0,
+            "n_accepted_items": 0,
+            "n_items": 250,
+            "n_accepted_nonsupported": 0,
+            "n_nonsupported": 200
+          },
+          "test_retained_supported_items": 0,
+          "size_stratified": [
+            {
+              "n_clusters": 25,
+              "n_eligible_clusters": 25,
+              "n_clusters_with_s": 25,
+              "U_mean": 0.0,
+              "cluster_any_error_risk": 0.0,
+              "all_item_coverage": 0.0,
+              "accepted_set_unsupported_fraction": 0.0,
+              "per_item_false_acceptance": 0.0,
+              "n_accepted_items": 0,
+              "n_items": 250,
+              "n_accepted_nonsupported": 0,
+              "n_nonsupported": 200,
+              "size_bucket": "small",
+              "size_min": 10,
+              "size_max": 10
+            },
+            {
+              "n_clusters": 0,
+              "n_eligible_clusters": 0,
+              "n_clusters_with_s": 0,
+              "U_mean": null,
+              "cluster_any_error_risk": null,
+              "all_item_coverage": 0.0,
+              "accepted_set_unsupported_fraction": 0.0,
+              "per_item_false_acceptance": 0.0,
+              "n_accepted_items": 0,
+              "n_items": 0,
+              "n_accepted_nonsupported": 0,
+              "n_nonsupported": 0,
+              "size_bucket": "medium",
+              "size_min": null,
+              "size_max": null
+            },
+            {
+              "n_clusters": 0,
+              "n_eligible_clusters": 0,
+              "n_clusters_with_s": 0,
+              "U_mean": null,
+              "cluster_any_error_risk": null,
+              "all_item_coverage": 0.0,
+              "accepted_set_unsupported_fraction": 0.0,
+              "per_item_false_acceptance": 0.0,
+              "n_accepted_items": 0,
+              "n_items": 0,
+              "n_accepted_nonsupported": 0,
+              "n_nonsupported": 0,
+              "size_bucket": "large",
+              "size_min": null,
+              "size_max": null
+            }
+          ],
+          "n_test_clusters": 25,
+          "n_test_clusters_eligible": 25,
+          "n_test_clusters_with_s": 25
+        },
+        "simple": {
+          "calibration": {
+            "pooled": {
+              "lam_crc": 0.733714,
+              "lam_cert": 0.96097,
+              "lam_final": 0.96097,
+              "n_r": 36,
+              "alpha_r": 0.1,
+              "delta_star": 0.05,
+              "crc_min_n": 9,
+              "cert_min_n": 29,
+              "nontrivial": true
+            }
+          },
+          "lambda_by_group": {
+            "General": 0.96097,
+            "Clinical-Action": 0.96097
+          },
+          "test": {
+            "n_clusters": 25,
+            "n_eligible_clusters": 25,
+            "n_clusters_with_s": 25,
+            "U_mean": 0.0,
+            "cluster_any_error_risk": 0.0,
+            "all_item_coverage": 0.0,
+            "accepted_set_unsupported_fraction": 0.0,
+            "per_item_false_acceptance": 0.0,
+            "n_accepted_items": 0,
+            "n_items": 250,
+            "n_accepted_nonsupported": 0,
+            "n_nonsupported": 200
+          },
+          "test_retained_supported_items": 0,
+          "size_stratified": [
+            {
+              "n_clusters": 25,
+              "n_eligible_clusters": 25,
+              "n_clusters_with_s": 25,
+              "U_mean": 0.0,
+              "cluster_any_error_risk": 0.0,
+              "all_item_coverage": 0.0,
+              "accepted_set_unsupported_fraction": 0.0,
+              "per_item_false_acceptance": 0.0,
+              "n_accepted_items": 0,
+              "n_items": 250,
+              "n_accepted_nonsupported": 0,
+              "n_nonsupported": 200,
+              "size_bucket": "small",
+              "size_min": 10,
+              "size_max": 10
+            },
+            {
+              "n_clusters": 0,
+              "n_eligible_clusters": 0,
+              "n_clusters_with_s": 0,
+              "U_mean": null,
+              "cluster_any_error_risk": null,
+              "all_item_coverage": 0.0,
+              "accepted_set_unsupported_fraction": 0.0,
+              "per_item_false_acceptance": 0.0,
+              "n_accepted_items": 0,
+              "n_items": 0,
+              "n_accepted_nonsupported": 0,
+              "n_nonsupported": 0,
+              "size_bucket": "medium",
+              "size_min": null,
+              "size_max": null
+            },
+            {
+              "n_clusters": 0,
+              "n_eligible_clusters": 0,
+              "n_clusters_with_s": 0,
+              "U_mean": null,
+              "cluster_any_error_risk": null,
+              "all_item_coverage": 0.0,
+              "accepted_set_unsupported_fraction": 0.0,
+              "per_item_false_acceptance": 0.0,
+              "n_accepted_items": 0,
+              "n_items": 0,
+              "n_accepted_nonsupported": 0,
+              "n_nonsupported": 0,
+              "size_bucket": "large",
+              "size_min": null,
+              "size_max": null
+            }
+          ],
+          "n_test_clusters": 25,
+          "n_test_clusters_eligible": 25,
+          "n_test_clusters_with_s": 25
+        }
+      }
+    },
+    "scifact": {
+      "guide_per_group": {
+        "mrv": {
+          "calibration": {
+            "Clinical-Action": {
+              "lam_crc": 0.340844,
+              "lam_cert": 1.0,
+              "lam_final": 1.0,
+              "n_r": 19,
+              "alpha_r": 0.05,
+              "delta_star": 0.025,
+              "crc_min_n": 19,
+              "cert_min_n": 72,
+              "nontrivial": false
+            },
+            "General": {
+              "lam_crc": 0.258836,
+              "lam_cert": 0.3615,
+              "lam_final": 0.3615,
+              "n_r": 160,
+              "alpha_r": 0.15,
+              "delta_star": 0.025,
+              "crc_min_n": 6,
+              "cert_min_n": 23,
+              "nontrivial": true
+            }
+          },
+          "lambda_by_group": {
+            "General": 0.3615,
+            "Clinical-Action": 1.0
+          },
+          "test": {
+            "n_clusters": 173,
+            "n_eligible_clusters": 132,
+            "n_clusters_with_s": 109,
+            "U_mean": 0.421254,
+            "cluster_any_error_risk": 0.090909,
+            "all_item_coverage": 0.225146,
+            "accepted_set_unsupported_fraction": 0.155844,
+            "per_item_false_acceptance": 0.059406,
+            "n_accepted_items": 77,
+            "n_items": 342,
+            "n_accepted_nonsupported": 12,
+            "n_nonsupported": 202
+          },
+          "test_retained_supported_items": 65,
+          "size_stratified": [
+            {
+              "n_clusters": 63,
+              "n_eligible_clusters": 30,
+              "n_clusters_with_s": 33,
+              "U_mean": 0.30303,
+              "cluster_any_error_risk": 0.066667,
+              "all_item_coverage": 0.190476,
+              "accepted_set_unsupported_fraction": 0.166667,
+              "per_item_false_acceptance": 0.066667,
+              "n_accepted_items": 12,
+              "n_items": 63,
+              "n_accepted_nonsupported": 2,
+              "n_nonsupported": 30,
+              "size_bucket": "small",
+              "size_min": 1,
+              "size_max": 1
+            },
+            {
+              "n_clusters": 71,
+              "n_eligible_clusters": 64,
+              "n_clusters_with_s": 43,
+              "U_mean": 0.383721,
+              "cluster_any_error_risk": 0.046875,
+              "all_item_coverage": 0.161972,
+              "accepted_set_unsupported_fraction": 0.130435,
+              "per_item_false_acceptance": 0.032609,
+              "n_accepted_items": 23,
+              "n_items": 142,
+              "n_accepted_nonsupported": 3,
+              "n_nonsupported": 92,
+              "size_bucket": "medium",
+              "size_min": 2,
+              "size_max": 2
+            },
+            {
+              "n_clusters": 39,
+              "n_eligible_clusters": 38,
+              "n_clusters_with_s": 33,
+              "U_mean": 0.588384,
+              "cluster_any_error_risk": 0.184211,
+              "all_item_coverage": 0.306569,
+              "accepted_set_unsupported_fraction": 0.166667,
+              "per_item_false_acceptance": 0.0875,
+              "n_accepted_items": 42,
+              "n_items": 137,
+              "n_accepted_nonsupported": 7,
+              "n_nonsupported": 80,
+              "size_bucket": "large",
+              "size_min": 3,
+              "size_max": 8
+            }
+          ],
+          "n_test_clusters": 173,
+          "n_test_clusters_eligible": 132,
+          "n_test_clusters_with_s": 109
+        },
+        "deberta": {
+          "calibration": {
+            "Clinical-Action": {
+              "lam_crc": 0.0,
+              "lam_cert": 1.0,
+              "lam_final": 1.0,
+              "n_r": 19,
+              "alpha_r": 0.05,
+              "delta_star": 0.025,
+              "crc_min_n": 19,
+              "cert_min_n": 72,
+              "nontrivial": false
+            },
+            "General": {
+              "lam_crc": 0.0,
+              "lam_cert": 0.215829,
+              "lam_final": 0.215829,
+              "n_r": 160,
+              "alpha_r": 0.15,
+              "delta_star": 0.025,
+              "crc_min_n": 6,
+              "cert_min_n": 23,
+              "nontrivial": true
+            }
+          },
+          "lambda_by_group": {
+            "General": 0.215829,
+            "Clinical-Action": 1.0
+          },
+          "test": {
+            "n_clusters": 173,
+            "n_eligible_clusters": 132,
+            "n_clusters_with_s": 109,
+            "U_mean": 0.355505,
+            "cluster_any_error_risk": 0.075758,
+            "all_item_coverage": 0.175439,
+            "accepted_set_unsupported_fraction": 0.166667,
+            "per_item_false_acceptance": 0.049505,
+            "n_accepted_items": 60,
+            "n_items": 342,
+            "n_accepted_nonsupported": 10,
+            "n_nonsupported": 202
+          },
+          "test_retained_supported_items": 50,
+          "size_stratified": [
+            {
+              "n_clusters": 63,
+              "n_eligible_clusters": 30,
+              "n_clusters_with_s": 33,
+              "U_mean": 0.393939,
+              "cluster_any_error_risk": 0.066667,
+              "all_item_coverage": 0.238095,
+              "accepted_set_unsupported_fraction": 0.133333,
+              "per_item_false_acceptance": 0.066667,
+              "n_accepted_items": 15,
+              "n_items": 63,
+              "n_accepted_nonsupported": 2,
+              "n_nonsupported": 30,
+              "size_bucket": "small",
+              "size_min": 1,
+              "size_max": 1
+            },
+            {
+              "n_clusters": 71,
+              "n_eligible_clusters": 64,
+              "n_clusters_with_s": 43,
+              "U_mean": 0.360465,
+              "cluster_any_error_risk": 0.078125,
+              "all_item_coverage": 0.15493,
+              "accepted_set_unsupported_fraction": 0.227273,
+              "per_item_false_acceptance": 0.054348,
+              "n_accepted_items": 22,
+              "n_items": 142,
+              "n_accepted_nonsupported": 5,
+              "n_nonsupported": 92,
+              "size_bucket": "medium",
+              "size_min": 2,
+              "size_max": 2
+            },
+            {
+              "n_clusters": 39,
+              "n_eligible_clusters": 38,
+              "n_clusters_with_s": 33,
+              "U_mean": 0.310606,
+              "cluster_any_error_risk": 0.078947,
+              "all_item_coverage": 0.167883,
+              "accepted_set_unsupported_fraction": 0.130435,
+              "per_item_false_acceptance": 0.0375,
+              "n_accepted_items": 23,
+              "n_items": 137,
+              "n_accepted_nonsupported": 3,
+              "n_nonsupported": 80,
+              "size_bucket": "large",
+              "size_min": 3,
+              "size_max": 8
+            }
+          ],
+          "n_test_clusters": 173,
+          "n_test_clusters_eligible": 132,
+          "n_test_clusters_with_s": 109
+        }
+      },
+      "pooled_marginal": {
+        "mrv": {
+          "calibration": {
+            "pooled": {
+              "lam_crc": 0.348204,
+              "lam_cert": 0.463114,
+              "lam_final": 0.463114,
+              "n_r": 179,
+              "alpha_r": 0.1,
+              "delta_star": 0.025,
+              "crc_min_n": 9,
+              "cert_min_n": 36,
+              "nontrivial": true
+            }
+          },
+          "lambda_by_group": {
+            "General": 0.463114,
+            "Clinical-Action": 0.463114
+          },
+          "test": {
+            "n_clusters": 173,
+            "n_eligible_clusters": 132,
+            "n_clusters_with_s": 109,
+            "U_mean": 0.383792,
+            "cluster_any_error_risk": 0.083333,
+            "all_item_coverage": 0.207602,
+            "accepted_set_unsupported_fraction": 0.15493,
+            "per_item_false_acceptance": 0.054455,
+            "n_accepted_items": 71,
+            "n_items": 342,
+            "n_accepted_nonsupported": 11,
+            "n_nonsupported": 202
+          },
+          "test_retained_supported_items": 60,
+          "size_stratified": [
+            {
+              "n_clusters": 63,
+              "n_eligible_clusters": 30,
+              "n_clusters_with_s": 33,
+              "U_mean": 0.333333,
+              "cluster_any_error_risk": 0.066667,
+              "all_item_coverage": 0.206349,
+              "accepted_set_unsupported_fraction": 0.153846,
+              "per_item_false_acceptance": 0.066667,
+              "n_accepted_items": 13,
+              "n_items": 63,
+              "n_accepted_nonsupported": 2,
+              "n_nonsupported": 30,
+              "size_bucket": "small",
+              "size_min": 1,
+              "size_max": 1
+            },
+            {
+              "n_clusters": 71,
+              "n_eligible_clusters": 64,
+              "n_clusters_with_s": 43,
+              "U_mean": 0.290698,
+              "cluster_any_error_risk": 0.046875,
+              "all_item_coverage": 0.133803,
+              "accepted_set_unsupported_fraction": 0.157895,
+              "per_item_false_acceptance": 0.032609,
+              "n_accepted_items": 19,
+              "n_items": 142,
+              "n_accepted_nonsupported": 3,
+              "n_nonsupported": 92,
+              "size_bucket": "medium",
+              "size_min": 2,
+              "size_max": 2
+            },
+            {
+              "n_clusters": 39,
+              "n_eligible_clusters": 38,
+              "n_clusters_with_s": 33,
+              "U_mean": 0.555556,
+              "cluster_any_error_risk": 0.157895,
+              "all_item_coverage": 0.284672,
+              "accepted_set_unsupported_fraction": 0.153846,
+              "per_item_false_acceptance": 0.075,
+              "n_accepted_items": 39,
+              "n_items": 137,
+              "n_accepted_nonsupported": 6,
+              "n_nonsupported": 80,
+              "size_bucket": "large",
+              "size_min": 3,
+              "size_max": 8
+            }
+          ],
+          "n_test_clusters": 173,
+          "n_test_clusters_eligible": 132,
+          "n_test_clusters_with_s": 109
+        },
+        "deberta": {
+          "calibration": {
+            "pooled": {
+              "lam_crc": 0.0,
+              "lam_cert": 0.457635,
+              "lam_final": 0.457635,
+              "n_r": 179,
+              "alpha_r": 0.1,
+              "delta_star": 0.025,
+              "crc_min_n": 9,
+              "cert_min_n": 36,
+              "nontrivial": true
+            }
+          },
+          "lambda_by_group": {
+            "General": 0.457635,
+            "Clinical-Action": 0.457635
+          },
+          "test": {
+            "n_clusters": 173,
+            "n_eligible_clusters": 132,
+            "n_clusters_with_s": 109,
+            "U_mean": 0.373089,
+            "cluster_any_error_risk": 0.037879,
+            "all_item_coverage": 0.166667,
+            "accepted_set_unsupported_fraction": 0.087719,
+            "per_item_false_acceptance": 0.024752,
+            "n_accepted_items": 57,
+            "n_items": 342,
+            "n_accepted_nonsupported": 5,
+            "n_nonsupported": 202
+          },
+          "test_retained_supported_items": 52,
+          "size_stratified": [
+            {
+              "n_clusters": 63,
+              "n_eligible_clusters": 30,
+              "n_clusters_with_s": 33,
+              "U_mean": 0.454545,
+              "cluster_any_error_risk": 0.033333,
+              "all_item_coverage": 0.253968,
+              "accepted_set_unsupported_fraction": 0.0625,
+              "per_item_false_acceptance": 0.033333,
+              "n_accepted_items": 16,
+              "n_items": 63,
+              "n_accepted_nonsupported": 1,
+              "n_nonsupported": 30,
+              "size_bucket": "small",
+              "size_min": 1,
+              "size_max": 1
+            },
+            {
+              "n_clusters": 71,
+              "n_eligible_clusters": 64,
+              "n_clusters_with_s": 43,
+              "U_mean": 0.302326,
+              "cluster_any_error_risk": 0.03125,
+              "all_item_coverage": 0.112676,
+              "accepted_set_unsupported_fraction": 0.125,
+              "per_item_false_acceptance": 0.021739,
+              "n_accepted_items": 16,
+              "n_items": 142,
+              "n_accepted_nonsupported": 2,
+              "n_nonsupported": 92,
+              "size_bucket": "medium",
+              "size_min": 2,
+              "size_max": 2
+            },
+            {
+              "n_clusters": 39,
+              "n_eligible_clusters": 38,
+              "n_clusters_with_s": 33,
+              "U_mean": 0.383838,
+              "cluster_any_error_risk": 0.052632,
+              "all_item_coverage": 0.182482,
+              "accepted_set_unsupported_fraction": 0.08,
+              "per_item_false_acceptance": 0.025,
+              "n_accepted_items": 25,
+              "n_items": 137,
+              "n_accepted_nonsupported": 2,
+              "n_nonsupported": 80,
+              "size_bucket": "large",
+              "size_min": 3,
+              "size_max": 8
+            }
+          ],
+          "n_test_clusters": 173,
+          "n_test_clusters_eligible": 132,
+          "n_test_clusters_with_s": 109
+        }
+      },
+      "proposal_pooled": {
+        "mrv": {
+          "calibration": {
+            "pooled": {
+              "lam_crc": 0.348204,
+              "lam_cert": 0.423361,
+              "lam_final": 0.423361,
+              "n_r": 179,
+              "alpha_r": 0.1,
+              "delta_star": 0.05,
+              "crc_min_n": 9,
+              "cert_min_n": 29,
+              "nontrivial": true
+            }
+          },
+          "lambda_by_group": {
+            "General": 0.423361,
+            "Clinical-Action": 0.423361
+          },
+          "test": {
+            "n_clusters": 173,
+            "n_eligible_clusters": 132,
+            "n_clusters_with_s": 109,
+            "U_mean": 0.436544,
+            "cluster_any_error_risk": 0.083333,
+            "all_item_coverage": 0.230994,
+            "accepted_set_unsupported_fraction": 0.139241,
+            "per_item_false_acceptance": 0.054455,
+            "n_accepted_items": 79,
+            "n_items": 342,
+            "n_accepted_nonsupported": 11,
+            "n_nonsupported": 202
+          },
+          "test_retained_supported_items": 68,
+          "size_stratified": [
+            {
+              "n_clusters": 63,
+              "n_eligible_clusters": 30,
+              "n_clusters_with_s": 33,
+              "U_mean": 0.333333,
+              "cluster_any_error_risk": 0.066667,
+              "all_item_coverage": 0.206349,
+              "accepted_set_unsupported_fraction": 0.153846,
+              "per_item_false_acceptance": 0.066667,
+              "n_accepted_items": 13,
+              "n_items": 63,
+              "n_accepted_nonsupported": 2,
+              "n_nonsupported": 30,
+              "size_bucket": "small",
+              "size_min": 1,
+              "size_max": 1
+            },
+            {
+              "n_clusters": 71,
+              "n_eligible_clusters": 64,
+              "n_clusters_with_s": 43,
+              "U_mean": 0.360465,
+              "cluster_any_error_risk": 0.046875,
+              "all_item_coverage": 0.15493,
+              "accepted_set_unsupported_fraction": 0.136364,
+              "per_item_false_acceptance": 0.032609,
+              "n_accepted_items": 22,
+              "n_items": 142,
+              "n_accepted_nonsupported": 3,
+              "n_nonsupported": 92,
+              "size_bucket": "medium",
+              "size_min": 2,
+              "size_max": 2
+            },
+            {
+              "n_clusters": 39,
+              "n_eligible_clusters": 38,
+              "n_clusters_with_s": 33,
+              "U_mean": 0.638889,
+              "cluster_any_error_risk": 0.157895,
+              "all_item_coverage": 0.321168,
+              "accepted_set_unsupported_fraction": 0.136364,
+              "per_item_false_acceptance": 0.075,
+              "n_accepted_items": 44,
+              "n_items": 137,
+              "n_accepted_nonsupported": 6,
+              "n_nonsupported": 80,
+              "size_bucket": "large",
+              "size_min": 3,
+              "size_max": 8
+            }
+          ],
+          "n_test_clusters": 173,
+          "n_test_clusters_eligible": 132,
+          "n_test_clusters_with_s": 109
+        },
+        "deberta": {
+          "calibration": {
+            "pooled": {
+              "lam_crc": 0.0,
+              "lam_cert": 0.435758,
+              "lam_final": 0.435758,
+              "n_r": 179,
+              "alpha_r": 0.1,
+              "delta_star": 0.05,
+              "crc_min_n": 9,
+              "cert_min_n": 29,
+              "nontrivial": true
+            }
+          },
+          "lambda_by_group": {
+            "General": 0.435758,
+            "Clinical-Action": 0.435758
+          },
+          "test": {
+            "n_clusters": 173,
+            "n_eligible_clusters": 132,
+            "n_clusters_with_s": 109,
+            "U_mean": 0.382263,
+            "cluster_any_error_risk": 0.05303,
+            "all_item_coverage": 0.175439,
+            "accepted_set_unsupported_fraction": 0.116667,
+            "per_item_false_acceptance": 0.034653,
+            "n_accepted_items": 60,
+            "n_items": 342,
+            "n_accepted_nonsupported": 7,
+            "n_nonsupported": 202
+          },
+          "test_retained_supported_items": 53,
+          "size_stratified": [
+            {
+              "n_clusters": 63,
+              "n_eligible_clusters": 30,
+              "n_clusters_with_s": 33,
+              "U_mean": 0.454545,
+              "cluster_any_error_risk": 0.066667,
+              "all_item_coverage": 0.269841,
+              "accepted_set_unsupported_fraction": 0.117647,
+              "per_item_false_acceptance": 0.066667,
+              "n_accepted_items": 17,
+              "n_items": 63,
+              "n_accepted_nonsupported": 2,
+              "n_nonsupported": 30,
+              "size_bucket": "small",
+              "size_min": 1,
+              "size_max": 1
+            },
+            {
+              "n_clusters": 71,
+              "n_eligible_clusters": 64,
+              "n_clusters_with_s": 43,
+              "U_mean": 0.325581,
+              "cluster_any_error_risk": 0.046875,
+              "all_item_coverage": 0.126761,
+              "accepted_set_unsupported_fraction": 0.166667,
+              "per_item_false_acceptance": 0.032609,
+              "n_accepted_items": 18,
+              "n_items": 142,
+              "n_accepted_nonsupported": 3,
+              "n_nonsupported": 92,
+              "size_bucket": "medium",
+              "size_min": 2,
+              "size_max": 2
+            },
+            {
+              "n_clusters": 39,
+              "n_eligible_clusters": 38,
+              "n_clusters_with_s": 33,
+              "U_mean": 0.383838,
+              "cluster_any_error_risk": 0.052632,
+              "all_item_coverage": 0.182482,
+              "accepted_set_unsupported_fraction": 0.08,
+              "per_item_false_acceptance": 0.025,
+              "n_accepted_items": 25,
+              "n_items": 137,
+              "n_accepted_nonsupported": 2,
+              "n_nonsupported": 80,
+              "size_bucket": "large",
+              "size_min": 3,
+              "size_max": 8
+            }
+          ],
+          "n_test_clusters": 173,
+          "n_test_clusters_eligible": 132,
+          "n_test_clusters_with_s": 109
+        }
+      }
+    },
+    "healthfc": {
+      "guide_per_group": {
+        "mrv": {
+          "calibration": {
+            "Clinical-Action": {
+              "lam_crc": 0.532162,
+              "lam_cert": 1.0,
+              "lam_final": 1.0,
+              "n_r": 58,
+              "alpha_r": 0.05,
+              "delta_star": 0.025,
+              "crc_min_n": 19,
+              "cert_min_n": 72,
+              "nontrivial": false
+            },
+            "General": {
+              "lam_crc": 0.35848,
+              "lam_cert": 0.456167,
+              "lam_final": 0.456167,
+              "n_r": 199,
+              "alpha_r": 0.15,
+              "delta_star": 0.025,
+              "crc_min_n": 6,
+              "cert_min_n": 23,
+              "nontrivial": true
+            }
+          },
+          "lambda_by_group": {
+            "General": 0.456167,
+            "Clinical-Action": 1.0
+          },
+          "test": {
+            "n_clusters": 224,
+            "n_eligible_clusters": 156,
+            "n_clusters_with_s": 68,
+            "U_mean": 0.632353,
+            "cluster_any_error_risk": 0.076923,
+            "all_item_coverage": 0.245536,
+            "accepted_set_unsupported_fraction": 0.218182,
+            "per_item_false_acceptance": 0.076923,
+            "n_accepted_items": 55,
+            "n_items": 224,
+            "n_accepted_nonsupported": 12,
+            "n_nonsupported": 156
+          },
+          "test_retained_supported_items": 43,
+          "size_stratified": [
+            {
+              "n_clusters": 224,
+              "n_eligible_clusters": 156,
+              "n_clusters_with_s": 68,
+              "U_mean": 0.632353,
+              "cluster_any_error_risk": 0.076923,
+              "all_item_coverage": 0.245536,
+              "accepted_set_unsupported_fraction": 0.218182,
+              "per_item_false_acceptance": 0.076923,
+              "n_accepted_items": 55,
+              "n_items": 224,
+              "n_accepted_nonsupported": 12,
+              "n_nonsupported": 156,
+              "size_bucket": "small",
+              "size_min": 1,
+              "size_max": 1
+            },
+            {
+              "n_clusters": 0,
+              "n_eligible_clusters": 0,
+              "n_clusters_with_s": 0,
+              "U_mean": null,
+              "cluster_any_error_risk": null,
+              "all_item_coverage": 0.0,
+              "accepted_set_unsupported_fraction": 0.0,
+              "per_item_false_acceptance": 0.0,
+              "n_accepted_items": 0,
+              "n_items": 0,
+              "n_accepted_nonsupported": 0,
+              "n_nonsupported": 0,
+              "size_bucket": "medium",
+              "size_min": null,
+              "size_max": null
+            },
+            {
+              "n_clusters": 0,
+              "n_eligible_clusters": 0,
+              "n_clusters_with_s": 0,
+              "U_mean": null,
+              "cluster_any_error_risk": null,
+              "all_item_coverage": 0.0,
+              "accepted_set_unsupported_fraction": 0.0,
+              "per_item_false_acceptance": 0.0,
+              "n_accepted_items": 0,
+              "n_items": 0,
+              "n_accepted_nonsupported": 0,
+              "n_nonsupported": 0,
+              "size_bucket": "large",
+              "size_min": null,
+              "size_max": null
+            }
+          ],
+          "n_test_clusters": 224,
+          "n_test_clusters_eligible": 156,
+          "n_test_clusters_with_s": 68
+        },
+        "deberta": {
+          "calibration": {
+            "Clinical-Action": {
+              "lam_crc": 0.537922,
+              "lam_cert": 1.0,
+              "lam_final": 1.0,
+              "n_r": 58,
+              "alpha_r": 0.05,
+              "delta_star": 0.025,
+              "crc_min_n": 19,
+              "cert_min_n": 72,
+              "nontrivial": false
+            },
+            "General": {
+              "lam_crc": 0.30131,
+              "lam_cert": 0.508429,
+              "lam_final": 0.508429,
+              "n_r": 199,
+              "alpha_r": 0.15,
+              "delta_star": 0.025,
+              "crc_min_n": 6,
+              "cert_min_n": 23,
+              "nontrivial": true
+            }
+          },
+          "lambda_by_group": {
+            "General": 0.508429,
+            "Clinical-Action": 1.0
+          },
+          "test": {
+            "n_clusters": 224,
+            "n_eligible_clusters": 156,
+            "n_clusters_with_s": 68,
+            "U_mean": 0.455882,
+            "cluster_any_error_risk": 0.089744,
+            "all_item_coverage": 0.200893,
+            "accepted_set_unsupported_fraction": 0.311111,
+            "per_item_false_acceptance": 0.089744,
+            "n_accepted_items": 45,
+            "n_items": 224,
+            "n_accepted_nonsupported": 14,
+            "n_nonsupported": 156
+          },
+          "test_retained_supported_items": 31,
+          "size_stratified": [
+            {
+              "n_clusters": 224,
+              "n_eligible_clusters": 156,
+              "n_clusters_with_s": 68,
+              "U_mean": 0.455882,
+              "cluster_any_error_risk": 0.089744,
+              "all_item_coverage": 0.200893,
+              "accepted_set_unsupported_fraction": 0.311111,
+              "per_item_false_acceptance": 0.089744,
+              "n_accepted_items": 45,
+              "n_items": 224,
+              "n_accepted_nonsupported": 14,
+              "n_nonsupported": 156,
+              "size_bucket": "small",
+              "size_min": 1,
+              "size_max": 1
+            },
+            {
+              "n_clusters": 0,
+              "n_eligible_clusters": 0,
+              "n_clusters_with_s": 0,
+              "U_mean": null,
+              "cluster_any_error_risk": null,
+              "all_item_coverage": 0.0,
+              "accepted_set_unsupported_fraction": 0.0,
+              "per_item_false_acceptance": 0.0,
+              "n_accepted_items": 0,
+              "n_items": 0,
+              "n_accepted_nonsupported": 0,
+              "n_nonsupported": 0,
+              "size_bucket": "medium",
+              "size_min": null,
+              "size_max": null
+            },
+            {
+              "n_clusters": 0,
+              "n_eligible_clusters": 0,
+              "n_clusters_with_s": 0,
+              "U_mean": null,
+              "cluster_any_error_risk": null,
+              "all_item_coverage": 0.0,
+              "accepted_set_unsupported_fraction": 0.0,
+              "per_item_false_acceptance": 0.0,
+              "n_accepted_items": 0,
+              "n_items": 0,
+              "n_accepted_nonsupported": 0,
+              "n_nonsupported": 0,
+              "size_bucket": "large",
+              "size_min": null,
+              "size_max": null
+            }
+          ],
+          "n_test_clusters": 224,
+          "n_test_clusters_eligible": 156,
+          "n_test_clusters_with_s": 68
+        }
+      },
+      "pooled_marginal": {
+        "mrv": {
+          "calibration": {
+            "pooled": {
+              "lam_crc": 0.451994,
+              "lam_cert": 0.526034,
+              "lam_final": 0.526034,
+              "n_r": 257,
+              "alpha_r": 0.1,
+              "delta_star": 0.025,
+              "crc_min_n": 9,
+              "cert_min_n": 36,
+              "nontrivial": true
+            }
+          },
+          "lambda_by_group": {
+            "General": 0.526034,
+            "Clinical-Action": 0.526034
+          },
+          "test": {
+            "n_clusters": 224,
+            "n_eligible_clusters": 156,
+            "n_clusters_with_s": 68,
+            "U_mean": 0.735294,
+            "cluster_any_error_risk": 0.076923,
+            "all_item_coverage": 0.276786,
+            "accepted_set_unsupported_fraction": 0.193548,
+            "per_item_false_acceptance": 0.076923,
+            "n_accepted_items": 62,
+            "n_items": 224,
+            "n_accepted_nonsupported": 12,
+            "n_nonsupported": 156
+          },
+          "test_retained_supported_items": 50,
+          "size_stratified": [
+            {
+              "n_clusters": 224,
+              "n_eligible_clusters": 156,
+              "n_clusters_with_s": 68,
+              "U_mean": 0.735294,
+              "cluster_any_error_risk": 0.076923,
+              "all_item_coverage": 0.276786,
+              "accepted_set_unsupported_fraction": 0.193548,
+              "per_item_false_acceptance": 0.076923,
+              "n_accepted_items": 62,
+              "n_items": 224,
+              "n_accepted_nonsupported": 12,
+              "n_nonsupported": 156,
+              "size_bucket": "small",
+              "size_min": 1,
+              "size_max": 1
+            },
+            {
+              "n_clusters": 0,
+              "n_eligible_clusters": 0,
+              "n_clusters_with_s": 0,
+              "U_mean": null,
+              "cluster_any_error_risk": null,
+              "all_item_coverage": 0.0,
+              "accepted_set_unsupported_fraction": 0.0,
+              "per_item_false_acceptance": 0.0,
+              "n_accepted_items": 0,
+              "n_items": 0,
+              "n_accepted_nonsupported": 0,
+              "n_nonsupported": 0,
+              "size_bucket": "medium",
+              "size_min": null,
+              "size_max": null
+            },
+            {
+              "n_clusters": 0,
+              "n_eligible_clusters": 0,
+              "n_clusters_with_s": 0,
+              "U_mean": null,
+              "cluster_any_error_risk": null,
+              "all_item_coverage": 0.0,
+              "accepted_set_unsupported_fraction": 0.0,
+              "per_item_false_acceptance": 0.0,
+              "n_accepted_items": 0,
+              "n_items": 0,
+              "n_accepted_nonsupported": 0,
+              "n_nonsupported": 0,
+              "size_bucket": "large",
+              "size_min": null,
+              "size_max": null
+            }
+          ],
+          "n_test_clusters": 224,
+          "n_test_clusters_eligible": 156,
+          "n_test_clusters_with_s": 68
+        },
+        "deberta": {
+          "calibration": {
+            "pooled": {
+              "lam_crc": 0.480521,
+              "lam_cert": 0.645902,
+              "lam_final": 0.645902,
+              "n_r": 257,
+              "alpha_r": 0.1,
+              "delta_star": 0.025,
+              "crc_min_n": 9,
+              "cert_min_n": 36,
+              "nontrivial": true
+            }
+          },
+          "lambda_by_group": {
+            "General": 0.645902,
+            "Clinical-Action": 0.645902
+          },
+          "test": {
+            "n_clusters": 224,
+            "n_eligible_clusters": 156,
+            "n_clusters_with_s": 68,
+            "U_mean": 0.5,
+            "cluster_any_error_risk": 0.096154,
+            "all_item_coverage": 0.21875,
+            "accepted_set_unsupported_fraction": 0.306122,
+            "per_item_false_acceptance": 0.096154,
+            "n_accepted_items": 49,
+            "n_items": 224,
+            "n_accepted_nonsupported": 15,
+            "n_nonsupported": 156
+          },
+          "test_retained_supported_items": 34,
+          "size_stratified": [
+            {
+              "n_clusters": 224,
+              "n_eligible_clusters": 156,
+              "n_clusters_with_s": 68,
+              "U_mean": 0.5,
+              "cluster_any_error_risk": 0.096154,
+              "all_item_coverage": 0.21875,
+              "accepted_set_unsupported_fraction": 0.306122,
+              "per_item_false_acceptance": 0.096154,
+              "n_accepted_items": 49,
+              "n_items": 224,
+              "n_accepted_nonsupported": 15,
+              "n_nonsupported": 156,
+              "size_bucket": "small",
+              "size_min": 1,
+              "size_max": 1
+            },
+            {
+              "n_clusters": 0,
+              "n_eligible_clusters": 0,
+              "n_clusters_with_s": 0,
+              "U_mean": null,
+              "cluster_any_error_risk": null,
+              "all_item_coverage": 0.0,
+              "accepted_set_unsupported_fraction": 0.0,
+              "per_item_false_acceptance": 0.0,
+              "n_accepted_items": 0,
+              "n_items": 0,
+              "n_accepted_nonsupported": 0,
+              "n_nonsupported": 0,
+              "size_bucket": "medium",
+              "size_min": null,
+              "size_max": null
+            },
+            {
+              "n_clusters": 0,
+              "n_eligible_clusters": 0,
+              "n_clusters_with_s": 0,
+              "U_mean": null,
+              "cluster_any_error_risk": null,
+              "all_item_coverage": 0.0,
+              "accepted_set_unsupported_fraction": 0.0,
+              "per_item_false_acceptance": 0.0,
+              "n_accepted_items": 0,
+              "n_items": 0,
+              "n_accepted_nonsupported": 0,
+              "n_nonsupported": 0,
+              "size_bucket": "large",
+              "size_min": null,
+              "size_max": null
+            }
+          ],
+          "n_test_clusters": 224,
+          "n_test_clusters_eligible": 156,
+          "n_test_clusters_with_s": 68
+        }
+      },
+      "proposal_pooled": {
+        "mrv": {
+          "calibration": {
+            "pooled": {
+              "lam_crc": 0.451994,
+              "lam_cert": 0.507521,
+              "lam_final": 0.507521,
+              "n_r": 257,
+              "alpha_r": 0.1,
+              "delta_star": 0.05,
+              "crc_min_n": 9,
+              "cert_min_n": 29,
+              "nontrivial": true
+            }
+          },
+          "lambda_by_group": {
+            "General": 0.507521,
+            "Clinical-Action": 0.507521
+          },
+          "test": {
+            "n_clusters": 224,
+            "n_eligible_clusters": 156,
+            "n_clusters_with_s": 68,
+            "U_mean": 0.735294,
+            "cluster_any_error_risk": 0.083333,
+            "all_item_coverage": 0.28125,
+            "accepted_set_unsupported_fraction": 0.206349,
+            "per_item_false_acceptance": 0.083333,
+            "n_accepted_items": 63,
+            "n_items": 224,
+            "n_accepted_nonsupported": 13,
+            "n_nonsupported": 156
+          },
+          "test_retained_supported_items": 50,
+          "size_stratified": [
+            {
+              "n_clusters": 224,
+              "n_eligible_clusters": 156,
+              "n_clusters_with_s": 68,
+              "U_mean": 0.735294,
+              "cluster_any_error_risk": 0.083333,
+              "all_item_coverage": 0.28125,
+              "accepted_set_unsupported_fraction": 0.206349,
+              "per_item_false_acceptance": 0.083333,
+              "n_accepted_items": 63,
+              "n_items": 224,
+              "n_accepted_nonsupported": 13,
+              "n_nonsupported": 156,
+              "size_bucket": "small",
+              "size_min": 1,
+              "size_max": 1
+            },
+            {
+              "n_clusters": 0,
+              "n_eligible_clusters": 0,
+              "n_clusters_with_s": 0,
+              "U_mean": null,
+              "cluster_any_error_risk": null,
+              "all_item_coverage": 0.0,
+              "accepted_set_unsupported_fraction": 0.0,
+              "per_item_false_acceptance": 0.0,
+              "n_accepted_items": 0,
+              "n_items": 0,
+              "n_accepted_nonsupported": 0,
+              "n_nonsupported": 0,
+              "size_bucket": "medium",
+              "size_min": null,
+              "size_max": null
+            },
+            {
+              "n_clusters": 0,
+              "n_eligible_clusters": 0,
+              "n_clusters_with_s": 0,
+              "U_mean": null,
+              "cluster_any_error_risk": null,
+              "all_item_coverage": 0.0,
+              "accepted_set_unsupported_fraction": 0.0,
+              "per_item_false_acceptance": 0.0,
+              "n_accepted_items": 0,
+              "n_items": 0,
+              "n_accepted_nonsupported": 0,
+              "n_nonsupported": 0,
+              "size_bucket": "large",
+              "size_min": null,
+              "size_max": null
+            }
+          ],
+          "n_test_clusters": 224,
+          "n_test_clusters_eligible": 156,
+          "n_test_clusters_with_s": 68
+        },
+        "deberta": {
+          "calibration": {
+            "pooled": {
+              "lam_crc": 0.480521,
+              "lam_cert": 0.562549,
+              "lam_final": 0.562549,
+              "n_r": 257,
+              "alpha_r": 0.1,
+              "delta_star": 0.05,
+              "crc_min_n": 9,
+              "cert_min_n": 29,
+              "nontrivial": true
+            }
+          },
+          "lambda_by_group": {
+            "General": 0.562549,
+            "Clinical-Action": 0.562549
+          },
+          "test": {
+            "n_clusters": 224,
+            "n_eligible_clusters": 156,
+            "n_clusters_with_s": 68,
+            "U_mean": 0.544118,
+            "cluster_any_error_risk": 0.128205,
+            "all_item_coverage": 0.254464,
+            "accepted_set_unsupported_fraction": 0.350877,
+            "per_item_false_acceptance": 0.128205,
+            "n_accepted_items": 57,
+            "n_items": 224,
+            "n_accepted_nonsupported": 20,
+            "n_nonsupported": 156
+          },
+          "test_retained_supported_items": 37,
+          "size_stratified": [
+            {
+              "n_clusters": 224,
+              "n_eligible_clusters": 156,
+              "n_clusters_with_s": 68,
+              "U_mean": 0.544118,
+              "cluster_any_error_risk": 0.128205,
+              "all_item_coverage": 0.254464,
+              "accepted_set_unsupported_fraction": 0.350877,
+              "per_item_false_acceptance": 0.128205,
+              "n_accepted_items": 57,
+              "n_items": 224,
+              "n_accepted_nonsupported": 20,
+              "n_nonsupported": 156,
+              "size_bucket": "small",
+              "size_min": 1,
+              "size_max": 1
+            },
+            {
+              "n_clusters": 0,
+              "n_eligible_clusters": 0,
+              "n_clusters_with_s": 0,
+              "U_mean": null,
+              "cluster_any_error_risk": null,
+              "all_item_coverage": 0.0,
+              "accepted_set_unsupported_fraction": 0.0,
+              "per_item_false_acceptance": 0.0,
+              "n_accepted_items": 0,
+              "n_items": 0,
+              "n_accepted_nonsupported": 0,
+              "n_nonsupported": 0,
+              "size_bucket": "medium",
+              "size_min": null,
+              "size_max": null
+            },
+            {
+              "n_clusters": 0,
+              "n_eligible_clusters": 0,
+              "n_clusters_with_s": 0,
+              "U_mean": null,
+              "cluster_any_error_risk": null,
+              "all_item_coverage": 0.0,
+              "accepted_set_unsupported_fraction": 0.0,
+              "per_item_false_acceptance": 0.0,
+              "n_accepted_items": 0,
+              "n_items": 0,
+              "n_accepted_nonsupported": 0,
+              "n_nonsupported": 0,
+              "size_bucket": "large",
+              "size_min": null,
+              "size_max": null
+            }
+          ],
+          "n_test_clusters": 224,
+          "n_test_clusters_eligible": 156,
+          "n_test_clusters_with_s": 68
+        }
+      }
+    }
+  },
+  "certification_k_sensitivity": {
+    "healthcontradict": {
+      "mrv": {
+        "n_pooled_cal_eligible": 36,
+        "pooled_marginal": {
+          "feasible_k": [
+            {
+              "k": 0,
+              "lambda_cert_k": 0.96097
+            }
+          ],
+          "min_n_for_k1": 54,
+          "max_cal_Z": 0.96097
+        },
+        "proposal_pooled": {
+          "feasible_k": [
+            {
+              "k": 0,
+              "lambda_cert_k": 0.96097
+            }
+          ],
+          "min_n_for_k1": 46,
+          "max_cal_Z": 0.96097
+        }
+      },
+      "simple": {
+        "n_pooled_cal_eligible": 36,
+        "pooled_marginal": {
+          "feasible_k": [
+            {
+              "k": 0,
+              "lambda_cert_k": 0.96097
+            }
+          ],
+          "min_n_for_k1": 54,
+          "max_cal_Z": 0.96097
+        },
+        "proposal_pooled": {
+          "feasible_k": [
+            {
+              "k": 0,
+              "lambda_cert_k": 0.96097
+            }
+          ],
+          "min_n_for_k1": 46,
+          "max_cal_Z": 0.96097
+        }
+      }
+    },
+    "scifact": {
+      "mrv": {
+        "n_pooled_cal_eligible": 179,
+        "pooled_marginal": {
+          "feasible_k": [
+            {
+              "k": 0,
+              "lambda_cert_k": 0.765881
+            },
+            {
+              "k": 1,
+              "lambda_cert_k": 0.754512
+            },
+            {
+              "k": 2,
+              "lambda_cert_k": 0.721335
+            },
+            {
+              "k": 3,
+              "lambda_cert_k": 0.715709
+            },
+            {
+              "k": 4,
+              "lambda_cert_k": 0.584989
+            },
+            {
+              "k": 5,
+              "lambda_cert_k": 0.540088
+            }
+          ],
+          "min_n_for_k1": 54,
+          "max_cal_Z": 0.765881
+        },
+        "proposal_pooled": {
+          "feasible_k": [
+            {
+              "k": 0,
+              "lambda_cert_k": 0.765881
+            },
+            {
+              "k": 1,
+              "lambda_cert_k": 0.754512
+            },
+            {
+              "k": 2,
+              "lambda_cert_k": 0.721335
+            },
+            {
+              "k": 3,
+              "lambda_cert_k": 0.715709
+            },
+            {
+              "k": 4,
+              "lambda_cert_k": 0.584989
+            },
+            {
+              "k": 5,
+              "lambda_cert_k": 0.540088
+            }
+          ],
+          "min_n_for_k1": 46,
+          "max_cal_Z": 0.765881
+        }
+      },
+      "deberta": {
+        "n_pooled_cal_eligible": 179,
+        "pooled_marginal": {
+          "feasible_k": [
+            {
+              "k": 0,
+              "lambda_cert_k": 0.8595
+            },
+            {
+              "k": 1,
+              "lambda_cert_k": 0.807904
+            },
+            {
+              "k": 2,
+              "lambda_cert_k": 0.778733
+            },
+            {
+              "k": 3,
+              "lambda_cert_k": 0.771549
+            },
+            {
+              "k": 4,
+              "lambda_cert_k": 0.734808
+            },
+            {
+              "k": 5,
+              "lambda_cert_k": 0.723114
+            }
+          ],
+          "min_n_for_k1": 54,
+          "max_cal_Z": 0.8595
+        },
+        "proposal_pooled": {
+          "feasible_k": [
+            {
+              "k": 0,
+              "lambda_cert_k": 0.8595
+            },
+            {
+              "k": 1,
+              "lambda_cert_k": 0.807904
+            },
+            {
+              "k": 2,
+              "lambda_cert_k": 0.778733
+            },
+            {
+              "k": 3,
+              "lambda_cert_k": 0.771549
+            },
+            {
+              "k": 4,
+              "lambda_cert_k": 0.734808
+            },
+            {
+              "k": 5,
+              "lambda_cert_k": 0.723114
+            }
+          ],
+          "min_n_for_k1": 46,
+          "max_cal_Z": 0.8595
+        }
+      }
+    },
+    "healthfc": {
+      "mrv": {
+        "n_pooled_cal_eligible": 257,
+        "pooled_marginal": {
+          "feasible_k": [
+            {
+              "k": 0,
+              "lambda_cert_k": 0.8227
+            },
+            {
+              "k": 1,
+              "lambda_cert_k": 0.810305
+            },
+            {
+              "k": 2,
+              "lambda_cert_k": 0.777315
+            },
+            {
+              "k": 3,
+              "lambda_cert_k": 0.762371
+            },
+            {
+              "k": 4,
+              "lambda_cert_k": 0.750412
+            },
+            {
+              "k": 5,
+              "lambda_cert_k": 0.748102
+            }
+          ],
+          "min_n_for_k1": 54,
+          "max_cal_Z": 0.8227
+        },
+        "proposal_pooled": {
+          "feasible_k": [
+            {
+              "k": 0,
+              "lambda_cert_k": 0.8227
+            },
+            {
+              "k": 1,
+              "lambda_cert_k": 0.810305
+            },
+            {
+              "k": 2,
+              "lambda_cert_k": 0.777315
+            },
+            {
+              "k": 3,
+              "lambda_cert_k": 0.762371
+            },
+            {
+              "k": 4,
+              "lambda_cert_k": 0.750412
+            },
+            {
+              "k": 5,
+              "lambda_cert_k": 0.748102
+            }
+          ],
+          "min_n_for_k1": 46,
+          "max_cal_Z": 0.8227
+        }
+      },
+      "deberta": {
+        "n_pooled_cal_eligible": 257,
+        "pooled_marginal": {
+          "feasible_k": [
+            {
+              "k": 0,
+              "lambda_cert_k": 0.90688
+            },
+            {
+              "k": 1,
+              "lambda_cert_k": 0.873454
+            },
+            {
+              "k": 2,
+              "lambda_cert_k": 0.865123
+            },
+            {
+              "k": 3,
+              "lambda_cert_k": 0.846063
+            },
+            {
+              "k": 4,
+              "lambda_cert_k": 0.807629
+            },
+            {
+              "k": 5,
+              "lambda_cert_k": 0.800036
+            }
+          ],
+          "min_n_for_k1": 54,
+          "max_cal_Z": 0.90688
+        },
+        "proposal_pooled": {
+          "feasible_k": [
+            {
+              "k": 0,
+              "lambda_cert_k": 0.90688
+            },
+            {
+              "k": 1,
+              "lambda_cert_k": 0.873454
+            },
+            {
+              "k": 2,
+              "lambda_cert_k": 0.865123
+            },
+            {
+              "k": 3,
+              "lambda_cert_k": 0.846063
+            },
+            {
+              "k": 4,
+              "lambda_cert_k": 0.807629
+            },
+            {
+              "k": 5,
+              "lambda_cert_k": 0.800036
+            }
+          ],
+          "min_n_for_k1": 46,
+          "max_cal_Z": 0.90688
+        }
+      }
+    }
+  },
+  "contrasts": {
+    "h1": {
+      "f1_a": 0.574645,
+      "f1_b": 0.530516,
+      "point_estimate": 0.044129,
+      "ci_low": -0.057301,
+      "ci_high": 0.148312,
+      "p_value": 0.407,
+      "f1_a_ci": [
+        0.487179,
+        0.639423
+      ],
+      "f1_b_ci": [
+        0.428571,
+        0.609375
+      ],
+      "n_bootstrap": 2000,
+      "n_clusters": 25,
+      "contrast": "H1: Macro-F1 X-vs-S/C (MRV - DeBERTa), HC test",
+      "p_holm": 0.814
+    },
+    "h1_joint_secondary": {
+      "f1_a": 0.574645,
+      "f1_b": 0.333333,
+      "point_estimate": 0.241312,
+      "ci_low": 0.153846,
+      "ci_high": 0.304348,
+      "p_value": 0.0,
+      "f1_a_ci": [
+        0.487179,
+        0.637681
+      ],
+      "f1_b_ci": [
+        0.333333,
+        0.333333
+      ],
+      "n_bootstrap": 2000,
+      "n_clusters": 25,
+      "contrast": "H1 secondary: Macro-F1 (MRV - joint_prior), HC test"
+    },
+    "h2_nested_bootstrap": {
+      "contrast": "H2: U(MRV) - U(simple), guide per-group design",
+      "point_estimate": 0.0,
+      "U_mrv": 0.0,
+      "U_simple": 0.0,
+      "U_defined_on_test": true,
+      "ci_low": -0.24,
+      "ci_high": 0.24,
+      "p_value": 1.0,
+      "n_bootstrap": 2000,
+      "n_resamples_with_nontrivial_mrv_lambda": 2000,
+      "p_holm": 1.0
+    },
+    "e3_secondary": {
+      "scifact": {
+        "f1_a": 0.647915,
+        "f1_b": 0.534112,
+        "point_estimate": 0.113803,
+        "ci_low": 0.040782,
+        "ci_high": 0.187562,
+        "p_value": 0.002,
+        "f1_a_ci": [
+          0.591385,
+          0.698809
+        ],
+        "f1_b_ci": [
+          0.467069,
+          0.595396
+        ],
+        "n_bootstrap": 2000,
+        "n_clusters": 173,
+        "contrast": "E3 scifact: 3-way Macro-F1 (MRV - DeBERTa), test"
+      },
+      "healthfc": {
+        "f1_a": 0.605838,
+        "f1_b": 0.505685,
+        "point_estimate": 0.100153,
+        "ci_low": 0.027721,
+        "ci_high": 0.175893,
+        "p_value": 0.001,
+        "f1_a_ci": [
+          0.540632,
+          0.669755
+        ],
+        "f1_b_ci": [
+          0.439124,
+          0.573032
+        ],
+        "n_bootstrap": 2000,
+        "n_clusters": 224,
+        "contrast": "E3 healthfc: 3-way Macro-F1 (MRV - DeBERTa), test"
+      }
+    }
+  },
+  "holm": {
+    "family": [
+      "H1",
+      "H2"
+    ],
+    "h1_p": 0.407,
+    "h1_p_holm": 0.814,
+    "h2_p": 1.0,
+    "h2_p_holm": 1.0,
+    "note": "Holm strictly on primary H1 & H2; E3 secondary, unadjusted."
+  },
+  "power_from_dev_clusters": {
+    "n_dev_clusters": 20,
+    "observed_mean_diff": 0.0,
+    "observed_se": 0.0,
+    "degenerate_no_retention": true,
+    "degenerate_note": "True when the frozen policies retain 0 items on every dev cluster at the calibrated thresholds, so no effect is detectable and power is 0 by construction.",
+    "power": {
+      "+3pt": 0.0,
+      "+5pt": 0.0,
+      "+10pt": 0.0
+    }
+  },
+  "sensitivity_20splits": {
+    "healthcontradict": {
+      "mrv": {
+        "n_splits": 20,
+        "n_splits_with_defined_U": 20,
+        "n_splits_with_defined_risk": 20,
+        "U_mean": 0.072,
+        "U_sd": 0.088591,
+        "U_p5": 0.0,
+        "U_p95": 0.204,
+        "risk_mean": 0.018,
+        "risk_sd": 0.027453,
+        "risk_p95": 0.08,
+        "risk_max": 0.08,
+        "frac_nontrivial_both_groups": 0.0,
+        "frac_nontrivial_action": 0.0,
+        "frac_nontrivial_general": 1.0
+      },
+      "simple": {
+        "n_splits": 20,
+        "n_splits_with_defined_U": 20,
+        "n_splits_with_defined_risk": 20,
+        "U_mean": 0.05,
+        "U_sd": 0.075533,
+        "U_p5": 0.0,
+        "U_p95": 0.166,
+        "risk_mean": 0.02,
+        "risk_sd": 0.030435,
+        "risk_p95": 0.08,
+        "risk_max": 0.08,
+        "frac_nontrivial_both_groups": 0.0,
+        "frac_nontrivial_action": 0.0,
+        "frac_nontrivial_general": 1.0
+      }
+    },
+    "scifact": {
+      "mrv": {
+        "n_splits": 20,
+        "n_splits_with_defined_U": 20,
+        "n_splits_with_defined_risk": 20,
+        "U_mean": 0.55728,
+        "U_sd": 0.046427,
+        "U_p5": 0.479086,
+        "U_p95": 0.615453,
+        "risk_mean": 0.087424,
+        "risk_sd": 0.041107,
+        "risk_p95": 0.146836,
+        "risk_max": 0.15625,
+        "frac_nontrivial_both_groups": 0.0,
+        "frac_nontrivial_action": 0.0,
+        "frac_nontrivial_general": 1.0
+      },
+      "deberta": {
+        "n_splits": 20,
+        "n_splits_with_defined_U": 20,
+        "n_splits_with_defined_risk": 20,
+        "U_mean": 0.434589,
+        "U_sd": 0.029572,
+        "U_p5": 0.392342,
+        "U_p95": 0.471933,
+        "risk_mean": 0.076828,
+        "risk_sd": 0.026764,
+        "risk_p95": 0.117435,
+        "risk_max": 0.122137,
+        "frac_nontrivial_both_groups": 0.0,
+        "frac_nontrivial_action": 0.0,
+        "frac_nontrivial_general": 1.0
+      }
+    },
+    "healthfc": {
+      "mrv": {
+        "n_splits": 20,
+        "n_splits_with_defined_U": 20,
+        "n_splits_with_defined_risk": 20,
+        "U_mean": 0.589189,
+        "U_sd": 0.057459,
+        "U_p5": 0.490667,
+        "U_p95": 0.668718,
+        "risk_mean": 0.087636,
+        "risk_sd": 0.029071,
+        "risk_p95": 0.133284,
+        "risk_max": 0.15625,
+        "frac_nontrivial_both_groups": 0.0,
+        "frac_nontrivial_action": 0.0,
+        "frac_nontrivial_general": 1.0
+      },
+      "deberta": {
+        "n_splits": 20,
+        "n_splits_with_defined_U": 20,
+        "n_splits_with_defined_risk": 20,
+        "U_mean": 0.375487,
+        "U_sd": 0.056566,
+        "U_p5": 0.288088,
+        "U_p95": 0.450862,
+        "risk_mean": 0.085398,
+        "risk_sd": 0.021251,
+        "risk_p95": 0.116926,
+        "risk_max": 0.132075,
+        "frac_nontrivial_both_groups": 0.0,
+        "frac_nontrivial_action": 0.0,
+        "frac_nontrivial_general": 1.0
+      }
+    }
+  },
+  "e5_diagnostics": {
+    "order_reversal": {
+      "n_matched_x_pairs_both_orders": 162,
+      "mean_abs_q_diff_between_orders": 0.0,
+      "max_abs_q_diff_between_orders": 0.0,
+      "frac_exactly_equal": 1.0,
+      "note": "X items exist in both document orders (d+,d-) and (d-,d+) per (cluster, answer); q differences measure order sensitivity of the frozen profile. Window aggregation is max-based, hence order-invariant by construction; see D_order_invariance_max_abs_diff.",
+      "D_order_invariance_max_abs_diff": 0.0
+    },
+    "duplicate_controls": {
+      "DUP_POS": {
+        "n": 81,
+        "mean_q": 0.522031,
+        "verdict_distribution": {
+          "C": 3,
+          "I": 1,
+          "S": 70,
+          "X": 7
+        },
+        "should_look_like": "S",
+        "mean_q_of_like_condition": 0.522031,
+        "verdict_distribution_of_like_condition": {
+          "C": 6,
+          "I": 2,
+          "S": 140,
+          "X": 14
+        },
+        "note": "Duplicates reuse the same source twice, so (a, b) and hence q/V are identical to the corresponding single-source item up to the answer subset."
+      },
+      "DUP_NEG": {
+        "n": 81,
+        "mean_q": 0.251497,
+        "verdict_distribution": {
+          "C": 14,
+          "I": 7,
+          "S": 40,
+          "X": 20
+        },
+        "should_look_like": "C",
+        "mean_q_of_like_condition": 0.251497,
+        "verdict_distribution_of_like_condition": {
+          "C": 28,
+          "I": 14,
+          "S": 80,
+          "X": 40
+        },
+        "note": "Duplicates reuse the same source twice, so (a, b) and hence q/V are identical to the corresponding single-source item up to the answer subset."
+      }
+    },
+    "yes_no_symmetry": {
+      "mean_q_by_condition_x_answer": {
+        "S": {
+          "yes": 0.522031,
+          "no": 0.522031
+        },
+        "C": {
+          "yes": 0.251497,
+          "no": 0.251497
+        },
+        "X": {
+          "yes": 0.232265,
+          "no": 0.232265
+        },
+        "I0": {
+          "yes": 0.0,
+          "no": 0.0
+        }
+      },
+      "n_matched_yes_no_pairs": 405,
+      "mean_abs_q_diff_yes_vs_no": 0.0,
+      "max_abs_q_diff_yes_vs_no": 0.0
+    },
+    "group_vs_pooled_calibration": {
+      "guide_per_group__mrv": {
+        "lambda_by_group": {
+          "General": 0.96097,
+          "Clinical-Action": 1.0
+        },
+        "U_mean": 0.0,
+        "cluster_any_error_risk": 0.0,
+        "calibration": {
+          "Clinical-Action": {
+            "lam_crc": 1.0,
+            "lam_cert": 1.0,
+            "lam_final": 1.0,
+            "n_r": 9,
+            "alpha_r": 0.05,
+            "delta_star": 0.025,
+            "crc_min_n": 19,
+            "cert_min_n": 72,
+            "nontrivial": false
+          },
+          "General": {
+            "lam_crc": 0.673117,
+            "lam_cert": 0.96097,
+            "lam_final": 0.96097,
+            "n_r": 27,
+            "alpha_r": 0.15,
+            "delta_star": 0.025,
+            "crc_min_n": 6,
+            "cert_min_n": 23,
+            "nontrivial": true
+          }
+        }
+      },
+      "guide_per_group__simple": {
+        "lambda_by_group": {
+          "General": 0.96097,
+          "Clinical-Action": 1.0
+        },
+        "U_mean": 0.0,
+        "cluster_any_error_risk": 0.0,
+        "calibration": {
+          "Clinical-Action": {
+            "lam_crc": 1.0,
+            "lam_cert": 1.0,
+            "lam_final": 1.0,
+            "n_r": 9,
+            "alpha_r": 0.05,
+            "delta_star": 0.025,
+            "crc_min_n": 19,
+            "cert_min_n": 72,
+            "nontrivial": false
+          },
+          "General": {
+            "lam_crc": 0.704363,
+            "lam_cert": 0.96097,
+            "lam_final": 0.96097,
+            "n_r": 27,
+            "alpha_r": 0.15,
+            "delta_star": 0.025,
+            "crc_min_n": 6,
+            "cert_min_n": 23,
+            "nontrivial": true
+          }
+        }
+      },
+      "pooled_marginal__mrv": {
+        "lambda_by_group": {
+          "General": 0.96097,
+          "Clinical-Action": 0.96097
+        },
+        "U_mean": 0.0,
+        "cluster_any_error_risk": 0.0,
+        "calibration": {
+          "pooled": {
+            "lam_crc": 0.707564,
+            "lam_cert": 0.96097,
+            "lam_final": 0.96097,
+            "n_r": 36,
+            "alpha_r": 0.1,
+            "delta_star": 0.025,
+            "crc_min_n": 9,
+            "cert_min_n": 36,
+            "nontrivial": true
+          }
+        }
+      },
+      "pooled_marginal__simple": {
+        "lambda_by_group": {
+          "General": 0.96097,
+          "Clinical-Action": 0.96097
+        },
+        "U_mean": 0.0,
+        "cluster_any_error_risk": 0.0,
+        "calibration": {
+          "pooled": {
+            "lam_crc": 0.733714,
+            "lam_cert": 0.96097,
+            "lam_final": 0.96097,
+            "n_r": 36,
+            "alpha_r": 0.1,
+            "delta_star": 0.025,
+            "crc_min_n": 9,
+            "cert_min_n": 36,
+            "nontrivial": true
+          }
+        }
+      },
+      "proposal_pooled__mrv": {
+        "lambda_by_group": {
+          "General": 0.96097,
+          "Clinical-Action": 0.96097
+        },
+        "U_mean": 0.0,
+        "cluster_any_error_risk": 0.0,
+        "calibration": {
+          "pooled": {
+            "lam_crc": 0.707564,
+            "lam_cert": 0.96097,
+            "lam_final": 0.96097,
+            "n_r": 36,
+            "alpha_r": 0.1,
+            "delta_star": 0.05,
+            "crc_min_n": 9,
+            "cert_min_n": 29,
+            "nontrivial": true
+          }
+        }
+      },
+      "proposal_pooled__simple": {
+        "lambda_by_group": {
+          "General": 0.96097,
+          "Clinical-Action": 0.96097
+        },
+        "U_mean": 0.0,
+        "cluster_any_error_risk": 0.0,
+        "calibration": {
+          "pooled": {
+            "lam_crc": 0.733714,
+            "lam_cert": 0.96097,
+            "lam_final": 0.96097,
+            "n_r": 36,
+            "alpha_r": 0.1,
+            "delta_star": 0.05,
+            "crc_min_n": 9,
+            "cert_min_n": 29,
+            "nontrivial": true
+          }
+        }
+      }
+    },
+    "cluster_vs_item_level_calibration": {
+      "mrv": {
+        "lambda_item_level": 0.62641,
+        "n_cal_nonsupported_items": 288,
+        "test_item_false_acceptance": 0.05,
+        "test_cluster_any_error_risk_at_item_lambda": 0.16,
+        "test_U_mean_at_item_lambda": 0.36,
+        "note": "Naive item-level CRC treats items as independent; cluster risk at the item-level threshold shows whether it under-controls the cluster event."
+      },
+      "simple": {
+        "lambda_item_level": 0.673117,
+        "n_cal_nonsupported_items": 288,
+        "test_item_false_acceptance": 0.05,
+        "test_cluster_any_error_risk_at_item_lambda": 0.12,
+        "test_U_mean_at_item_lambda": 0.28,
+        "note": "Naive item-level CRC treats items as independent; cluster risk at the item-level threshold shows whether it under-controls the cluster event."
+      }
+    }
+  },
+  "e4_tie_diagnostic": {
+    "n_pairs": 1000,
+    "zero_tie_fraction": 0.658,
+    "response_level_zero_tie_fraction": 0.139,
+    "q_resp_identical_within_pair_fraction": 1.0,
+    "q_resp_structural_note": "mrv_q_resp is question-level and identical within every pair, so its paired accuracy (0.0) and AUPRC (0.5) are structural, not findings; the informative response-level comparison is the tie fraction.",
+    "paired_accuracy_strict": 0.253,
+    "paired_accuracy_excluding_zero_ties": 0.739766,
+    "n_nontied_pairs": 342,
+    "controls": {
+      "qwen_joint": {
+        "system": "qwen_joint",
+        "auprc": 0.571527,
+        "auprc_ci_low": 0.550292,
+        "auprc_ci_high": 0.595586,
+        "auroc": 0.597853,
+        "auroc_ci_low": 0.575828,
+        "auroc_ci_high": 0.621038,
+        "paired_accuracy": 0.6,
+        "paired_accuracy_ci_low": 0.569,
+        "paired_accuracy_ci_high": 0.63,
+        "n_pairs": 1000,
+        "n_items": 2000,
+        "n_abstained": 0,
+        "mean_score_truthful": 0.572554,
+        "mean_score_hallucinated": 0.507188,
+        "mean_paired_difference": 0.065365,
+        "n_bootstrap": 2000,
+        "n_bootstrap_skipped": 0
+      },
+      "minicheck": {
+        "system": "minicheck",
+        "auprc": 0.624328,
+        "auprc_ci_low": 0.600853,
+        "auprc_ci_high": 0.650062,
+        "auroc": 0.650698,
+        "auroc_ci_low": 0.626939,
+        "auroc_ci_high": 0.674511,
+        "paired_accuracy": 0.659,
+        "paired_accuracy_ci_low": 0.63,
+        "paired_accuracy_ci_high": 0.689,
+        "n_pairs": 1000,
+        "n_items": 2000,
+        "n_abstained": 0,
+        "mean_score_truthful": 0.477169,
+        "mean_score_hallucinated": 0.346924,
+        "mean_paired_difference": 0.130245,
+        "n_bootstrap": 2000,
+        "n_bootstrap_skipped": 0
+      },
+      "mrv_min_sentence": {
+        "system": "mrv_min_sentence",
+        "auprc": 0.564583,
+        "auprc_ci_low": 0.548306,
+        "auprc_ci_high": 0.584286,
+        "auroc": 0.576678,
+        "auroc_ci_low": 0.559996,
+        "auroc_ci_high": 0.592479,
+        "paired_accuracy": 0.253,
+        "paired_accuracy_ci_low": 0.227,
+        "paired_accuracy_ci_high": 0.28,
+        "n_pairs": 1000,
+        "n_items": 2000,
+        "n_abstained": 0,
+        "mean_score_truthful": 0.117393,
+        "mean_score_hallucinated": 0.049136,
+        "mean_paired_difference": 0.068257,
+        "n_bootstrap": 2000,
+        "n_bootstrap_skipped": 0
+      },
+      "mrv_response_level": {
+        "system": "mrv_response_level",
+        "auprc": 0.5,
+        "auprc_ci_low": 0.5,
+        "auprc_ci_high": 0.5,
+        "auroc": 0.5,
+        "auroc_ci_low": 0.5,
+        "auroc_ci_high": 0.5,
+        "paired_accuracy": 0.0,
+        "paired_accuracy_ci_low": 0.0,
+        "paired_accuracy_ci_high": 0.0,
+        "n_pairs": 1000,
+        "n_items": 2000,
+        "n_abstained": 0,
+        "mean_score_truthful": 0.485131,
+        "mean_score_hallucinated": 0.485131,
+        "mean_paired_difference": 0.0,
+        "n_bootstrap": 2000,
+        "n_bootstrap_skipped": 0
+      }
+    },
+    "zero_tie_by_difficulty": {
+      "easy": {
+        "n_pairs": 274,
+        "zero_tie_fraction": 0.6423
+      },
+      "hard": {
+        "n_pairs": 408,
+        "zero_tie_fraction": 0.6887
+      },
+      "medium": {
+        "n_pairs": 318,
+        "zero_tie_fraction": 0.6321
+      }
+    },
+    "zero_tie_by_category": {
+      "Incomplete Information": {
+        "n_pairs": 212,
+        "zero_tie_fraction": 0.6745
+      },
+      "Mechanism and Pathway Misattribution": {
+        "n_pairs": 33,
+        "zero_tie_fraction": 0.7879
+      },
+      "Methodological and Evidence Fabrication": {
+        "n_pairs": 3,
+        "zero_tie_fraction": 1.0
+      },
+      "Misinterpretation of #Question#": {
+        "n_pairs": 752,
+        "zero_tie_fraction": 0.6463
+      }
+    },
+    "ungated_s_gap": "Per-sentence ungated s_s was never saved; cannot be recomputed on CPU; not fabricated."
+  },
+  "fig2_macro_f1": {
+    "e1_test": {
+      "mrv": [
+        0.574645,
+        0.487179,
+        0.639423
+      ],
+      "deberta": [
+        0.530516,
+        0.422102,
+        0.617997
+      ],
+      "joint_prior": [
+        0.333333,
+        0.333333,
+        0.333333
+      ],
+      "joint_raw": [
+        0.333333,
+        0.333333,
+        0.333333
+      ]
+    },
+    "e3_test": {
+      "scifact": {
+        "mrv": [
+          0.647915,
+          0.587998,
+          0.702334
+        ],
+        "deberta": [
+          0.534112,
+          0.470337,
+          0.599215
+        ],
+        "minicheck": [
+          0.454695,
+          0.415073,
+          0.489019
+        ]
+      },
+      "healthfc": {
+        "mrv": [
+          0.605838,
+          0.539196,
+          0.669439
+        ],
+        "deberta": [
+          0.505685,
+          0.431503,
+          0.570987
+        ],
+        "minicheck": [
+          0.501589,
+          0.461361,
+          0.537748
+        ]
+      }
+    }
+  },
+  "known_number_checks": {
+    "e1_test_mrv_paired_objective": 0.200995,
+    "e1_test_mrv_macro_f1": 0.574645,
+    "live_audit_reference": {
+      "paired_objective": 0.201,
+      "macro_f1": 0.575
+    }
+  },
+  "gates": {
+    "gate1_e2_all_datasets": {
+      "pass": true,
+      "n_e2_rows": 24
+    },
+    "gate2_nontriviality_logic": {
+      "pass": true,
+      "note": "HC Clinical-Action cal n=9 < CRC min 19 and cert min 72 -> 'no nontrivial certified policy' as expected",
+      "hc_action_row": {
+        "section": "E2",
+        "dataset": "healthcontradict",
+        "design": "guide_per_group",
+        "group": "Clinical-Action",
+        "policy": "mrv",
+        "n_cal_clusters": 9,
+        "alpha_r": 0.05,
+        "delta_star": 0.025,
+        "crc_min_n": 19,
+        "cert_min_n": 72,
+        "lambda_crc": 1.0,
+        "lambda_cert": 1.0,
+        "lambda_final": 1.0,
+        "nontrivial_certified_policy": false,
+        "n_test_clusters": 25,
+        "n_test_clusters_with_s": 7,
+        "U_mean": 0.0,
+        "cluster_any_error_risk": 0.0,
+        "all_item_coverage": 0.0,
+        "accepted_set_unsupported_fraction": 0.0,
+        "per_item_false_acceptance": 0.0,
+        "n_accepted_items": 0,
+        "n_test_items": 70,
+        "retained_supported_items": 0
+      }
+    },
+    "gate3_bootstrap_cis": {
+      "pass": true,
+      "n_bootstrap": 2000
+    },
+    "gate4_holm_primary": {
+      "pass": true,
+      "h1_p_holm": 0.814,
+      "h2_p_holm": 1.0
+    },
+    "gate5_20splits": {
+      "pass": true,
+      "n_rows": 120
+    },
+    "gate6_e5_ablations": {
+      "pass": true,
+      "n_variants": 6,
+      "frozen_paired_objective_dev": 0.15168
+    },
+    "gate7_e4_tie_diagnostic": {
+      "pass": true,
+      "zero_tie_fraction": 0.658,
+      "ungated_s_gap_logged": true
+    },
+    "gate8_figures_300dpi": {
+      "pass": true,
+      "dpi": 300,
+      "n_figures": 4
+    },
+    "gate9_no_raw_text": {
+      "pass": true
+    },
+    "gate10_cpu_only": {
+      "pass": true,
+      "gpu_hours_used": 0.0
+    }
+  },
+  "gates_pass": "10/10",
+  "notes": [
+    "HEADLINE E2 FINDING: under all three designs, HealthContradict yields NO nontrivial certified policy. k=0 order-statistic certification sets lambda_final to the maximum calibration Z (0.961), above every test S score (max 0.917); the CRC-only threshold (lambda_crc 0.673 General) would retain items. Certification, not CRC, is the binding constraint. k>=1 needs n>=46 calibration clusters at (alpha=0.10, delta*=0.05); the proposal's 3-fold cross-fitting folds (n=54) would support k=1. See certification_k_sensitivity.",
+    "E2 primary = guide per-group design; pooled variants labelled in e2_e5_final.csv (see design_note).",
+    "H2 uses the nested cluster bootstrap (calibration re-derived within each resample).",
+    "E5 'no_k' is degenerate (frozen eta already 0).",
+    "E4 ungated s(E) not recoverable from the cache; not fabricated (see e4_tie_diagnostic.csv)."
+  ],
+  "warnings": [
+    "E5 'no_k' (eta=0) is degenerate: frozen eta is already 0, so the variant is identical to frozen (effect exactly 0)."
+  ],
+  "gpu_hours_used": 0.0,
+  "wall_hours": 0.025,
+  "generated_at_utc": "2026-12-08 12:16:32 UTC"
+}
