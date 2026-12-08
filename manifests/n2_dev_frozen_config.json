@@ -1,0 +1,107 @@
+{
+  "step": "N2",
+  "script": "scripts/02_stance_and_profile_cache.py",
+  "repo": "yeatasim-cse9/medrisk-verify",
+  "proposal_lock": "proposal/MedRisk_Verify_Final_Proposal.tex (revised proposal, 7 Dec 2026)",
+  "seed": 20261207,
+  "status": "DONE",
+  "frozen": {
+    "beta": 0.0,
+    "gamma": 0.5,
+    "tau_0": 0.25,
+    "tau_x": 0.25,
+    "eta": 1.0,
+    "zeta": 1.0,
+    "max_windows_per_source": 16,
+    "window_tokens": [
+      256,
+      512
+    ],
+    "seed": 20261207
+  },
+  "grid": {
+    "winner": {
+      "beta": 0.0,
+      "gamma": 0.5,
+      "tau_0": 0.25,
+      "tau_x": 0.25,
+      "eta": 1.0,
+      "zeta": 1.0,
+      "objective": 0.6505520297944302,
+      "brier": 0.34400638108270654,
+      "hinge": 0.30654564871172363,
+      "n_items": 200,
+      "n_pairs": 40,
+      "n_nonzero": 3,
+      "coef_sum": 2.5
+    },
+    "n_combos": 1296,
+    "tie_break": "lowest paired objective, then fewer nonzero coefficients among (beta, gamma, eta, zeta), then smaller coefficient sum, then grid order",
+    "objective_definition": "binary Brier S vs non-S + equal-weight hinge max(0, 0.20 - q(S) + q(X)) over matched S->X pairs (same cluster_id + proposed_answer)"
+  },
+  "comparators": {
+    "simple_a_1mb": {
+      "objective": 0.6403536053026115,
+      "brier": 0.33979780019003114,
+      "hinge": 0.30055580511258034,
+      "complexity": 0,
+      "n_items": 200,
+      "n_pairs": 40
+    },
+    "hard_gate": {
+      "objective": 0.6653789346653131,
+      "brier": 0.3497050867730631,
+      "hinge": 0.31567384789224995,
+      "complexity": 1,
+      "n_items": 200,
+      "n_pairs": 40
+    },
+    "joint_context": {
+      "objective": 0.4469715690612794,
+      "brier": 0.2909901237487793,
+      "hinge": 0.15598144531250008,
+      "complexity": 2,
+      "n_items": 200,
+      "n_pairs": 40
+    }
+  },
+  "strongest_comparator": "joint_context",
+  "dev_metrics": {
+    "objective": 0.65055214254561,
+    "brier": 0.34400639254561,
+    "hinge": 0.30654575000000006,
+    "n_items": 200,
+    "n_pairs": 40,
+    "mean_q_by_condition": {
+      "S": 0.53949755,
+      "C": 0.3819664,
+      "X": 0.6460433,
+      "I0": 0.0
+    }
+  },
+  "prevalence_audit": {
+    "fraction_dev_items_w_lt_1": 0.9531568228105907,
+    "n_dev_windows_w_lt_1": 6552,
+    "n_dev_windows": 6874,
+    "fraction_dev_x2_D_gt_0.1": 0.0,
+    "n_dev_x2": 30,
+    "n_dev_x2_D_gt_0.1": 0,
+    "qualifier_claim": "retained (dev w<1 fraction >= 20%)",
+    "D_claim": "diagnostic only"
+  },
+  "no_peeking_statement": "Grid search and comparator selection used ONLY DEV-split items (n=200 canonical DEV items from 20 DEV clusters). Cal/test items were scored for the window cache but NEVER loaded for any selection decision: no cal/test item_id, score, or gold label entered run_dev_grid or comparator_scores.",
+  "splits_used_for_selection": [
+    "dev"
+  ],
+  "splits_never_loaded_for_selection": [
+    "cal",
+    "test"
+  ],
+  "n_dev_canonical_items": 200,
+  "qwen_timing": {
+    "qwen_sec_per_item": 1.9479625294000003,
+    "extrapolated_n2_gpu_hours": 0.7480717213598613,
+    "timing_adjustment": null
+  },
+  "generated_at_utc": "2026-12-08 01:50:09 UTC"
+}
