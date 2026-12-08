@@ -181,19 +181,35 @@ def update_checkpoint(step_id: str, status: str, gpu_hrs: float,
 
         # Header stage lines: when a step finishes, advance the
         # "Current Stage" / "Next Action Required" lines so the file
-        # never still says READY FOR a step that is DONE.
-        if str(status).upper() == "DONE":
-            if step_id == "N0":
-                text = re.sub(
-                    r"^- \*\*Current Stage:\*\* .*$",
-                    "- **Current Stage:** READY FOR N1 "
-                    "(`01_pilot_100_clusters.py`)",
-                    text, count=1, flags=re.MULTILINE)
-                text = re.sub(
-                    r"^- \*\*Next Action Required:\*\* .*$",
-                    "- **Next Action Required:** Run N1 on Kaggle T4 "
-                    "(1x GPU) (`Save & Run All (Commit)`)",
-                    text, count=1, flags=re.MULTILINE)
+        # never still says READY FOR a step that is DONE. (The N1 run
+        # updated only its table row and left the header saying READY
+        # FOR N1 / 0.0 GPU hrs — this map covers every step.)
+        _NEXT_STAGE = {
+            "N0": ("READY FOR N1 (`01_pilot_100_clusters.py`)",
+                   "Run N1 on Kaggle T4 (1x GPU) (`Save & Run All (Commit)`)"),
+            "N1": ("READY FOR N2 (`02_stance_and_profile_cache.py`)",
+                   "Run N2 on Kaggle T4 (1x GPU) (`Save & Run All (Commit)`)"),
+            "N2": ("READY FOR N3 (`03_baselines_and_native_eval.py`)",
+                   "Run N3 on Kaggle T4 (1x GPU) (`Save & Run All (Commit)`)"),
+            "N3": ("READY FOR N4 (`04_medhallu_external_eval.py`)",
+                   "Run N4 on Kaggle T4 (1x GPU) (`Save & Run All (Commit)`)"),
+            "N4": ("READY FOR N5 (`05_cluster_crc_cert_and_stats.py`)",
+                   "Run N5 on Kaggle CPU (`Save & Run All (Commit)`)"),
+            "N5": ("READY FOR N6 (`06_optional_retrieval_and_7b_check.py`)",
+                   "Run N6 on Kaggle T4 (1x GPU) (`Save & Run All (Commit)`)"),
+            "N6": ("ALL STAGES COMPLETE",
+                   "Thesis pipeline complete — write up results."),
+        }
+        if str(status).upper() == "DONE" and step_id in _NEXT_STAGE:
+            stage, nxt = _NEXT_STAGE[step_id]
+            text = re.sub(
+                r"^- \*\*Current Stage:\*\* .*$",
+                f"- **Current Stage:** {stage}",
+                text, count=1, flags=re.MULTILINE)
+            text = re.sub(
+                r"^- \*\*Next Action Required:\*\* .*$",
+                f"- **Next Action Required:** {nxt}",
+                text, count=1, flags=re.MULTILINE)
 
         # Status table row for this step.
         token = {"DONE": "[x] DONE", "RUNNING": "[~] RUNNING",
@@ -213,7 +229,9 @@ def update_checkpoint(step_id: str, status: str, gpu_hrs: float,
                 cells[0] = step_id
                 cells[1] = f"`{script}`" if script else cells[1]
                 cells[2] = token
-                cells[3] = f"{float(gpu_hrs):.1f}"
+                # 3 decimals: 0.039 GPU-hours must not round to 0.0
+                # (the N1 header stayed "0.0 / 40.0 hr" for that reason).
+                cells[3] = f"{float(gpu_hrs):.3f}"
                 cells[4] = artifact or cells[4]
                 cells[5] = metric_summary or cells[5]
                 line = "| " + " | ".join(cells) + " |"
@@ -233,7 +251,7 @@ def update_checkpoint(step_id: str, status: str, gpu_hrs: float,
                 total += float(m.group(1))
         text = re.sub(
             r"^- \*\*Total Kaggle GPU-Quota-Hours Used:\*\* [0-9.]+ / 40\.0 hr$",
-            f"- **Total Kaggle GPU-Quota-Hours Used:** {total:.1f} / 40.0 hr",
+            f"- **Total Kaggle GPU-Quota-Hours Used:** {total:.3f} / 40.0 hr",
             text, count=1, flags=re.MULTILINE)
 
         # Append timestamped log entry under "## Verified Run Log".
@@ -253,10 +271,12 @@ def update_checkpoint(step_id: str, status: str, gpu_hrs: float,
 
 def test_update_checkpoint() -> bool:
     """Direct test of update_checkpoint (temp CHECKPOINT.md, no repo
-    file touched): Utils DONE marks the Utils row [x] DONE, and N0
-    DONE marks the N0 row DONE and advances the Current Stage /
-    Next Action header lines to N1. Returns True iff all assertions
-    hold. Used by smoke_check()."""
+    file touched): Utils DONE marks the Utils row [x] DONE, N0 DONE
+    marks the N0 row DONE and advances the Current Stage / Next Action
+    header lines to N1, N1 DONE advances them to N2, N2 DONE advances
+    them to N3, and GPU hours are recorded to 3 decimals (0.039 must
+    not round to 0.0). Returns True iff all assertions hold. Used by
+    smoke_check()."""
     import tempfile
 
     ok = True
@@ -271,8 +291,8 @@ def test_update_checkpoint() -> bool:
                                      "Utils DONE test",
                                      checkpoint_path=path)
             text = path.read_text(encoding="utf-8")
-            assert "| Utils | `utils/automation.py` | [x] DONE | 0.0 |" in text, \
-                "Utils row not marked [x] DONE"
+            assert "| Utils | `utils/automation.py` | [x] DONE | 0.000 |" in text, \
+                "Utils row not marked [x] DONE (3-decimal GPU hours)"
             assert "READY FOR N0" in text, \
                 "Utils DONE must not advance the stage header"
             assert update_checkpoint("N0", "DONE", 0.0,
@@ -281,12 +301,36 @@ def test_update_checkpoint() -> bool:
                                      "N0 DONE test",
                                      checkpoint_path=path)
             text = path.read_text(encoding="utf-8")
-            assert "| N0 | `00_access_audit_splits_and_unit_tests.py` | [x] DONE | 0.0 |" in text, \
+            assert "| N0 | `00_access_audit_splits_and_unit_tests.py` | [x] DONE | 0.000 |" in text, \
                 "N0 row not marked [x] DONE"
             assert "READY FOR N1 (`01_pilot_100_clusters.py`)" in text, \
                 "Current Stage not advanced to N1 on N0 DONE"
             assert "Run N1 on Kaggle T4 (1x GPU) (`Save & Run All (Commit)`)" in text, \
                 "Next Action not advanced to N1 on N0 DONE"
+            assert update_checkpoint("N1", "DONE", 0.039,
+                                     "manifests/n1_pilot.json",
+                                     "Extrapolated hrs: 0.63 (PASS)",
+                                     "N1 DONE test",
+                                     checkpoint_path=path)
+            text = path.read_text(encoding="utf-8")
+            assert "| N1 | `01_pilot_100_clusters.py` | [x] DONE | 0.039 |" in text, \
+                "N1 row GPU hours must read 0.039, not 0.0"
+            assert "Total Kaggle GPU-Quota-Hours Used:** 0.039 / 40.0 hr" in text, \
+                "Total GPU hours must be 0.039, not 0.0"
+            assert "READY FOR N2 (`02_stance_and_profile_cache.py`)" in text, \
+                "Current Stage not advanced to N2 on N1 DONE"
+            assert update_checkpoint("N2", "DONE", 0.5,
+                                     "manifests/n2_summary.json",
+                                     "Qwen sec/item: 0.500",
+                                     "N2 DONE test",
+                                     checkpoint_path=path)
+            text = path.read_text(encoding="utf-8")
+            assert "| N2 | `02_stance_and_profile_cache.py` | [x] DONE | 0.500 |" in text, \
+                "N2 row not marked [x] DONE"
+            assert "READY FOR N3 (`03_baselines_and_native_eval.py`)" in text, \
+                "Current Stage not advanced to N3 on N2 DONE"
+            assert "Total Kaggle GPU-Quota-Hours Used:** 0.539 / 40.0 hr" in text, \
+                "Total GPU hours must sum rows (0.039 + 0.500 = 0.539)"
     except AssertionError as exc:
         print(f"  update_checkpoint test FAILED: {exc}", file=sys.stderr)
         return False
@@ -294,7 +338,8 @@ def test_update_checkpoint() -> bool:
         print(f"  update_checkpoint test FAILED: {type(exc).__name__}: {exc}",
               file=sys.stderr)
         return False
-    print("  update_checkpoint test: Utils DONE row + N0 DONE header advance: PASS")
+    print("  update_checkpoint test: Utils/N0/N1/N2 DONE rows + header "
+          "advance + 3-decimal GPU hours: PASS")
     return ok
 
 
@@ -416,7 +461,10 @@ def upload_release_asset(tag_name: str, file_path, repo=None) -> bool:
     """Upload a large file (>50 MB, up to 2 GB) to a GitHub Release.
 
     Creates the release (named after the tag) if it does not exist yet.
-    Returns True on HTTP 201, False otherwise.
+    If an asset with the same name already exists on the release, it
+    is deleted first (GitHub rejects duplicate asset names with 422),
+    so re-runs / resumes overwrite cleanly. Returns True on HTTP 201,
+    False otherwise.
     """
     import requests
 
@@ -460,6 +508,24 @@ def upload_release_asset(tag_name: str, file_path, repo=None) -> bool:
                   f"{resp.text[:300]}", file=sys.stderr)
             return False
         upload_url = release["upload_url"].split("{")[0]
+        # Delete a same-name asset first: GitHub rejects duplicates
+        # with 422, and N2 resumes/re-runs must overwrite cleanly.
+        try:
+            assets = requests.get(f"{api}/releases/{release['id']}/assets",
+                                  headers=headers, timeout=30)
+            if assets.status_code == 200:
+                for asset in assets.json():
+                    if asset.get("name") == path.name:
+                        deleted = requests.delete(
+                            f"{api}/releases/assets/{asset['id']}",
+                            headers=headers, timeout=30)
+                        print(f"[automation] deleted existing release "
+                              f"asset {path.name} (id {asset['id']}): "
+                              f"{deleted.status_code}")
+                        break
+        except Exception as exc:
+            print(f"[automation] existing-asset check failed (continuing): "
+                  f"{exc}", file=sys.stderr)
         with open(path, "rb") as fh:
             up = requests.post(
                 upload_url,
