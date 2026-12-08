@@ -1,0 +1,15 @@
+module,system,arm,n_items,n_pairs,paired_objective,paired_sx_rejection_q_frac,paired_sx_rejection_verdict_frac,macro_f1_x_vs_sc,f1_x,four_way_macro_f1,auprc,auprc_ci_low,auprc_ci_high,auroc,auroc_ci_low,auroc_ci_high,paired_accuracy,paired_accuracy_ci_low,paired_accuracy_ci_high,zero_tie_fraction,paired_accuracy_excl_zero_ties,sec_per_item,peak_vram_gb,note
+m1,7b,hc_test,250,50,0.187032,0.8,0.52,0.583333,0.5,0.586948,,,,,,,,,,,,4.4021,11.012,7B scored here; 1.5B from frozen N3 e1 cache.
+m1,1.5b_cached,hc_test,250,50,0.200995,0.84,0.4,0.574645,0.493827,0.503079,,,,,,,,,,,,,,7B scored here; 1.5B from frozen N3 e1 cache.
+m2m3,qwen_joint_score,retrieval,200,100,,,,,,,0.750657,0.702984,0.801008,0.6575,0.611494,0.712605,0.62,0.52,0.71,0.0,0.62,3.3416,8.993,
+m2m3,minicheck_score,retrieval,200,100,,,,,,,0.820987,0.775466,0.864446,0.7623,0.706246,0.817654,0.75,0.66,0.83,0.12,0.852273,3.3416,8.993,
+m2m3,mrv_q_min_sent,retrieval,176,88,,,,,,,0.805459,0.748016,0.863194,0.806818,0.753027,0.861938,0.670455,0.573034,0.767487,0.284091,0.936508,3.3416,8.993,
+m2m3,mrv_s_min_sent,retrieval,176,88,,,,,,,0.848,0.792953,0.898271,0.81095,0.75103,0.867285,0.852273,0.772727,0.920455,0.0,0.852273,3.3416,8.993,
+m2m3,mrv_q_resp,retrieval,200,100,,,,,,,0.5,0.5,0.5,0.5,0.5,0.5,0.0,0.0,0.0,0.31,0.0,3.3416,8.993,"STRUCTURAL: response-level scores are question-level (identical within a pair), so paired accuracy 0.0 by construction; the informative comparison is the min-sentence pair and the tie fractions."
+m2m3,mrv_s_resp,retrieval,200,100,,,,,,,0.5,0.5,0.5,0.5,0.5,0.5,0.0,0.0,0.0,0.12,0.0,3.3416,8.993,"STRUCTURAL: response-level scores are question-level (identical within a pair), so paired accuracy 0.0 by construction; the informative comparison is the min-sentence pair and the tie fractions."
+m2m3,qwen_joint_score,control,200,100,,,,,,,0.584648,0.525102,0.657471,0.5907,0.518575,0.657607,0.56,0.46,0.65,0.0,0.56,3.3416,8.993,
+m2m3,minicheck_score,control,200,100,,,,,,,0.615933,0.549101,0.696547,0.6368,0.560198,0.712204,0.63,0.54,0.72,0.0,0.63,3.3416,8.993,
+m2m3,mrv_q_min_sent,control,200,100,,,,,,,0.573394,0.526588,0.62913,0.5761,0.525795,0.628703,0.25,0.17,0.34,0.65,0.714286,3.3416,8.993,
+m2m3,mrv_s_min_sent,control,200,100,,,,,,,0.634279,0.569433,0.70975,0.6264,0.559993,0.69331,0.68,0.59,0.77,0.0,0.68,3.3416,8.993,
+m2m3,mrv_q_resp,control,200,100,,,,,,,0.5,0.5,0.5,0.5,0.5,0.5,0.0,0.0,0.0,0.12,0.0,3.3416,8.993,"STRUCTURAL: response-level scores are question-level (identical within a pair), so paired accuracy 0.0 by construction; the informative comparison is the min-sentence pair and the tie fractions."
+m2m3,mrv_s_resp,control,200,100,,,,,,,0.5,0.5,0.5,0.5,0.5,0.5,0.0,0.0,0.0,0.0,0.0,3.3416,8.993,"STRUCTURAL: response-level scores are question-level (identical within a pair), so paired accuracy 0.0 by construction; the informative comparison is the min-sentence pair and the tie fractions."
