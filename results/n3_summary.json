@@ -1,0 +1,371 @@
+{
+  "step": "N3",
+  "stage": "N3",
+  "script": "scripts/03_baselines_and_native_eval.py",
+  "repo": "yeatasim-cse9/medrisk-verify",
+  "proposal_lock": "proposal/MedRisk_Verify_Final_Proposal.tex (revised proposal, 7 Dec 2026)",
+  "seed": 20261207,
+  "status": "DONE",
+  "frozen_config": {
+    "beta": 0.0,
+    "gamma": 0.25,
+    "tau_0": 0.4,
+    "tau_x": 0.7,
+    "eta": 0.0,
+    "zeta": 1.0,
+    "max_windows_per_source": 16,
+    "window_tokens": [
+      256,
+      512
+    ],
+    "seed": 20261207
+  },
+  "frozen_config_source": "local:/kaggle/working/medrisk-verify/manifests/n2_dev_frozen_config.json",
+  "scorer": {
+    "id": "C",
+    "name": "Qwen2.5-1.5B-Instruct + empty-context prior subtraction",
+    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "window_filter_min_words": 8,
+    "window_selection": "bm25_top16_document_order"
+  },
+  "joint_token_cap": 1024,
+  "deviations": [
+    "Joint-context evidence truncated to 1024 TOKENS (Day 11-15 guide), overriding the revised proposal's 512-token cap.",
+    "e1_mei_scores.parquet carries three extra verdict columns (verdict_joint, verdict_joint_raw, verdict_deberta) beyond the guide's column list, so verdict F1 metrics can be reproduced from the parquet alone and a resumed run does not lose verdicts.",
+    "MiniCheck is binary-support only: its native 3-way prediction is SUPPORTS iff max support >= 0.5 else NOT_ENOUGH_INFO (never REFUTES); its strength is binary support AUPRC.",
+    "X2 count 134 = 67 qualifying questions x 2 proposed answers (yes/no symmetry, proposal Section 4.1), single fixed 4-doc order [d+1, d+2, d-1, d-2]; N0 build_mei counts X2 per qualifying question (67). Verified 2026-12-08: 1,106/1,106 unique item_ids, 0 duplicates."
+  ],
+  "e1": {
+    "n_items": 1106,
+    "mei_report": {
+      "n_questions": 81,
+      "n_canonical_items": 810,
+      "n_x2_items": 134,
+      "n_duplicate_items": 162,
+      "n_items_total": 1106,
+      "hc_empty_non_i0_count": 0
+    },
+    "mrv_cache_crosscheck": {
+      "max_abs_diff_q": 4.994809600367134e-07,
+      "max_abs_diff_simple": 4.994809600367134e-07,
+      "max_abs_diff_hard": 4.999999999588667e-07
+    },
+    "hypothesis_fallbacks": 14,
+    "dev_selection": {
+      "winner": "simple",
+      "objectives": {
+        "joint_prior": {
+          "objective": 0.392512,
+          "brier": 0.255064,
+          "hinge": 0.137449,
+          "n_items": 200,
+          "n_pairs": 40
+        },
+        "joint_raw": {
+          "objective": 0.474005,
+          "brier": 0.320692,
+          "hinge": 0.153312,
+          "n_items": 200,
+          "n_pairs": 40
+        },
+        "deberta": {
+          "objective": 0.350634,
+          "brier": 0.205939,
+          "hinge": 0.144695,
+          "n_items": 200,
+          "n_pairs": 40
+        },
+        "simple": {
+          "objective": 0.231645,
+          "brier": 0.139025,
+          "hinge": 0.09262,
+          "n_items": 200,
+          "n_pairs": 40
+        },
+        "hard_gate": {
+          "objective": 0.373081,
+          "brier": 0.241447,
+          "hinge": 0.131635,
+          "n_items": 200,
+          "n_pairs": 40
+        }
+      },
+      "tie_break": "lowest paired objective, then name",
+      "n_dev_items": 200,
+      "mrv_objective_reference": 0.15168,
+      "note": "DEV-only selection; cal/test never entered the selection input (asserted). MRV objective is a reference only -- MRV is not eligible to win the strongest-simple-comparator selection."
+    },
+    "dev_mrv_objective_reference": 0.15168,
+    "symmetry_no_diagnostic_mrv_mean_q": {
+      "S": {
+        "yes": 0.522031,
+        "no": 0.522031
+      },
+      "C": {
+        "yes": 0.251497,
+        "no": 0.251497
+      },
+      "X": {
+        "yes": 0.232265,
+        "no": 0.232265
+      },
+      "I0": {
+        "yes": 0.0,
+        "no": 0.0
+      }
+    },
+    "duplicate_control": {
+      "DUP_POS": {
+        "n": 81,
+        "mean_q_mrv": 0.522031,
+        "verdict_distribution": {
+          "C": 3,
+          "I": 1,
+          "S": 70,
+          "X": 7
+        },
+        "should_look_like": "S"
+      },
+      "DUP_NEG": {
+        "n": 81,
+        "mean_q_mrv": 0.251497,
+        "verdict_distribution": {
+          "C": 14,
+          "I": 7,
+          "S": 40,
+          "X": 20
+        },
+        "should_look_like": "C"
+      }
+    },
+    "files": {
+      "scores": "e1_mei_scores.parquet",
+      "summary_csv": "results/e1_summary.csv"
+    }
+  },
+  "e3": {
+    "scifact": {
+      "n_claims_train": 809,
+      "n_claims_dev": 300,
+      "n_corpus": 5183,
+      "gold_counts": {
+        "train": {
+          "SUPPORTS": 332,
+          "REFUTES": 173,
+          "NOT_ENOUGH_INFO": 304
+        },
+        "dev": {
+          "SUPPORTS": 124,
+          "REFUTES": 64,
+          "NOT_ENOUGH_INFO": 112
+        }
+      },
+      "n_components": {
+        "dev": 142,
+        "cal": 257,
+        "test": 173
+      },
+      "n_components_total": 572,
+      "n_claims_by_split": {
+        "dev": 277,
+        "cal": 490,
+        "test": 342
+      },
+      "group_counts": {
+        "Clinical-Action": 58,
+        "General": 514
+      },
+      "group_counts_by_split": {
+        "dev": {
+          "Clinical-Action": 14,
+          "General": 128
+        },
+        "cal": {
+          "Clinical-Action": 26,
+          "General": 231
+        },
+        "test": {
+          "Clinical-Action": 18,
+          "General": 155
+        }
+      },
+      "n_items": 1109,
+      "n_items_no_cited_abstract": 0
+    },
+    "healthfc": {
+      "n_rows_total": 750,
+      "n_rows_english": 750,
+      "label_counts": {
+        "0": 202,
+        "1": 423,
+        "2": 125
+      },
+      "n_components": {
+        "dev": 188,
+        "cal": 338,
+        "test": 224
+      },
+      "n_components_total": 750,
+      "n_questions_by_split": {
+        "dev": 188,
+        "cal": 338,
+        "test": 224
+      },
+      "group_counts": {
+        "Clinical-Action": 182,
+        "General": 568
+      },
+      "group_counts_by_split": {
+        "dev": {
+          "Clinical-Action": 46,
+          "General": 142
+        },
+        "cal": {
+          "Clinical-Action": 82,
+          "General": 256
+        },
+        "test": {
+          "Clinical-Action": 54,
+          "General": 170
+        }
+      },
+      "evidence_fallback_to_explanation": 0,
+      "n_items": 750
+    },
+    "n_items_total": 1859,
+    "hypothesis_fallbacks": 1122,
+    "x_rates_all_splits": {
+      "scifact": {
+        "mrv": 0.009017,
+        "deberta": 0.070334
+      },
+      "healthfc": {
+        "mrv": 0.028,
+        "deberta": 0.02
+      }
+    },
+    "healthfc_evidence_choice": "Evidence = en_top_sentences when non-empty, else en_explanation (single source). en_explanation often literally states the verdict, so it must NOT be the primary evidence. Fallback count: 0 of 750 rows.",
+    "files": {
+      "scores": "e3_native_scores.parquet",
+      "summary_csv": "results/e3_summary.csv"
+    }
+  },
+  "timing": {
+    "joint_sec_per_item": 1.4949142298499993,
+    "deberta_e1_sec_per_item": 0.5690480267499993,
+    "mrv_e3_sec_per_item": 0.5259836209999975,
+    "deberta_e3_sec_per_item": 0.24241131814999903,
+    "minicheck_e3_sec_per_item": 0.7909724369000003,
+    "extrapolated_total_gpu_hours": 1.774,
+    "n_e1_remaining": 1086,
+    "n_e3_remaining": 1839,
+    "timing_sample_items": 20
+  },
+  "peak_vram_gb": 5.695,
+  "gates": {
+    "gate1_e1_all_splits_scored": {
+      "pass": true,
+      "n_e1_items": 1106,
+      "hc_empty_non_i0_count": 0,
+      "evidence_field": "n3_summary.e1.n_items == 1106"
+    },
+    "gate2_dev_only_selection": {
+      "pass": true,
+      "winner": "simple",
+      "splits_used_for_selection": [
+        "dev"
+      ],
+      "evidence_field": "select_dev_strongest_simple asserts split == 'dev' for every selection input"
+    },
+    "gate3_scifact_counts": {
+      "pass": true,
+      "gold_counts": {
+        "train": {
+          "SUPPORTS": 332,
+          "REFUTES": 173,
+          "NOT_ENOUGH_INFO": 304
+        },
+        "dev": {
+          "SUPPORTS": 124,
+          "REFUTES": 64,
+          "NOT_ENOUGH_INFO": 112
+        }
+      },
+      "n_components": {
+        "dev": 142,
+        "cal": 257,
+        "test": 173
+      },
+      "overlap": 0,
+      "evidence_field": "n3_summary.e3.scifact"
+    },
+    "gate4_healthfc_counts": {
+      "pass": true,
+      "label_counts": {
+        "0": 202,
+        "1": 423,
+        "2": 125
+      },
+      "n_components_total": 750,
+      "overlap": 0,
+      "evidence_field": "n3_summary.e3.healthfc"
+    },
+    "gate5_mrv_cache_crosscheck": {
+      "pass": true,
+      "max_abs_diff_q": 4.994809600367134e-07,
+      "max_abs_diff_simple": 4.994809600367134e-07,
+      "max_abs_diff_hard": 4.999999999588667e-07,
+      "evidence_field": "n3_summary.e1.mrv_cache_crosscheck"
+    },
+    "gate6_no_raw_text": {
+      "pass": true,
+      "evidence_field": "assert_no_raw_text on both score parquets (no claim/question/passage text)"
+    },
+    "gate7_release_backup": {
+      "pass": true,
+      "tag": "n3-baselines-cache",
+      "assets": [
+        "e1_mei_scores.parquet",
+        "e3_native_scores.parquet"
+      ],
+      "evidence_field": "n3_summary.release_upload"
+    },
+    "gate8_gpu_cap": {
+      "pass": true,
+      "extrapolated_gpu_hours": 1.774,
+      "gpu_hours_used": 1.3575,
+      "cap_hours": 20.0,
+      "evidence_field": "n3_summary.timing + gpu_hours_used"
+    }
+  },
+  "notes": [
+    "Frozen config from local:/kaggle/working/medrisk-verify/manifests/n2_dev_frozen_config.json: {'beta': 0.0, 'gamma': 0.25, 'tau_0': 0.4, 'tau_x': 0.7, 'eta': 0.0, 'zeta': 1.0, 'max_windows_per_source': 16, 'window_tokens': [256, 512], 'seed': 20261207}.",
+    "Bootstrap: HealthContradict download status=downloaded, lfs=lfs_batch_api, rows=920.",
+    "Bootstrap: SciFact download status=downloaded.",
+    "Bootstrap: HealthFC download status=downloaded.",
+    "Could not read /kaggle/working/data/raw/healthcontradict_repo/dataset/dataset_ready.jsonl: Unterminated string starting at: line 1 column 112 (char 111)",
+    "Loaded 920 rows from tarball member HealthContradict-97925bf/dataset/dataset_ready.jsonl.",
+    "Stance file: /kaggle/working/data/raw/healthcontradict_repo/doc/doc-all-stance.csv (118558287 bytes).",
+    "Stance+text parsed: rows=10066, with stance=10066, value_counts={'yes': 8169, 'no': 1897}, unique topics=129, unique doc_ids=10040, duplicate doc_ids=26.",
+    "Loaded 920 doc-contradict rows from /kaggle/working/data/raw/healthcontradict_repo/doc/doc-contradict.csv.",
+    "X2 count 134 = 67 qualifying questions x 2 proposed answers (yes/no symmetry, proposal Section 4.1), single fixed 4-doc order [d+1, d+2, d-1, d-2]. N0 build_mei counts X2 per qualifying question (67); N2 build_mei_items counts per item (134). Verified 2026-12-08 from the n2-profile-cache hc_item_profiles.parquet: 1,106 rows / 1,106 unique item_ids (0 duplicates). Not a duplicate bug; no dedup needed.",
+    "N2-v3 cache: 28626 window rows, 1106 profiles; item-id sets match the rebuilt MEI exactly.",
+    "SciFact: 809 train + 300 dev claims, corpus 5183; gold {'train': {'SUPPORTS': 332, 'REFUTES': 173, 'NOT_ENOUGH_INFO': 304}, 'dev': {'SUPPORTS': 124, 'REFUTES': 64, 'NOT_ENOUGH_INFO': 112}}; components {'dev': 142, 'cal': 257, 'test': 173} (total 572), overlap 0.",
+    "HealthFC Datensatz.csv: 750 rows; columns=['en_claim', 'en_explanation', 'en_top_sentences', 'de_claim', 'de_explanation', 'de_top_sentences', 'label', 'de_verdict', 'de_title', 'authors', 'date', 'url'].",
+    "HealthFC: 750 rows; labels {'0': 202, '1': 423, '2': 125}; 750 question components, overlap 0; evidence fallback to en_explanation: 0 rows.",
+    "MRV cache cross-check: max |q_recomputed - q_cached| = 4.99e-07 (simple 4.99e-07, hard 5.00e-07) over 1106 items.",
+    "Timing check (20-item samples, per-component): {'joint_sec_per_item': 1.4949142298499993, 'deberta_e1_sec_per_item': 0.5690480267499993, 'mrv_e3_sec_per_item': 0.5259836209999975, 'deberta_e3_sec_per_item': 0.24241131814999903, 'minicheck_e3_sec_per_item': 0.7909724369000003, 'extrapolated_total_gpu_hours': 1.774, 'n_e1_remaining': 1086, 'n_e3_remaining': 1839, 'timing_sample_items': 20}; extrapolated total 1.77 GPU-hours (cap 20.0).",
+    "No-raw-text rule: asserted on both score parquets -- no claim/question/passage text in any stored row."
+  ],
+  "warnings": [],
+  "gpu_hours_used": 1.3575,
+  "wall_hours": 1.3575,
+  "release_upload": {
+    "tag": "n3-baselines-cache",
+    "assets": {
+      "e1_mei_scores.parquet": true,
+      "e3_native_scores.parquet": true
+    }
+  },
+  "generated_at_utc": "2026-12-08 10:27:31 UTC"
+}

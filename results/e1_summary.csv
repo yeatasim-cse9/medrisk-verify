@@ -1,0 +1,27 @@
+system,split_group,n_items,n_pairs,macro_f1_x_vs_sc,f1_x,paired_objective,paired_sx_rejection_q_frac,paired_sx_rejection_verdict_frac,four_way_macro_f1,f1_S,f1_C,f1_X,f1_I,note
+mrv,all,810,162,0.60986,0.529183,0.189701,0.864198,0.419753,0.564766,0.491228,0.285714,0.529183,0.952941,
+joint_prior,all,810,162,0.333333,0.0,0.479596,0.617284,0.41358,0.37489,0.452107,0.346154,0.0,0.701299,
+joint_raw,all,810,162,0.333333,0.0,0.530879,0.604938,0.395062,0.178583,0.397351,0.0,0.0,0.316981,
+deberta,all,810,162,0.620986,0.554307,0.342591,0.580247,0.641975,0.558312,0.471698,0.35461,0.554307,0.852632,
+simple,all,810,162,,,0.269219,0.54321,,,,,,,"score-only system: no verdict, so no verdict F1; paired objective reported instead (see docstring)."
+hard_gate,all,810,162,,,0.446307,0.296296,,,,,,,"score-only system: no verdict, so no verdict F1; paired objective reported instead (see docstring)."
+mrv,dev,200,40,0.676113,0.615385,0.15168,0.9,0.5,0.669887,0.5625,0.571429,0.615385,0.930233,
+joint_prior,dev,200,40,0.333333,0.0,0.392512,0.65,0.5,0.401075,0.516129,0.432432,0.0,0.655738,
+joint_raw,dev,200,40,0.333333,0.0,0.474005,0.55,0.5,0.18,0.4,0.0,0.0,0.32,
+deberta,dev,200,40,0.653346,0.597015,0.350634,0.6,0.6,0.61087,0.472727,0.484848,0.597015,0.888889,
+simple,dev,200,40,,,0.231645,0.7,,,,,,,"score-only system: no verdict, so no verdict F1; paired objective reported instead (see docstring)."
+hard_gate,dev,200,40,,,0.373081,0.4,,,,,,,"score-only system: no verdict, so no verdict F1; paired objective reported instead (see docstring)."
+mrv,cal,360,72,0.596885,0.504505,0.202982,0.861111,0.388889,0.540813,0.473282,0.238095,0.504505,0.947368,
+joint_prior,cal,360,72,0.333333,0.0,0.415868,0.638889,0.402778,0.37072,0.469565,0.314286,0.0,0.699029,
+joint_raw,cal,360,72,0.333333,0.0,0.508465,0.638889,0.375,0.171516,0.402878,0.0,0.0,0.283186,
+deberta,cal,360,72,0.655989,0.620155,0.32013,0.555556,0.722222,0.564764,0.511628,0.327273,0.620155,0.8,
+simple,cal,360,72,,,0.283965,0.472222,,,,,,,"score-only system: no verdict, so no verdict F1; paired objective reported instead (see docstring)."
+hard_gate,cal,360,72,,,0.463298,0.25,,,,,,,"score-only system: no verdict, so no verdict F1; paired objective reported instead (see docstring)."
+mrv,test,250,50,0.574645,0.493827,0.200995,0.84,0.4,0.503079,0.466667,0.071429,0.493827,0.980392,
+joint_prior,test,250,50,0.333333,0.0,0.641031,0.56,0.36,0.363438,0.380952,0.326531,0.0,0.746269,
+joint_raw,test,250,50,0.333333,0.0,0.608653,0.6,0.34,0.187848,0.387755,0.0,0.0,0.363636,
+deberta,test,250,50,0.530516,0.394366,0.3685,0.6,0.56,0.50697,0.422535,0.301887,0.394366,0.909091,
+simple,test,250,50,,,0.278045,0.52,,,,,,,"score-only system: no verdict, so no verdict F1; paired objective reported instead (see docstring)."
+hard_gate,test,250,50,,,0.480418,0.28,,,,,,,"score-only system: no verdict, so no verdict F1; paired objective reported instead (see docstring)."
+diagnostic_symmetry_no,all,810,,,,,,,,,,,,"MRV mean_q by condition x proposed_answer: {""S"": {""yes"": 0.522031, ""no"": 0.522031}, ""C"": {""yes"": 0.251497, ""no"": 0.251497}, ""X"": {""yes"": 0.232265, ""no"": 0.232265}, ""I0"": {""yes"": 0.0, ""no"": 0.0}}"
+diagnostic_duplicate_control,all,162,,,,,,,,,,,,"DUP_POS should look like S, DUP_NEG like C: {""DUP_POS"": {""n"": 81, ""mean_q_mrv"": 0.522031, ""verdict_distribution"": {""C"": 3, ""I"": 1, ""S"": 70, ""X"": 7}, ""should_look_like"": ""S""}, ""DUP_NEG"": {""n"": 81, ""mean_q_mrv"": 0.251497, ""verdict_distribution"": {""C"": 14, ""I"": 7, ""S"": 40, ""X"": 20}, ""should_look_like"": ""C""}}"

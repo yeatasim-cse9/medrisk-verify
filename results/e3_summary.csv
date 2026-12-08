@@ -1,0 +1,25 @@
+dataset,system,split_group,n_items,macro_f1_3way,f1_SUPPORTS,f1_REFUTES,f1_NEI,nei_recall,auprc_support,x_rate,note
+scifact,mrv,all,1109,0.674556,0.777262,0.498801,0.747604,0.84375,0.825434,0.009017,
+scifact,mrv,dev,277,0.694513,0.780488,0.54,0.763052,0.848214,0.820946,0.01444,
+scifact,mrv,cal,490,0.680708,0.80397,0.479532,0.758621,0.846154,0.857291,0.006122,
+scifact,mrv,test,342,0.647915,0.732283,0.493151,0.71831,0.836066,0.775508,0.008772,
+scifact,deberta,all,1109,0.590989,0.631579,0.55914,0.582249,0.591346,0.734809,0.070334,
+scifact,deberta,dev,277,0.612863,0.659091,0.55814,0.621359,0.571429,0.696029,0.057762,
+scifact,deberta,cal,490,0.616753,0.662722,0.572549,0.614987,0.653846,0.767073,0.073469,
+scifact,deberta,test,342,0.534112,0.557692,0.544643,0.5,0.516393,0.718907,0.076023,
+scifact,minicheck,all,1109,0.483578,0.755924,0.0,0.694811,0.949519,0.827048,,binary-support only: SUPPORTS iff max support >= 0.5 else NEI; never predicts REFUTES; strength is the AUPRC column.
+scifact,minicheck,dev,277,0.475043,0.738462,0.0,0.686667,0.919643,0.780059,,binary-support only: SUPPORTS iff max support >= 0.5 else NEI; never predicts REFUTES; strength is the AUPRC column.
+scifact,minicheck,cal,490,0.507378,0.798995,0.0,0.72314,0.961538,0.864105,,binary-support only: SUPPORTS iff max support >= 0.5 else NEI; never predicts REFUTES; strength is the AUPRC column.
+scifact,minicheck,test,342,0.454695,0.701195,0.0,0.66289,0.959016,0.810459,,binary-support only: SUPPORTS iff max support >= 0.5 else NEI; never predicts REFUTES; strength is the AUPRC column.
+healthfc,mrv,all,750,0.587132,0.73904,0.398827,0.623529,0.501182,0.795999,0.028,
+healthfc,mrv,dev,188,0.549597,0.736842,0.333333,0.578616,0.455446,0.751605,0.031915,
+healthfc,mrv,cal,338,0.594308,0.730964,0.425,0.626959,0.49505,0.830798,0.026627,
+healthfc,mrv,test,224,0.605838,0.751678,0.412371,0.653465,0.55,0.794845,0.026786,
+healthfc,deberta,all,750,0.528209,0.562347,0.451613,0.570667,0.50591,0.590034,0.02,
+healthfc,deberta,dev,188,0.503907,0.470588,0.527473,0.513661,0.465347,0.460783,0.021277,
+healthfc,deberta,cal,338,0.552174,0.588957,0.45,0.617564,0.539604,0.635436,0.02071,
+healthfc,deberta,test,224,0.505685,0.597222,0.377778,0.542056,0.483333,0.658715,0.017857,
+healthfc,minicheck,all,750,0.465185,0.663848,0.0,0.731707,0.780142,0.730929,,binary-support only: SUPPORTS iff max support >= 0.5 else NEI; never predicts REFUTES; strength is the AUPRC column.
+healthfc,minicheck,dev,188,0.437789,0.637037,0.0,0.676329,0.693069,0.674463,,binary-support only: SUPPORTS iff max support >= 0.5 else NEI; never predicts REFUTES; strength is the AUPRC column.
+healthfc,minicheck,cal,338,0.454743,0.628866,0.0,0.735363,0.777228,0.686287,,binary-support only: SUPPORTS iff max support >= 0.5 else NEI; never predicts REFUTES; strength is the AUPRC column.
+healthfc,minicheck,test,224,0.501589,0.736111,0.0,0.768657,0.858333,0.823892,,binary-support only: SUPPORTS iff max support >= 0.5 else NEI; never predicts REFUTES; strength is the AUPRC column.
