@@ -16,7 +16,7 @@ BM25 top-16 windows of ONLY the 20 HealthContradict DEV clusters
   (B) Qwen/Qwen2.5-7B-Instruct, 4-bit NF4 via bitsandbytes, WITH
       empty-context prior subtraction:
       log P(y|q,u) - log P(y|q,empty), softmaxed over the verified
-      single-token labels ('Yes','No','Unclear').
+      single-token labels (' yes',' no',' unclear').
   (C) Qwen/Qwen2.5-1.5B-Instruct WITH the same prior subtraction
       (control -- same code path as (B), smaller model).
 
@@ -210,13 +210,16 @@ def question_to_hypothesis(question: str) -> tuple[str, str]:
 # Qwen scorers (B: 7B 4-bit NF4; C: 1.5B FP16) with empty-context prior
 # subtraction. Same code path, same verified label set, same prompt.
 # ---------------------------------------------------------------------------
-QWEN_LABELS = ("Yes", "No", "Unclear")  # user-specified, verified below
+QWEN_LABELS = (" yes", " no", " unclear")  # leading-space labels:
+# N0 verified these are single tokens for Qwen2.5; the no-space forms
+# ('Yes','No','Unclear') are NOT — 'Unclear' splits into 2 tokens
+# ([63718, 1547]) and killed scorers B and C in the V4 run.
 
 
 def _verify_qwen_labels(tok):
     """Each label must be exactly one token (fail loudly otherwise).
-    Returns {label: token_id}. Also returns the alternate N1 label set
-    (' yes'/' no'/' unclear') single-token status for the manifest."""
+    Returns {label: token_id}. Also returns the no-space label set
+    ('Yes'/'No'/'Unclear') single-token status for the manifest."""
     cand = {}
     for word in QWEN_LABELS:
         ids = tok.encode(word, add_special_tokens=False)
@@ -225,7 +228,7 @@ def _verify_qwen_labels(tok):
                 f"Qwen label {word!r} is not a single token: {ids}")
         cand[word] = ids[0]
     alt = {}
-    for word in (" yes", " no", " unclear"):
+    for word in ("Yes", "No", "Unclear"):
         ids = tok.encode(word, add_special_tokens=False)
         alt[word] = len(ids) == 1
     return cand, alt
@@ -851,13 +854,24 @@ def main(argv=None) -> int:
             return 0
 
     def _reset_peak():
+        # V4 still warned here even with an int index: the call ran before
+        # any CUDA context existed on the device, so init CUDA first and
+        # fall back to a torch.device object if the int index is refused.
+        # Failure stays non-fatal (peak then reads as an upper bound).
         try:
-            torch.cuda.reset_peak_memory_stats(_device_index())
-        except Exception as exc:
-            warnings.append(f"reset_peak_memory_stats failed ({exc}); "
-                            f"peak VRAM will read 0.")
-            print(f"[N2a] WARNING reset_peak_memory_stats failed: {exc}",
-                  file=sys.stderr)
+            torch.cuda.init()
+        except Exception:
+            pass
+        for dev in (_device_index(), torch.device(device)):
+            try:
+                torch.cuda.reset_peak_memory_stats(dev)
+                return
+            except Exception:
+                continue
+        warnings.append("reset_peak_memory_stats failed; "
+                        "peak VRAM will read as an upper bound.")
+        print("[N2a] WARNING reset_peak_memory_stats failed",
+              file=sys.stderr)
 
     def _peak_gb():
         try:
@@ -954,7 +968,7 @@ def main(argv=None) -> int:
             wb[it["item_id"]] = item_rows_from_scores(it, scored, e_o_n)
         _finish_scorer(key, wb, load_s, t0)
         results[key]["labels"] = list(QWEN_LABELS)
-        results[key]["alt_n1_labels_single_token"] = alt
+        results[key]["alt_no_space_labels_single_token"] = alt
         results[key]["empty_context_priors"] = priors
         mean_prior_mass = (sum(p["mean_label_mass"] for p in priors)
                            / len(priors)) if priors else 0.0
