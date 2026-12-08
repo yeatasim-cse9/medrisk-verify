@@ -1,5 +1,19 @@
 """MedRisk-Verify — N2: Full stance inference, dev grid freeze & profile cache.
 
+N2-v2 (8 Dec 2026): query-focused BM25 window selection. N2's 91.3%
+truncation came from ranking windows by distinct-token overlap with
+ties broken by earliest position: among ~350 windows of a long
+HealthContradict paper the top 16 were effectively the intro, so the
+later Results/Conclusion sections (where the real stance lives) were
+never scored — dev mean_q(X)=0.646 > mean_q(S)=0.539. N2-v2 ranks ALL
+windows of each source against the question with deterministic BM25
+(TF x IDF, length-normalised; TF-IDF cosine fallback) on CPU and
+scores the top 16 in document order. 100% unsupervised: ranking uses
+only the question text and window texts — no labels, no gold, no
+cal/test information. Everything else in N2 is unchanged (hard
+evidence-join assertion, Qwen timing gate, checkpoint/resume,
+DEV-only grid freeze, seed 20261207).
+
 Day 6 - Day 10, Stage N2. Run on Kaggle GPU T4 (1x GPU,
 ``CUDA_VISIBLE_DEVICES=0``, Internet ON, Secrets ON):
 
@@ -28,7 +42,9 @@ Sections 4, 5, 9; Appendices B and C):
    are logged into manifests/n2_summary.json.
 2. Truncation & HealthFC BOM: max_windows_per_source raised 6 -> 16
    (1-2 sentence overlapping windows, 256-512 tokens); the new
-   truncation rate is logged. HealthFC Datensatz.csv is read with
+   truncation rate is logged. N2-v2: the 16 are the top BM25-ranked
+   windows per source (document order), NOT the first 16 by token
+   overlap. HealthFC Datensatz.csv is read with
    encoding="utf-8-sig" (its first column is "\\ufeffen_claim") and
    exact HealthFC Clinical-Action vs General component counts are
    logged into n2_summary.json (grouped-by-question 25/45/30, seed
@@ -679,6 +695,64 @@ def paired_objective(q_by_id: dict, dev_items: list):
     return brier + hinge, brier, hinge, n_items, n_pairs
 
 
+def paired_sx_drop(q_by_id: dict, dev_items: list):
+    """Paired S->X drop (N2-v2): over matched S->X pairs (same
+    cluster_id + proposed_answer), the fraction with q(X) < q(S) and
+    the mean q(S)-q(X) drop. Returns (fraction, mean_drop, n_pairs).
+    The N2 bug showed up here as mean_q(X) > mean_q(S); after the
+    BM25 fix the drop should be positive."""
+    drops = []
+    by_key = {}
+    for it in dev_items:
+        if it["condition"] not in ("S", "X"):
+            continue
+        by_key.setdefault((it["cluster_id"], it["proposed_answer"]), {})[
+            it["condition"]] = q_by_id.get(it["item_id"], 0.0)
+    for key, conds in by_key.items():
+        if "S" in conds and "X" in conds:
+            drops.append(conds["S"] - conds["X"])
+    if not drops:
+        return 0.0, 0.0, 0
+    frac = sum(1 for d in drops if d > 0) / len(drops)
+    return frac, sum(drops) / len(drops), len(drops)
+
+
+def dev_macro_f1_x_vs_sc(profiles: list):
+    """Macro-F1 for X vs (S or C) on DEV canonical items (N2-v2),
+    using the frozen verdict V (predicted X iff V == 'X'; gold X iff
+    condition == 'X'; I0 excluded). Returns {macro_f1, f1_x,
+    f1_not_x, n_items, n_gold_x, tp, fp, fn, tn}."""
+    tp = fp = fn = tn = 0
+    n_gold_x = 0
+    for p in profiles:
+        if p["split"] != "dev" or p["condition"] not in ("S", "C", "X"):
+            continue
+        gold_x = p["condition"] == "X"
+        pred_x = p["V"] == "X"
+        n_gold_x += 1 if gold_x else 0
+        if gold_x and pred_x:
+            tp += 1
+        elif pred_x:
+            fp += 1
+        elif gold_x:
+            fn += 1
+        else:
+            tn += 1
+
+    def _f1(tp_, fp_, fn_):
+        prec = tp_ / (tp_ + fp_) if (tp_ + fp_) else 0.0
+        rec = tp_ / (tp_ + fn_) if (tp_ + fn_) else 0.0
+        return 2 * prec * rec / (prec + rec) if (prec + rec) else 0.0
+
+    f1_x = _f1(tp, fp, fn)
+    f1_not = _f1(tn, fn, fp)  # negative class: not-X
+    n_items = tp + fp + fn + tn
+    return {"macro_f1": round((f1_x + f1_not) / 2, 6),
+            "f1_x": round(f1_x, 6), "f1_not_x": round(f1_not, 6),
+            "n_items": n_items, "n_gold_x": n_gold_x,
+            "tp": tp, "fp": fp, "fn": fn, "tn": tn}
+
+
 def run_dev_grid(dev_items, windows_by_item):
     """Exhaustive DEV-only grid. Returns (winner, results) where winner
     is {beta, gamma, tau_0, tau_x, eta, zeta, objective, brier, hinge,
@@ -860,40 +934,205 @@ def score_joint_qwen(qwen, question: str, evidence_text: str, device: str):
     return tuple(float(v) for v in probs[0].tolist())
 
 
+# ---------------------------------------------------------------------------
+# Query-focused window selection — N2-v2 (fixes the 91.3% truncation bug)
+# ---------------------------------------------------------------------------
+BM25_K1 = 1.5
+BM25_B = 0.75
+
+
+def _bm25_tokens(text: str):
+    """Lowercase alphanumeric tokens (same tokeniser as N1 windows)."""
+    return n1._WORD.findall((text or "").lower())
+
+
+def bm25_rank_windows(question: str, windows: list):
+    """Rank (candidate_idx, text) windows against the question with
+    BM25 (Robertson, k1=1.5, b=0.75, IDF ln(1 + (N-df+0.5)/(df+0.5))).
+    Pure Python, deterministic, CPU-only, 100% unsupervised: the
+    ranking uses ONLY the question text and the window texts — no
+    labels, no gold, no cal/test information. Returns a list of
+    (candidate_idx, text, score) sorted by (-score, candidate_idx).
+    Ties break toward the earliest document position. Question
+    stopwords need no special handling: a term in nearly every window
+    has IDF near 0."""
+    q_terms = sorted(set(_bm25_tokens(question)))
+    n_docs = len(windows)
+    if n_docs == 0:
+        return []
+    if not q_terms:
+        return [(idx, text, 0.0) for idx, text in windows]
+    doc_tokens = [_bm25_tokens(text) for _, text in windows]
+    doc_lens = [len(t) for t in doc_tokens]
+    avg_len = sum(doc_lens) / n_docs if n_docs else 0.0
+    df = {}
+    for toks in doc_tokens:
+        for term in set(toks):
+            df[term] = df.get(term, 0) + 1
+    idf = {}
+    for term in q_terms:
+        d = df.get(term, 0)
+        idf[term] = math.log(1.0 + (n_docs - d + 0.5) / (d + 0.5))
+    ranked = []
+    for (idx, text), toks in zip(windows, doc_tokens):
+        tf = {}
+        for t in toks:
+            tf[t] = tf.get(t, 0) + 1
+        dl = len(toks)
+        norm = 1.0 - BM25_B + BM25_B * (dl / avg_len) if avg_len else 1.0
+        score = 0.0
+        for term in q_terms:
+            f = tf.get(term, 0)
+            if f:
+                score += idf[term] * (f * (BM25_K1 + 1.0)
+                                      / (f + BM25_K1 * norm))
+        ranked.append((idx, text, score))
+    ranked.sort(key=lambda t: (-t[2], t[0]))
+    return ranked
+
+
+def tfidf_rank_windows(question: str, windows: list):
+    """TF-IDF cosine fallback (used only if BM25 raises). Same
+    contract as bm25_rank_windows: (candidate_idx, text, score)
+    sorted by (-score, candidate_idx)."""
+    q_terms = sorted(set(_bm25_tokens(question)))
+    n_docs = len(windows)
+    if n_docs == 0:
+        return []
+    if not q_terms:
+        return [(idx, text, 0.0) for idx, text in windows]
+    doc_tokens = [_bm25_tokens(text) for _, text in windows]
+    df = {}
+    for toks in doc_tokens:
+        for term in set(toks):
+            df[term] = df.get(term, 0) + 1
+    idf = {t: math.log(1.0 + n_docs / (1.0 + df.get(t, 0)))
+           for t in q_terms}
+    q_vec = {t: idf[t] for t in q_terms}
+    q_norm = math.sqrt(sum(v * v for v in q_vec.values())) or 1.0
+    ranked = []
+    for (idx, text), toks in zip(windows, doc_tokens):
+        tf = {}
+        for t in toks:
+            tf[t] = tf.get(t, 0) + 1
+        num = 0.0
+        den = 0.0
+        for t in q_terms:
+            if t in tf:
+                w = tf[t] * idf[t]
+                num += w * q_vec[t]
+                den += w * w
+        score = num / (math.sqrt(den) * q_norm) if den else 0.0
+        ranked.append((idx, text, score))
+    ranked.sort(key=lambda t: (-t[2], t[0]))
+    return ranked
+
+
+def rank_windows(question: str, windows: list):
+    """BM25 ranking with a TF-IDF cosine fallback. Returns
+    (ranked, method) where method is 'bm25' or 'tfidf_cosine'."""
+    try:
+        return bm25_rank_windows(question, windows), "bm25"
+    except Exception as exc:
+        print(f"[N2] BM25 ranking failed ({exc}); falling back to "
+              f"TF-IDF cosine.", file=sys.stderr)
+        return tfidf_rank_windows(question, windows), "tfidf_cosine"
+
+
+def select_windows_for_source(text: str, question: str, max_windows: int):
+    """Query-focused window selection (N2-v2).
+
+    Builds ALL 1-2 sentence sliding windows (stride 1) of one source
+    document, ranks them against the question with BM25, and returns
+    the top `max_windows` in ORIGINAL DOCUMENT ORDER (candidate
+    index order). Returns (selected, n_candidate, stats) where
+    selected is a list of (candidate_idx, window_text) in document
+    order and stats records method, counts and mean ranking scores.
+    N2 (and N1) ranked by distinct-token overlap and broke ties by
+    earliest position, so among ~350 long-document windows the top 16
+    were effectively the intro — 91.3% truncation and dev
+    mean_q(X) > mean_q(S). BM25 (TF x IDF, length-normalised)
+    separates truly relevant windows (e.g. late Results/Conclusion
+    sentences) from early generic ones.
+    """
+    sentences = n1.split_sentences(text)
+    if not sentences:
+        return [], 0, {"method": "bm25", "n_ranked": 0, "n_selected": 0,
+                       "mean_score_selected": 0.0, "mean_score_all": 0.0}
+    candidates = []  # (candidate_idx, text); index order = doc order
+    for i in range(len(sentences)):
+        for size in (1, 2):
+            if i + size > len(sentences):
+                break
+            candidates.append((len(candidates),
+                               " ".join(sentences[i:i + size])))
+    ranked, method = rank_windows(question, candidates)
+    top = ranked[:max_windows]
+    selected = sorted(top, key=lambda t: t[0])  # document order
+    mean_all = (sum(s for _, _, s in ranked) / len(ranked)
+                if ranked else 0.0)
+    mean_sel = (sum(s for _, _, s in top) / len(top) if top else 0.0)
+    stats = {"method": method, "n_ranked": len(candidates),
+             "n_selected": len(selected),
+             "mean_score_selected": round(mean_sel, 6),
+             "mean_score_all": round(mean_all, 6)}
+    return [(idx, text) for idx, text, _ in selected], len(candidates), stats
+
+
 def windows_for_item(item: dict, max_windows: int):
-    """Return (scored, n_candidate): list of (source_id, window, w-ready
-    slot fractions) per source, using N1's deterministic 1-2 sentence
-    windows ranked by question-token overlap. No raw text leaves this
-    function in the returned rows — windows are returned here for
-    scoring only; only numeric primitives are cached."""
+    """Return (scored, n_candidate, sel_stats): list of
+    (source_id, window, m, v, candidate_idx) per source, using
+    N2-v2 query-focused BM25 selection (top `max_windows` per
+    source, in document order). No raw text leaves this function in
+    the returned rows — windows are returned here for scoring only;
+    only numeric primitives are cached. sel_stats aggregates the
+    per-source selection stats (method, ranked/selected counts,
+    BM25 score sums). window_idx in the cached rows is the original
+    candidate index, so the parquet itself shows WHERE in the
+    document each scored window came from."""
     scored = []
     n_candidate = 0
+    sel = {"method": "bm25", "n_ranked": 0, "n_selected": 0,
+           "score_selected_sum": 0.0, "score_all_sum": 0.0,
+           "n_sources": 0}
     slots = n1.extract_slots(item["question"])
     for src in item["sources"]:
-        wins, n_cand = n1.build_windows(src["text"], item["question"],
-                                        max_windows)
+        wins, n_cand, stats = select_windows_for_source(
+            src["text"], item["question"], max_windows)
         n_candidate += n_cand
-        for win in wins:
+        sel["n_ranked"] += stats["n_ranked"]
+        sel["n_selected"] += stats["n_selected"]
+        sel["score_selected_sum"] += (stats["mean_score_selected"]
+                                      * stats["n_selected"])
+        sel["score_all_sum"] += (stats["mean_score_all"]
+                                 * stats["n_ranked"])
+        sel["n_sources"] += 1
+        if stats["method"] != "bm25":
+            sel["method"] = stats["method"]
+        for cand_idx, win in wins:
             m, v = slot_fractions(win, slots)
-            scored.append((src["doc_id"], win, m, v))
-    return scored, n_candidate
+            scored.append((src["doc_id"], win, m, v, cand_idx))
+    return scored, n_candidate, sel
 
 
 def score_item_windows(qwen, item: dict, scored_windows: list, device: str):
     """Score one item's windows with Qwen. Returns (rows, seconds):
-    rows are window-primitive dicts (no text), seconds is wall time."""
+    rows are window-primitive dicts (no text), seconds is wall time.
+    window_idx is the window's ORIGINAL candidate index in its
+    source document (N2-v2), so the cache records where each scored
+    window came from."""
     t0 = time.perf_counter()
-    wins = [w for _, w, _, _ in scored_windows]
+    wins = [w for _, w, _, _, _ in scored_windows]
     e_o_n = n1.score_qwen(qwen, item["question"], wins, device)
     rows = []
-    for (src_id, _win, m, v), (e, o, n_) in zip(scored_windows, e_o_n):
+    for (src_id, _win, m, v, cand_idx), (e, o, n_) in zip(scored_windows, e_o_n):
         rows.append({
             "item_id": item["item_id"],
             "cluster_id": item["cluster_id"],
             "split": item["split"],
             "condition": item["condition"],
             "source_id": src_id,
-            "window_idx": sum(1 for r in rows if r["source_id"] == src_id),
+            "window_idx": int(cand_idx),
             "e_u": round(float(e), 6), "o_u": round(float(o), 6),
             "n_u": round(float(n_), 6),
             "m_u": round(float(m), 6), "v_u": round(float(v), 6),
@@ -1056,6 +1295,76 @@ def run_selftest() -> int:
         check("Checkpoint write/read round-trip + resume set",
               len(back) == 1 and done == {"a"},
               f"written={written}")
+
+    # --- 5. N2-v2 BM25 window selection: late relevant window wins ---
+    q = "Does vitamin D reduce influenza risk?"
+    filler = ("The study was conducted at a university hospital. "
+              "Funding was provided by a research council. "
+              "The authors declare no competing interests. "
+              "Participants were recruited over twelve months. "
+              "Ethical approval was granted by the review board. "
+              "Data were collected using standardised forms. "
+              "Statistical analysis used standard software. "
+              "The trial protocol was registered in advance.")
+    results_sentence = ("Results showed vitamin D significantly reduced "
+                        "influenza risk in the treatment group.")
+    doc = filler + " " + results_sentence
+    sel, n_cand, stats = select_windows_for_source(doc, q, 2)
+    sel_texts = [t for _, t in sel]
+    check("BM25 selects the late Results window over early filler",
+          any("vitamin D significantly reduced influenza risk" in t
+              for t in sel_texts),
+          f"selected={sel_texts}")
+    check("BM25 ranks ~all windows of a long doc (candidates >> selected)",
+          n_cand > 10 and len(sel) == 2,
+          f"n_cand={n_cand} n_sel={len(sel)}")
+    check("Selected windows keep document order",
+          [i for i, _ in sel] == sorted(i for i, _ in sel),
+          f"idx={[i for i, _ in sel]}")
+    # BM25 beats distinct-overlap ties: same distinct overlap, higher
+    # term frequency of a rare question term must rank higher.
+    ranked, method = rank_windows(
+        "Does zinc reduce cold duration?",
+        [(0, "zinc zinc zinc"), (1, "zinc supplements")])
+    check("BM25 outranks equal-overlap window with higher rare-term TF",
+          ranked[0][0] == 0 and method == "bm25",
+          f"ranked={ranked}")
+    # No label is used: ranking is a pure function of (question,
+    # windows) — deterministic, and its signature takes no gold/label.
+    import inspect
+    sig = inspect.signature(bm25_rank_windows)
+    check("BM25 ranking takes no label/gold argument",
+          "label" not in sig.parameters and "gold" not in sig.parameters,
+          f"params={list(sig.parameters)}")
+    sent_windows = [(i, t) for i, t in enumerate(n1.split_sentences(doc))]
+    ranked2, _ = rank_windows(q, sent_windows)
+    ranked3, _ = rank_windows(q, sent_windows)
+    check("BM25 ranking is deterministic on identical inputs",
+          ranked2 == ranked3)
+    # Macro-F1 + paired drop helpers on synthetic profiles.
+    synth_profiles = []
+    for cond, v in (("S", "S"), ("S", "S"), ("C", "C"), ("X", "X"),
+                    ("X", "S")):
+        synth_profiles.append({"split": "dev", "condition": cond, "V": v})
+    mf1 = dev_macro_f1_x_vs_sc(synth_profiles)
+    check("Macro-F1 X-vs-S/C computes (synthetic)",
+          mf1["n_items"] == 5 and mf1["n_gold_x"] == 2
+          and 0.0 <= mf1["macro_f1"] <= 1.0,
+          f"macro_f1={mf1}")
+    frac, drop, n_pairs = paired_sx_drop(
+        {"s1": 0.8, "x1": 0.2, "s2": 0.3, "x2": 0.6},
+        [{"item_id": "s1", "cluster_id": "c1", "proposed_answer": "yes",
+          "condition": "S"},
+         {"item_id": "x1", "cluster_id": "c1", "proposed_answer": "yes",
+          "condition": "X"},
+         {"item_id": "s2", "cluster_id": "c2", "proposed_answer": "no",
+          "condition": "S"},
+         {"item_id": "x2", "cluster_id": "c2", "proposed_answer": "no",
+          "condition": "X"}])
+    check("Paired S->X drop computes (synthetic)",
+          n_pairs == 2 and abs(frac - 0.5) < 1e-9
+          and abs(drop - 0.15) < 1e-9,
+          f"frac={frac} drop={drop} n={n_pairs}")
 
     print(f"[N2 selftest] {'ALL PASS' if not failures else str(failures)} "
           f"({len(failures)} failures).")
@@ -1339,11 +1648,11 @@ def main(argv=None) -> int:
         t0 = time.perf_counter()
         n_windows = 0
         for it in timing_items:
-            scored, _ = windows_for_item(it, max_w)
+            scored, _, _ = windows_for_item(it, max_w)
             n_windows += len(scored)
             if scored:
                 n1.score_qwen(qwen, it["question"],
-                              [w for _, w, _, _ in scored], device)
+                              [w for _, w, _, _, _ in scored], device)
         secs = time.perf_counter() - t0
         sec_per_item = secs / len(timing_items)
         extrapolated = (sec_per_item * len(items) / 3600.0
@@ -1414,9 +1723,16 @@ def main(argv=None) -> int:
     qwen_items_scored = 0
     failed_items = []
     scored_count = 0
+    # N2-v2 window-selection totals (only items scored in THIS run;
+    # resumed items were selected in the run that checkpointed them).
+    sel_totals = {"method": "bm25", "n_ranked": 0, "n_selected": 0,
+                  "score_selected_sum": 0.0, "score_all_sum": 0.0,
+                  "n_sources": 0, "n_items": 0}
+    n_resumed = 0
     items_sorted = sorted(items, key=lambda x: x["item_id"])
     for it in items_sorted:
         if it["item_id"] in completed_ids:
+            n_resumed += 1
             continue
         if it["condition"] == "I0":
             # Empty context by design: no windows, no Qwen calls.
@@ -1425,12 +1741,20 @@ def main(argv=None) -> int:
             scored_count += 1
             continue
         try:
-            scored, n_cand = windows_for_item(it, max_windows)
+            scored, n_cand, sel_stats = windows_for_item(it, max_windows)
             n_candidate_windows += n_cand
             n_scored_windows += len(scored)
             rows, secs = score_item_windows(qwen, it, scored, device)
             qwen_seconds += secs
             qwen_items_scored += 1
+            sel_totals["n_ranked"] += sel_stats["n_ranked"]
+            sel_totals["n_selected"] += sel_stats["n_selected"]
+            sel_totals["score_selected_sum"] += sel_stats["score_selected_sum"]
+            sel_totals["score_all_sum"] += sel_stats["score_all_sum"]
+            sel_totals["n_sources"] += sel_stats["n_sources"]
+            sel_totals["n_items"] += 1
+            if sel_stats["method"] != "bm25":
+                sel_totals["method"] = sel_stats["method"]
         except Exception as exc:
             failed_items.append(it["item_id"])
             print(f"[N2] scoring failed for {it['item_id']}: {exc}",
@@ -1459,9 +1783,16 @@ def main(argv=None) -> int:
                       "n_window_rows": len(all_rows)})
     truncation_rate = (100.0 * (n_candidate_windows - n_scored_windows)
                        / n_candidate_windows) if n_candidate_windows else 0.0
-    print(f"[N2] Windows: {n_scored_windows} scored of "
+    notes.append("N2-v2: windows selected by BM25 top-16 per source in "
+                 "document order (not first-16 by token overlap).")
+    print(f"[N2] Windows (BM25 top-{max_windows}/source): "
+          f"{n_scored_windows} scored of "
           f"{n_candidate_windows} candidates; truncation "
-          f"{truncation_rate:.2f}% (N1 was 53.8% at 6 windows).")
+          f"{truncation_rate:.2f}% (N1 was 53.8% at 6 windows; N2 was "
+          f"91.27% at first-16). Raw truncation stays high by "
+          f"construction (~350 candidates/item vs a 16/source cap) — "
+          f"the N2-v2 fix changes WHICH windows are scored, judged by "
+          f"mean_q(S) vs mean_q(X), the paired objective and Macro-F1.")
     gpu_hours_scoring = (time.perf_counter() - gpu_start) / 3600.0
 
     # ---- STRICT DEV-ONLY GRID & FREEZE (cal/test never used here) ----
@@ -1492,11 +1823,16 @@ def main(argv=None) -> int:
     # ---- Comparators (DEV only; joint-context needs Qwen, still loaded) --
     comp = comparator_scores(dev_canonical, windows_by_item, frozen)
     # Joint-context (c): one Qwen pass per DEV canonical item on the
-    # concatenated evidence truncated to 512 tokens.
+    # concatenated evidence truncated to 512 tokens. N2-v2: the
+    # evidence is the SAME BM25-selected windows, in document order
+    # (recomputed deterministically — CPU only, no Qwen call — so
+    # resumed items work too), NOT the full passage truncated to its
+    # first 512 tokens, which was intro-only in N2.
     joint_q = {}
     joint_errors = []
     for it in dev_canonical:
-        evidence = " ".join(s["text"] for s in it["sources"])
+        joint_scored, _, _ = windows_for_item(it, max_windows)
+        evidence = " ".join(w for _, w, _, _, _ in joint_scored)
         try:
             p_yes, p_no, p_unc = score_joint_qwen(qwen, it["question"],
                                                   evidence, device)
@@ -1610,6 +1946,14 @@ def main(argv=None) -> int:
         vals = [p["q"] for p in profiles
                 if p["split"] == "dev" and p["condition"] == cond]
         mean_q_by_condition[cond] = (sum(vals) / len(vals) if vals else None)
+    # N2-v2 dev diagnostics: paired S->X drop + X-vs-S/C Macro-F1.
+    sx_frac, sx_mean_drop, sx_n = paired_sx_drop(dev_q, dev_canonical)
+    macro_f1 = dev_macro_f1_x_vs_sc(profiles)
+    print(f"[N2] Dev mean_q by condition: {mean_q_by_condition} "
+          f"(N2 was S=0.539, X=0.646 — X > S). Paired S->X drop: "
+          f"fraction q(X)<q(S)={sx_frac:.3f}, mean drop="
+          f"{sx_mean_drop:.4f} over {sx_n} pairs. X-vs-S/C Macro-F1="
+          f"{macro_f1['macro_f1']:.4f}.")
 
     # ---- Write manifests ----
     frozen_config = {
@@ -1638,7 +1982,12 @@ def main(argv=None) -> int:
         "strongest_comparator": strongest,
         "dev_metrics": {"objective": obj, "brier": brier, "hinge": hinge,
                         "n_items": n_items, "n_pairs": n_pairs,
-                        "mean_q_by_condition": mean_q_by_condition},
+                        "mean_q_by_condition": mean_q_by_condition,
+                        "macro_f1_x_vs_sc": macro_f1,
+                        "paired_sx_drop": {
+                            "fraction_qx_lt_qs": round(sx_frac, 6),
+                            "mean_qs_minus_qx": round(sx_mean_drop, 6),
+                            "n_pairs": sx_n}},
         "prevalence_audit": prevalence,
         "no_peeking_statement": cal_test_never_used,
         "splits_used_for_selection": ["dev"],
@@ -1711,6 +2060,32 @@ def main(argv=None) -> int:
         "window_truncation_rate_pct": round(truncation_rate, 2),
         "n_candidate_windows": n_candidate_windows,
         "n_scored_windows": n_scored_windows,
+        "mean_q_by_condition": mean_q_by_condition,
+        "window_selection": {
+            "method": sel_totals["method"],
+            "bm25_k1": BM25_K1, "bm25_b": BM25_B,
+            "fallback_method": "tfidf_cosine",
+            "windows_ranked_total": sel_totals["n_ranked"],
+            "windows_selected_total": sel_totals["n_selected"],
+            "mean_bm25_selected": (
+                round(sel_totals["score_selected_sum"]
+                      / sel_totals["n_selected"], 6)
+                if sel_totals["n_selected"] else 0.0),
+            "mean_bm25_all_candidates": (
+                round(sel_totals["score_all_sum"]
+                      / sel_totals["n_ranked"], 6)
+                if sel_totals["n_ranked"] else 0.0),
+            "n_items_covered": sel_totals["n_items"],
+            "n_items_resumed_without_selection_stats": n_resumed,
+            "selection_order": ("document order (original candidate "
+                                "position) after BM25 ranking"),
+            "note": ("N2-v2: raw truncation stays high by construction "
+                     "(~350 candidate windows per item vs a 16-per-source "
+                     "cap). The fix changes WHICH windows are scored; "
+                     "judge it by mean_q(S) vs mean_q(X), the paired "
+                     "objective and Macro-F1, not by the raw truncation "
+                     "fraction."),
+        },
         "n_window_rows": len(all_rows),
         "n_profiles": len(profiles),
         "n_items_total": len(items),
