@@ -9,7 +9,7 @@
     "gate1_no_empty_evidence": {
       "pass": true,
       "hc_empty_non_i0_count": 0,
-      "qwen_sec_per_item": 1.9479625294000003,
+      "qwen_sec_per_item": 1.544768050399999,
       "evidence_field": "n2_summary.hc_empty_non_i0_count == 0 and qwen_sec_per_item > 0.01"
     },
     "gate2_low_truncation": {
@@ -25,7 +25,7 @@
       "evidence_field": "n2_dev_frozen_config.no_peeking_statement"
     },
     "gate4_release_backup": {
-      "pass": true,
+      "pass": false,
       "tag": "n2-profile-cache",
       "assets": [
         "hc_window_scores.parquet",
@@ -1657,23 +1657,43 @@
     },
     "n_components_total": 750
   },
-  "qwen_sec_per_item": 1.9479625294000003,
-  "qwen_seconds_total": 1365.754781793999,
+  "qwen_sec_per_item": 1.544768050399999,
+  "qwen_seconds_total": 1289.4719329000004,
   "qwen_items_scored": 944,
-  "extrapolated_n2_gpu_hours": 0.7480717213598613,
+  "extrapolated_n2_gpu_hours": 0.5932338415772218,
   "timing_adjustment": null,
   "max_windows_per_source": 16,
   "window_truncation_rate_pct": 91.27,
   "n_candidate_windows": 328328,
   "n_scored_windows": 28652,
+  "mean_q_by_condition": {
+    "S": 0.5803469,
+    "C": 0.423979,
+    "X": 0.6839431,
+    "I0": 0.0
+  },
+  "window_selection": {
+    "method": "bm25",
+    "bm25_k1": 1.5,
+    "bm25_b": 0.75,
+    "fallback_method": "tfidf_cosine",
+    "windows_ranked_total": 328328,
+    "windows_selected_total": 28652,
+    "mean_bm25_selected": 4.960296,
+    "mean_bm25_all_candidates": 1.498399,
+    "n_items_covered": 944,
+    "n_items_resumed_without_selection_stats": 0,
+    "selection_order": "document order (original candidate position) after BM25 ranking",
+    "note": "N2-v2: raw truncation stays high by construction (~350 candidate windows per item vs a 16-per-source cap). The fix changes WHICH windows are scored; judge it by mean_q(S) vs mean_q(X), the paired objective and Macro-F1, not by the raw truncation fraction."
+  },
   "n_window_rows": 28652,
   "n_profiles": 1106,
   "n_items_total": 1106,
   "window_cache": "/kaggle/working/n2_out/hc_window_scores.parquet",
   "profiles_cache": "/kaggle/working/n2_out/hc_item_profiles.parquet",
-  "gpu_hours_used": 0.4114276398588889,
-  "gpu_hours_scoring": 0.40323709229638893,
-  "wall_hours": 0.4252796901827778,
+  "gpu_hours_used": 0.38821840292916665,
+  "gpu_hours_scoring": 0.3807193463258334,
+  "wall_hours": 0.4019193124391666,
   "bootstrap": {
     "healthcontradict": {
       "present_before": false,
@@ -1697,8 +1717,8 @@
     }
   },
   "prevalence_audit": {
-    "fraction_dev_items_w_lt_1": 0.9531568228105907,
-    "n_dev_windows_w_lt_1": 6552,
+    "fraction_dev_items_w_lt_1": 0.9598487052662206,
+    "n_dev_windows_w_lt_1": 6598,
     "n_dev_windows": 6874,
     "fraction_dev_x2_D_gt_0.1": 0.0,
     "n_dev_x2": 30,
@@ -1735,17 +1755,11 @@
     "N0 build_mei cross-check: status=built, n_questions=81, canonical=810, X2=67, duplicates=162, matched=920.",
     "MEI items: 81 questions, 810 canonical, 134 X2, 162 duplicates, 1106 total; link=doc-contradict row-order alignment, topic_id sequence verified exact; doc1_id->doc_a, doc2_id->doc_b; rows matched=920, unmatched=0; text fallback=0; hc_empty_non_i0_count=0.",
     "MEI cross-check vs N0 build_mei: MISMATCH \u2014 see counts; N2=81/810/134/162, N0={'n_questions': 81, 'n_canonical_items': 810, 'n_x2_items': 67, 'n_duplicate_controls': 162}.",
-    "HealthFC: 750 rows (English 750); 750 question components; group_counts={'Clinical-Action': 182, 'General': 568}; dev=188, cal=338, test=224; overlap=0."
+    "HealthFC: 750 rows (English 750); 750 question components; group_counts={'Clinical-Action': 182, 'General': 568}; dev=188, cal=338, test=224; overlap=0.",
+    "N2-v2: windows selected by BM25 top-16 per source in document order (not first-16 by token overlap)."
   ],
   "warnings": [
     "MEI item counts disagree with N0 build_mei; see notes for both counts."
   ],
-  "release_upload": {
-    "tag": "n2-profile-cache",
-    "assets": {
-      "hc_window_scores.parquet": true,
-      "hc_item_profiles.parquet": true
-    }
-  },
-  "generated_at_utc": "2026-12-08 01:50:15 UTC"
+  "generated_at_utc": "2026-12-08 04:55:18 UTC"
 }

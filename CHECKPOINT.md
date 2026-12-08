@@ -2,8 +2,8 @@
 
 - **Repo:** `https://github.com/yeatasim-cse9/medrisk-verify`
 - **Proposal Lock:** `proposal/MedRisk_Verify_Final_Proposal.tex` (revised proposal, 7 Dec 2026)
-- **Last Updated:** 2026-12-08 01:50 UTC
-- **Total Kaggle GPU-Quota-Hours Used:** 0.411 / 40.0 hr
+- **Last Updated:** 2026-12-08 04:55 UTC
+- **Total Kaggle GPU-Quota-Hours Used:** 0.388 / 40.0 hr
 - **Current Stage:** READY FOR N3 (`03_baselines_and_native_eval.py`)
 - **Next Action Required:** Run N3 on Kaggle T4 (1x GPU) (`Save & Run All (Commit)`)
 
@@ -20,7 +20,7 @@
 | Utils | `utils/automation.py` | [x] DONE | 0.0 | — | Automation helpers verified |
 | N0 | `00_access_audit_splits_and_unit_tests.py` | [x] DONE | 0.0 | `manifests/n0_manifest.json` | Unit tests: 13 PASS / 0 FAIL / 0 SKIPPED; MEI 81 questions / 810 items, 920/920 matched; SciFact 572 components; HealthFC 750 English; overlap 0 |
 | N1 | `01_pilot_100_clusters.py` | [x] DONE | 0.0 | manifests/n1_pilot.json | Extrapolated hrs: 0.63 (PASS); sec/item: 0.654; peak VRAM: 5.48 GB; truncation: 53.8% |
-| N2 | `02_stance_and_profile_cache.py` | [x] DONE | 0.411 | manifests/n2_summary.json | Qwen sec/item: 1.948; truncation: 91.3%; items: 1106; windows: 28652; extrapolated N2: 0.75h; GPU hours: 0.41 |
+| N2 | `02_stance_and_profile_cache.py` | [x] DONE | 0.388 | manifests/n2_summary.json | Qwen sec/item: 1.545; truncation: 91.3%; items: 1106; windows: 28652; extrapolated N2: 0.59h; GPU hours: 0.39 |
 | N3 | `03_baselines_and_native_eval.py` | [ ] PENDING | 0.0 | `results/e1_e3_metrics.csv` | X vs S/C F1: NOT RUN |
 | N4 | `04_medhallu_external_eval.py` | [ ] PENDING | 0.0 | `results/e4_medhallu.csv` | MedHallu AUPRC: NOT RUN |
 | N5 | `05_cluster_crc_cert_and_stats.py` | [ ] PENDING | 0.0 | `results/e2_e5_final.csv` | Retention delta: NOT RUN |
@@ -37,3 +37,4 @@
 - *(Scripts automatically append verified logs, dataset checksums, and any gate failures here.)*
 - 2026-12-07 20:18 UTC: [N1] N1 DONE: Extrapolated hrs: 0.63 (PASS); sec/item: 0.654; peak VRAM: 5.48 GB; truncation: 53.8%; Go/No-Go PASS; pruning: None required (extrapolated core hours within the 72.0 h cap).
 - 2026-12-08 01:50 UTC: [N2] N2 DONE: Qwen sec/item: 1.948; truncation: 91.3%; items: 1106; windows: 28652; extrapolated N2: 0.75h; GPU hours: 0.41
+- 2026-12-08 04:55 UTC: [N2] N2 DONE: Qwen sec/item: 1.545; truncation: 91.3%; items: 1106; windows: 28652; extrapolated N2: 0.59h; GPU hours: 0.39

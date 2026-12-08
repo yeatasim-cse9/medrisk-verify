@@ -27,9 +27,9 @@
       "tau_x": 0.25,
       "eta": 1.0,
       "zeta": 1.0,
-      "objective": 0.6505520297944302,
-      "brier": 0.34400638108270654,
-      "hinge": 0.30654564871172363,
+      "objective": 0.6525296841688057,
+      "brier": 0.3489335670653931,
+      "hinge": 0.30359611710341267,
       "n_items": 200,
       "n_pairs": 40,
       "n_nonzero": 3,
@@ -41,25 +41,25 @@
   },
   "comparators": {
     "simple_a_1mb": {
-      "objective": 0.6403536053026115,
-      "brier": 0.33979780019003114,
-      "hinge": 0.30055580511258034,
+      "objective": 0.654046545431507,
+      "brier": 0.3486995476113746,
+      "hinge": 0.3053469978201323,
       "complexity": 0,
       "n_items": 200,
       "n_pairs": 40
     },
     "hard_gate": {
-      "objective": 0.6653789346653131,
-      "brier": 0.3497050867730631,
-      "hinge": 0.31567384789224995,
+      "objective": 0.6653701797371144,
+      "brier": 0.3542393448005894,
+      "hinge": 0.31113083493652505,
       "complexity": 1,
       "n_items": 200,
       "n_pairs": 40
     },
     "joint_context": {
-      "objective": 0.4469715690612794,
-      "brier": 0.2909901237487793,
-      "hinge": 0.15598144531250008,
+      "objective": 0.5123571944236756,
+      "brier": 0.3243444991111755,
+      "hinge": 0.18801269531250006,
       "complexity": 2,
       "n_items": 200,
       "n_pairs": 40
@@ -67,21 +67,37 @@
   },
   "strongest_comparator": "joint_context",
   "dev_metrics": {
-    "objective": 0.65055214254561,
-    "brier": 0.34400639254561,
-    "hinge": 0.30654575000000006,
+    "objective": 0.6525297862480601,
+    "brier": 0.34893358624806015,
+    "hinge": 0.3035962,
     "n_items": 200,
     "n_pairs": 40,
     "mean_q_by_condition": {
-      "S": 0.53949755,
-      "C": 0.3819664,
-      "X": 0.6460433,
+      "S": 0.5803469,
+      "C": 0.423979,
+      "X": 0.6839431,
       "I0": 0.0
+    },
+    "macro_f1_x_vs_sc": {
+      "macro_f1": 0.333333,
+      "f1_x": 0.0,
+      "f1_not_x": 0.666667,
+      "n_items": 160,
+      "n_gold_x": 80,
+      "tp": 0,
+      "fp": 0,
+      "fn": 80,
+      "tn": 80
+    },
+    "paired_sx_drop": {
+      "fraction_qx_lt_qs": 0.6,
+      "mean_qs_minus_qx": -0.103596,
+      "n_pairs": 40
     }
   },
   "prevalence_audit": {
-    "fraction_dev_items_w_lt_1": 0.9531568228105907,
-    "n_dev_windows_w_lt_1": 6552,
+    "fraction_dev_items_w_lt_1": 0.9598487052662206,
+    "n_dev_windows_w_lt_1": 6598,
     "n_dev_windows": 6874,
     "fraction_dev_x2_D_gt_0.1": 0.0,
     "n_dev_x2": 30,
@@ -99,9 +115,9 @@
   ],
   "n_dev_canonical_items": 200,
   "qwen_timing": {
-    "qwen_sec_per_item": 1.9479625294000003,
-    "extrapolated_n2_gpu_hours": 0.7480717213598613,
+    "qwen_sec_per_item": 1.544768050399999,
+    "extrapolated_n2_gpu_hours": 0.5932338415772218,
     "timing_adjustment": null
   },
-  "generated_at_utc": "2026-12-08 01:50:09 UTC"
+  "generated_at_utc": "2026-12-08 04:55:18 UTC"
 }
