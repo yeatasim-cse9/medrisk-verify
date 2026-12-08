@@ -839,9 +839,30 @@ def main(argv=None) -> int:
     import torch
     import gc
 
+    def _device_index():
+        """torch.cuda memory-stats calls need an int device index, not
+        the 'cuda:0' string (passing the string raises
+        'Invalid device argument' and killed the first N2a run)."""
+        try:
+            if isinstance(device, str) and device.startswith("cuda:"):
+                return int(device.split(":", 1)[1])
+            return 0
+        except Exception:
+            return 0
+
+    def _reset_peak():
+        try:
+            torch.cuda.reset_peak_memory_stats(_device_index())
+        except Exception as exc:
+            warnings.append(f"reset_peak_memory_stats failed ({exc}); "
+                            f"peak VRAM will read 0.")
+            print(f"[N2a] WARNING reset_peak_memory_stats failed: {exc}",
+                  file=sys.stderr)
+
     def _peak_gb():
         try:
-            return round(torch.cuda.max_memory_allocated(device) / 1e9, 3)
+            return round(
+                torch.cuda.max_memory_allocated(_device_index()) / 1e9, 3)
         except Exception:
             return 0.0
 
@@ -876,7 +897,7 @@ def main(argv=None) -> int:
 
     # ---- Scorer A: DeBERTa ----
     if "A" in want:
-        torch.cuda.reset_peak_memory_stats(device)
+        _reset_peak()
         t_load = time.perf_counter()
         deberta = n1.load_deberta(device, errors)
         load_s = time.perf_counter() - t_load
@@ -905,7 +926,7 @@ def main(argv=None) -> int:
                                  ("C", MODEL_QWEN_15B, False)):
         if key not in want:
             continue
-        torch.cuda.reset_peak_memory_stats(device)
+        _reset_peak()
         t_load = time.perf_counter()
         qwen = load_qwen_model(model_id, device, quant, errors)
         load_s = time.perf_counter() - t_load
