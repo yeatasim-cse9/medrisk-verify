@@ -11,7 +11,7 @@
     "name": "Qwen2.5-1.5B-Instruct + empty-context prior subtraction",
     "model": "Qwen/Qwen2.5-1.5B-Instruct",
     "method": "empty-context prior subtraction: corrected(y) = log P(y | q, u) - log P(y | q, empty), softmaxed over ' yes'/' no'/' unclear'",
-    "locked_from": "N2a DEV-only ablation, manifests/n2a_dev_scorer_ablation.json, V9, 8 Dec 2026 \u2014 winner C by highest Macro-F1 (0.730; F1_x 0.774)",
+    "locked_from": "N2a DEV-only ablation, manifests/n2a_dev_scorer_ablation.json, V9, 8 Dec 2026 — winner C by highest Macro-F1 (0.730; F1_x 0.774)",
     "window_filter_min_words": 8,
     "window_selection": "bm25_top16_document_order",
     "mean_label_mass": 0.003797,
@@ -1716,7 +1716,7 @@
       "status": "downloaded",
       "lfs_status": "lfs_batch_api",
       "n_rows": 920,
-      "detail": "HealthContradict is NOT on Hugging Face Hub (verified 7 Dec 2026); HF lookup/load removed \u2014 GitHub repo only."
+      "detail": "HealthContradict is NOT on Hugging Face Hub (verified 7 Dec 2026); HF lookup/load removed — GitHub repo only."
     },
     "scifact": {
       "present_before": false,
@@ -1728,7 +1728,7 @@
       "present_before": false,
       "downloaded": true,
       "status": "downloaded",
-      "detail": "No language column found; English filter not applicable \u2014 all rows used (language could not be probed).; HealthFC splits not built: no question column found."
+      "detail": "No language column found; English filter not applicable — all rows used (language could not be probed).; HealthFC splits not built: no question column found."
     }
   },
   "prevalence_audit": {
@@ -1769,9 +1769,10 @@
     "HC splits: 81 components; dev=20, cal=36, test=25; overlap=0.",
     "N0 build_mei cross-check: status=built, n_questions=81, canonical=810, X2=67, duplicates=162, matched=920.",
     "MEI items: 81 questions, 810 canonical, 134 X2, 162 duplicates, 1106 total; link=doc-contradict row-order alignment, topic_id sequence verified exact; doc1_id->doc_a, doc2_id->doc_b; rows matched=920, unmatched=0; text fallback=0; hc_empty_non_i0_count=0.",
-    "MEI cross-check vs N0 build_mei: MISMATCH \u2014 see counts; N2=81/810/134/162, N0={'n_questions': 81, 'n_canonical_items': 810, 'n_x2_items': 67, 'n_duplicate_controls': 162}.",
+    "MEI cross-check vs N0 build_mei: MISMATCH — see counts; N2=81/810/134/162, N0={'n_questions': 81, 'n_canonical_items': 810, 'n_x2_items': 67, 'n_duplicate_controls': 162}.",
     "HealthFC: 750 rows (English 750); 750 question components; group_counts={'Clinical-Action': 182, 'General': 568}; dev=188, cal=338, test=224; overlap=0.",
-    "N2-v3: scorer C (Qwen2.5-1.5B + empty-context prior subtraction, locked from the N2a V9 ablation); windows selected by BM25 top-16 per source in document order after the <8-word fragment filter (not first-16 by token overlap)."
+    "N2-v3: scorer C (Qwen2.5-1.5B + empty-context prior subtraction, locked from the N2a V9 ablation); windows selected by BM25 top-16 per source in document order after the <8-word fragment filter (not first-16 by token overlap).",
+    "X2 count check (Day 11, 8 Dec 2026): 134 = 67 questions x 2 proposed answers (yes/no symmetry); 0 duplicate item_ids in hc_item_profiles.parquet; see x2_count_explanation."
   ],
   "warnings": [
     "MEI item counts disagree with N0 build_mei; see notes for both counts."
@@ -1783,5 +1784,13 @@
       "hc_item_profiles.parquet": true
     }
   },
-  "generated_at_utc": "2026-12-08 08:30:15 UTC"
+  "generated_at_utc": "2026-12-08 08:30:15 UTC",
+  "x2_count_explanation": {
+    "question": "N2-v3 mei_report n_x2_items=134 vs N0 build_mei n_x2_items=67",
+    "finding": "NOT a duplication bug. 0 duplicate item_ids in the released hc_item_profiles.parquet (1,106 rows, 1,106 unique item_ids).",
+    "root_cause": "Counting-unit difference: N0 build_mei counts X2 per qualifying QUESTION (n_x2 += 1 per question with >=2 pos and >=2 neg docs -> 67 questions). N2 build_mei_items creates one X2 ITEM per proposed answer (for answer in ('yes','no'): 1 item each -> 67 x 2 = 134 items).",
+    "mechanism": "yes/no symmetry (Section 4.1), NOT two document orders: each question's two X2 items share the single fixed 4-doc order [d+1, d+2, d-1, d-2] and differ only in the :yes/:no item_id suffix.",
+    "evidence": "Released hc_item_profiles.parquet (n2-profile-cache, N2-v3): X2 rows 134, unique X2 item_ids 134, X2 clusters 67, exactly 2 X2 items per cluster (67 'yes' + 67 'no'), 1 per (cluster, answer); X2 splits dev 30 / cal 62 / test 42; 0 duplicate item_ids overall. Verified locally on CPU, 8 Dec 2026.",
+    "action": "No deduplication needed. Proceed to N3 immediately (Day 11 guide). The N0-vs-N2 cross-check warning in this manifest is a counting-convention difference, not a data error."
+  }
 }
