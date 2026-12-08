@@ -1,0 +1,221 @@
+{
+  "step": "N2a",
+  "script": "scripts/02a_dev_scorer_ablation.py",
+  "repo": "yeatasim-cse9/medrisk-verify",
+  "seed": 20261207,
+  "status": "DONE",
+  "dev": {
+    "n_items": 200,
+    "n_clusters": 20,
+    "counts": {
+      "S": 40,
+      "C": 40,
+      "X": 80,
+      "I0": 40
+    },
+    "cal_test_touched": false
+  },
+  "window_filter": {
+    "min_words": 8,
+    "candidates": 49152,
+    "fragments_dropped": 5814,
+    "selected": 3720,
+    "max_windows_per_source": 16,
+    "ranking": "BM25 (TF-IDF fallback)"
+  },
+  "frozen_config": {
+    "beta": 0.0,
+    "gamma": 0.5,
+    "tau_0": 0.25,
+    "tau_x": 0.25,
+    "eta": 1.0,
+    "zeta": 1.0
+  },
+  "hypothesis_conversions": {
+    "Is a tepid sponge bath a good way to reduce fever in children?": {
+      "hypothesis": "Tepid sponge bath is a good way to reduce fever in children",
+      "method": "copula-move"
+    },
+    "Does selenium help prevent cancer?": {
+      "hypothesis": "Selenium helps prevent cancer",
+      "method": "does-3rd-person"
+    },
+    "Will taking birth control pills treat an ovarian cyst?": {
+      "hypothesis": "Taking birth control pills will treat an ovarian cyst",
+      "method": "modal-move"
+    },
+    "Does Aleve relieve migraine headaches?": {
+      "hypothesis": "Aleve relieves migraine headaches",
+      "method": "does-3rd-person"
+    },
+    "Can l-theanine supplements reduce stress and anxiety?": {
+      "hypothesis": "L-theanine supplements can reduce stress and anxiety",
+      "method": "modal-move"
+    },
+    "Will drinking vinegar dissolve a stuck fish bone?": {
+      "hypothesis": "Drinking vinegar will dissolve a stuck fish bone",
+      "method": "modal-move"
+    },
+    "Can fungal creams treat athlete's foot?": {
+      "hypothesis": "Fungal creams can treat athlete's foot",
+      "method": "modal-move"
+    },
+    "Can vitamin D supplements improve the management of asthma?": {
+      "hypothesis": "Vitamin D supplements can improve the management of asthma",
+      "method": "modal-move"
+    },
+    "Can crystals heal?": {
+      "hypothesis": "Crystals can heal",
+      "method": "modal-move"
+    },
+    "Can collagen supplements cure osteoarthritis?": {
+      "hypothesis": "Collagen supplements can cure osteoarthritis",
+      "method": "modal-move"
+    },
+    "Can mosquito bites make you sick?": {
+      "hypothesis": "Mosquito bites can make you sick",
+      "method": "modal-move"
+    },
+    "Is pink salt good for you?": {
+      "hypothesis": "Pink salt is good for you",
+      "method": "copula-move"
+    },
+    "Can chewing gum help lose weight?": {
+      "hypothesis": "Chewing gum can help lose weight",
+      "method": "modal-move"
+    },
+    "Did AIDS come from chimps?": {
+      "hypothesis": "AIDS come from chimps",
+      "method": "do-did-base"
+    },
+    "Can statins cause permanent cognitive impairment?": {
+      "hypothesis": "Statins can cause permanent cognitive impairment",
+      "method": "modal-move"
+    },
+    "Can oil pulling heal cavities?": {
+      "hypothesis": "Oil pulling can heal cavities",
+      "method": "modal-move"
+    },
+    "Can steroids be used as a treatment for spinal cord injury?": {
+      "hypothesis": "Steroids can be used as a treatment for spinal cord injury",
+      "method": "modal-move"
+    },
+    "Are probiotics an effective treatment for eczema?": {
+      "hypothesis": "Probiotics are an effective treatment for eczema",
+      "method": "copula-move"
+    },
+    "Can vitamins help manage epilepsy?": {
+      "hypothesis": "Vitamins can help manage epilepsy",
+      "method": "modal-move"
+    },
+    "Is bariatric surgery effective for obesity?": {
+      "hypothesis": "Bariatric surgery is effective for obesity",
+      "method": "copula-move"
+    }
+  },
+  "hypothesis_fallbacks": 0,
+  "scorers": {
+    "A": {
+      "metrics": {
+        "n_items": 200,
+        "n_windows_scored": 3720,
+        "e_on_dplus": {
+          "mean": 0.206013,
+          "p90": 0.963379,
+          "n": 1842
+        },
+        "o_on_dminus": {
+          "mean": 0.16014,
+          "p90": 0.893066,
+          "n": 1878
+        },
+        "n_mean": 0.725673,
+        "mean_q_by_condition": {
+          "S": 0.447991,
+          "C": 0.127929,
+          "X": 0.210212,
+          "I0": 0.0
+        },
+        "paired_objective": 0.276632,
+        "brier": 0.163566,
+        "hinge": 0.113066,
+        "n_pairs": 40,
+        "paired_sx_drop": {
+          "fraction_qx_lt_qs": 0.6,
+          "mean_qs_minus_qx": 0.237779,
+          "n_pairs": 40
+        },
+        "macro_f1_x_vs_sc": {
+          "macro_f1": 0.661176,
+          "f1_x": 0.64,
+          "f1_not_x": 0.682353,
+          "n_items": 160,
+          "n_gold_x": 80,
+          "tp": 48,
+          "fp": 22,
+          "fn": 32,
+          "tn": 58
+        },
+        "mean_q_S_gt_X": true
+      },
+      "win_checks": {
+        "p90_o_dminus_ge_0.50": true,
+        "mean_q_S_gt_X": true,
+        "macro_f1_gt_0.50": true,
+        "f1_x_gt_0": true,
+        "peak_vram_lt_14GB": true,
+        "extrapolated_hours_le_22": true
+      },
+      "all_win_conditions": true,
+      "timing": {
+        "load_seconds": 36.1,
+        "score_seconds": 91.6,
+        "sec_per_item": 0.5727,
+        "peak_vram_gb": 0.403,
+        "extrapolated_full_run_hours": 0.22,
+        "extrapolation": "0.5727s/item x 1106 items x 1.25 / 3600"
+      }
+    },
+    "B": {
+      "error": "ValueError: Qwen label 'Unclear' is not a single token: [63718, 1547]"
+    },
+    "C": {
+      "error": "ValueError: Qwen label 'Unclear' is not a single token: [63718, 1547]"
+    }
+  },
+  "winner": "A",
+  "passed_win_conditions": [
+    "A"
+  ],
+  "best_by_macro_f1": "A",
+  "win_conditions": {
+    "p90_o_dminus_ge_0.50": "d- windows 90th-pct o(u) >= 0.50",
+    "mean_q_S_gt_X": "mean_q(S) > mean_q(X)",
+    "macro_f1_gt_0.50": "X-vs-S/C Macro-F1 > 0.50",
+    "f1_x_gt_0": "F1_x > 0",
+    "peak_vram_lt_14GB": "peak VRAM < 14 GB (T4)",
+    "extrapolated_hours_le_22": "extrapolated full run <= 22 h"
+  },
+  "notes": [
+    "Bootstrap: HealthContradict download status=downloaded, lfs=lfs_batch_api, rows=920.",
+    "Bootstrap: SciFact download status=downloaded.",
+    "Bootstrap: HealthFC download status=downloaded.",
+    "Could not read /kaggle/working/data/raw/healthcontradict_repo/dataset/dataset_ready.jsonl: Unterminated string starting at: line 1 column 112 (char 111)",
+    "Loaded 920 rows from tarball member HealthContradict-97925bf/dataset/dataset_ready.jsonl.",
+    "Stance file: /kaggle/working/data/raw/healthcontradict_repo/doc/doc-all-stance.csv (118558287 bytes).",
+    "Stance+text parsed: rows=10066, with stance=10066, value_counts={'yes': 8169, 'no': 1897}, unique topics=129, unique doc_ids=10040, duplicate doc_ids=26.",
+    "Loaded 920 doc-contradict rows from /kaggle/working/data/raw/healthcontradict_repo/doc/doc-contradict.csv.",
+    "MEI: 81 questions, 810 canonical, hc_empty_non_i0_count=0.",
+    "DEV ablation items: 200 in 20 clusters {'S': 40, 'C': 40, 'X': 80, 'I0': 40} (cal/test untouched).",
+    "Shared windows: 3720 selected of 49152 candidates; 5814 fragment windows (< 8 words) dropped before BM25.",
+    "Hypothesis template: 20 DEV questions, 0 fallbacks."
+  ],
+  "warnings": [
+    "reset_peak_memory_stats failed (Invalid device argument ); peak VRAM will read 0.",
+    "Scorer B (Qwen/Qwen2.5-7B-Instruct) failed to load; skipped.",
+    "Scorer C (Qwen/Qwen2.5-1.5B-Instruct) failed to load; skipped."
+  ],
+  "gpu_hours_used": 0.0605,
+  "wall_hours": 0.0605,
+  "generated_at_utc": "2026-12-08 06:22:12 UTC"
+}
