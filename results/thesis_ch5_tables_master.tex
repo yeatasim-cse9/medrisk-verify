@@ -1,0 +1,333 @@
+% =====================================================================
+% MedRisk-Verify -- Thesis Chapter 5 master tables (Tables 5.1--5.7)
+% Generated: 13 December 2026 (Sprint 3; 0 GPU hours, no new experiments)
+% Experiments N0--N8 are permanently frozen (see CHECKPOINT.md).
+%
+% Sources (numbers copied verbatim; zero recalculation):
+%   Table 5.1  results/n7_proposal_alignment.json
+%   Table 5.2  results/n7_crossfit_e2.csv, results/e2_e5_final.csv
+%              (proposal_pooled rows only; guide_per_group withdrawn)
+%   Table 5.3  results/e1_summary.csv, results/n7_logistic_e1.csv
+%   Table 5.4  results/e3_summary.csv
+%   Table 5.5  results/e2_e5_final.csv (ablation rows),
+%              results/n7_proposal_alignment.json (prevalence audits)
+%   Table 5.6  results/n8_window_matched.csv,
+%              results/n8_distractor_stress.csv,
+%              results/n8_truncation_sensitivity.csv
+%   Table 5.7  results/e4_medhallu.csv, results/e4_tie_diagnostic.csv,
+%              results/n6_stress.csv
+%
+% Rounding convention: metrics and p-values to 3 decimal places
+% (half-up) from the full-precision source values; counts exact;
+% truncation percentages to 1 decimal place (source field is already
+% a percentage). "--" = not applicable / not in source. This is an
+% include file (no \documentclass); requires booktabs and amsmath.
+% =====================================================================
+
+% ---------------------------------------------------------------------
+% Table 5.1 -- Primary confirmatory contrasts
+% ---------------------------------------------------------------------
+\begin{table}[t]
+\centering
+\caption{Primary confirmatory contrasts with Holm correction across
+H1, H2, H3a (proposal \S2). H1: X vs.\ pooled S/C Macro-F1 difference
+(MedRisk-Verify $-$ DeBERTa), HealthContradict TEST clusters. H2:
+pooled cross-fitted retention $U$ difference (MedRisk-Verify $-$
+simple $a(1-b)$), 3-fold cross-fitting over the 81 HealthContradict
+clusters. H3a: SciFact three-way Macro-F1 difference
+(MedRisk-Verify $-$ DeBERTa), TEST. CIs are 95\% paired/nested
+cluster bootstrap. Source: \texttt{results/n7\_proposal\_alignment.json}.}
+\label{tab:5.1}
+\begin{tabular}{llccccc}
+\toprule
+Contrast & Estimand & Estimate & 95\% CI & $p$ & $p_{\mathrm{Holm}}$ & Criterion met? \\
+\midrule
+H1 & Macro-F1 diff.\ (0.575 vs.\ 0.531) & $+0.044$ & $[-0.056,\ 0.148]$ & 0.406 & 0.812 & No \\
+H2 & Cross-fitted $U$ diff.\ (0.025 vs.\ 0.025) & $0.000$ & $[0.000,\ 0.111]$ & 0.966 & 0.966 & No \\
+H3a & SciFact Macro-F1 diff.\ (0.648 vs.\ 0.534) & $+0.114$ & $[0.037,\ 0.189]$ & 0.002 & 0.006 & Yes \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\footnotesize Success criteria (proposal \S2): H1 requires a Macro-F1
+gain of at least $+3$ points with CI excluding 0; H2 requires a
+nontrivial certified policy in every fold and a pooled retention gain
+of at least $+5$ points with CI excluding 0 (nontrivial in 1/3 folds;
+see Table~\ref{tab:5.2}); H3a requires non-inferiority (CI lower bound
+above $-2$ points), met here with superiority. Only H3a survives Holm
+correction.}
+\end{table}
+
+% ---------------------------------------------------------------------
+% Table 5.2 -- Primary E2
+% ---------------------------------------------------------------------
+\begin{table}[t]
+\centering
+\caption{Primary E2: pooled cluster-level certification
+($\alpha = 0.10$, $\delta^* = 0.05$; strict acceptance
+$q > \lambda_{\mathrm{final}}$). Top: 3-fold cross-fitting over the
+81 HealthContradict question-clusters ($n_{\mathrm{cal}} = 54$,
+$n_{\mathrm{test}} = 27$ per fold; per-fold
+$\delta^*_{\mathrm{fold}} = 0.05/3$; seed 20261207); $U$ is pooled
+evidence-consistent retention over all test-fold assignments (162
+supported items), CI by nested cluster bootstrap. At
+$n_{\mathrm{cal}} = 54$ only certification order $k = 0$ is feasible,
+so $\lambda_{\mathrm{cert}}$ is the maximum calibration cluster-max
+score; logistic (fold-fit) fold 0 has $n_{\mathrm{cal}} = 37$, below
+the certification floor, hence $\lambda_{\mathrm{final}} = 1.000$
+(reject-all). Logistic (dev-fit) is in-sample for DEV test clusters
+(secondary). Bottom: native pooled certification on SciFact and
+HealthFC (single split, proposal pooled design). The N5
+\texttt{guide\_per\_group} design is withdrawn as primary evidence
+(descriptive only; \texttt{proposal/AMENDMENTS.md} A3) and is not
+shown. Sources: \texttt{results/n7\_crossfit\_e2.csv},
+\texttt{results/e2\_e5\_final.csv}.}
+\label{tab:5.2}
+\begin{tabular}{lcccccc}
+\toprule
+\multicolumn{7}{l}{\textit{HealthContradict, 3-fold cross-fitting (81 clusters)}} \\
+Policy & $U$ (pooled) & 95\% CI & Any-error risk & Retained & Accepted & Nontrivial \\
+ & & & & (S items) & (non-S items) & folds \\
+\midrule
+MedRisk-Verify & 0.025 & $[0.000,\ 0.235]$ & 0.012 & 4/162 & 6 & 1/3 \\
+Simple $a(1-b)$ & 0.025 & $[0.000,\ 0.173]$ & 0.012 & 4/162 & 6 & 1/3 \\
+Logistic (fold-fit) & 0.062 & $[0.000,\ 0.259]$ & 0.012 & 10/162 & 2 & 1/3 \\
+Logistic (dev-fit, 81) & 0.025 & $[0.000,\ 0.296]$ & 0.012 & 4/162 & 2 & 1/3 \\
+Continuous $s(E)$ (diagnostic) & 0.025 & $[0.000,\ 0.235]$ & 0.012 & 4/162 & 6 & 1/3 \\
+\midrule
+\multicolumn{7}{l}{\textit{Native pooled certification (single split)}} \\
+Dataset / policy & $U$ & $\lambda_{\mathrm{final}}$ & Any-error risk & Retained (S) & Accepted items & $n_{\mathrm{cal}}$ / $n_{\mathrm{test}}$ \\
+\midrule
+SciFact / MedRisk-Verify & 0.437 & 0.423 & 0.083 & 68 & 79 & 179 / 173 \\
+SciFact / DeBERTa & 0.382 & 0.436 & 0.053 & 53 & 60 & 179 / 173 \\
+HealthFC / MedRisk-Verify & 0.735 & 0.508 & 0.083 & 50 & 63 & 257 / 224 \\
+HealthFC / DeBERTa & 0.544 & 0.563 & 0.128 & 37 & 57 & 257 / 224 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\footnotesize Fold-wise $\lambda_{\mathrm{final}}$ (HealthContradict
+cross-fitting): MedRisk-Verify 0.961 / 0.961 / 0.821; simple
+0.961 / 0.961 / 0.861; logistic (fold-fit) 1.000 / 0.999 / 0.802;
+logistic (dev-fit) 0.956 / 0.956 / 0.901; continuous $s(E)$ as
+MedRisk-Verify. Certification, not the CRC threshold, is the binding
+constraint on HealthContradict.}
+\end{table}
+
+% ---------------------------------------------------------------------
+% Table 5.3 -- E1 matched interventions
+% ---------------------------------------------------------------------
+\begin{table}[t]
+\centering
+\caption{E1 matched interventions on HealthContradict canonical
+items. Top: TEST split (250 items, 50 matched S$\rightarrow$X pairs).
+Paired objective $=$ Brier $+$ hinge
+$\max(0,\,0.20 - q(S) + q(X))$ over matched pairs (lower is better);
+rejection is the fraction of pairs with $q(X) < q(S)$. Score-only
+systems (simple, hard gate, logistic) have no verdict, hence no
+verdict F1. Middle: fitted logistic baseline (comparator d,
+$q(E) = \sigma(\beta_0 + \beta_1 a + \beta_2 b + \beta_3 k +
+\beta_4 D)$, unregularized MLE on 200 DEV canonical items; DEV row
+in-sample). Complete separation on $D$ ($D > 0$ iff condition X)
+drives $\beta_4$ to $-310.776$; the coefficient is reported as
+computed, not as a finite MLE. Bottom: duplicate controls (all
+splits); DUP\_POS should resemble S, DUP\_NEG should resemble C.
+Sources: \texttt{results/e1\_summary.csv},
+\texttt{results/n7\_logistic\_e1.csv}.}
+\label{tab:5.3}
+\begin{tabular}{lcccccc}
+\toprule
+System (TEST) & Macro-F1 & F1$_X$ & Objective & Rejection & 4-way Macro-F1 & F1$_C$ \\
+ & (X vs.\ S/C) & & & $q(X)<q(S)$ & & \\
+\midrule
+MedRisk-Verify & 0.575 & 0.494 & 0.201 & 0.840 & 0.503 & 0.071 \\
+Joint-context Qwen (prior) & 0.333 & 0.000 & 0.641 & 0.560 & 0.363 & 0.327 \\
+Joint-context Qwen (raw) & 0.333 & 0.000 & 0.609 & 0.600 & 0.188 & 0.000 \\
+DeBERTa (two-sided NLI/QA) & 0.531 & 0.394 & 0.369 & 0.600 & 0.560 & 0.423 \\
+Simple $a(1-b)$ & -- & -- & 0.278 & 0.520 & -- & -- \\
+Hard gate & -- & -- & 0.480 & 0.280 & -- & -- \\
+Logistic (fitted, comparator d) & -- & -- & 0.107 & 1.000 & -- & -- \\
+\midrule
+\multicolumn{7}{l}{\textit{Logistic baseline by split (objective / Brier / hinge)}} \\
+DEV (in-sample) & \multicolumn{6}{l}{0.074 / 0.067 / 0.008 \quad (200 items, 40 pairs)} \\
+CAL & \multicolumn{6}{l}{0.090 / 0.084 / 0.006 \quad (360 items, 72 pairs)} \\
+TEST & \multicolumn{6}{l}{0.107 / 0.095 / 0.012 \quad (250 items, 50 pairs)} \\
+ALL & \multicolumn{6}{l}{0.092 / 0.083 / 0.008 \quad (810 items, 162 pairs)} \\
+\midrule
+\multicolumn{7}{l}{\textit{Duplicate controls (all splits, MedRisk-Verify)}} \\
+Control & $n$ & Mean $q$ & \multicolumn{4}{l}{Verdict distribution (S / C / X / I)} \\
+DUP\_POS (like S) & 81 & 0.522 & \multicolumn{4}{l}{70 / 3 / 7 / 1} \\
+DUP\_NEG (like C) & 81 & 0.251 & \multicolumn{4}{l}{40 / 14 / 20 / 7} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------------
+% Table 5.4 -- E3 native transfer
+% ---------------------------------------------------------------------
+\begin{table}[t]
+\centering
+\caption{E3 native transfer, TEST split: three-way
+(SUPPORTS / REFUTES / NEI) classification with the frozen profile.
+SciFact is thesis-core (H3a); HealthFC is an extended diagnostic
+(\texttt{proposal/AMENDMENTS.md} A4). AUPRC is for the SUPPORTS
+score. MiniCheck is binary-support only (never predicts REFUTES;
+x-rate not applicable). Source: \texttt{results/e3\_summary.csv}.}
+\label{tab:5.4}
+\begin{tabular}{llccccccc}
+\toprule
+Dataset & System & $n$ & Macro-F1 & F1$_{\mathrm{SUP}}$ & F1$_{\mathrm{REF}}$ & F1$_{\mathrm{NEI}}$ & NEI recall & AUPRC \\
+\midrule
+SciFact & MedRisk-Verify & 342 & 0.648 & 0.732 & 0.493 & 0.718 & 0.836 & 0.776 \\
+SciFact & DeBERTa & 342 & 0.534 & 0.558 & 0.545 & 0.500 & 0.516 & 0.719 \\
+SciFact & MiniCheck & 342 & 0.455 & 0.701 & 0.000 & 0.663 & 0.959 & 0.810 \\
+\midrule
+HealthFC & MedRisk-Verify & 224 & 0.606 & 0.752 & 0.412 & 0.653 & 0.550 & 0.795 \\
+HealthFC & DeBERTa & 224 & 0.506 & 0.597 & 0.378 & 0.542 & 0.483 & 0.659 \\
+HealthFC & MiniCheck & 224 & 0.502 & 0.736 & 0.000 & 0.769 & 0.858 & 0.824 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\footnotesize Conflict (X) verdict rate on TEST: SciFact
+MedRisk-Verify 0.009, DeBERTa 0.076; HealthFC MedRisk-Verify 0.027,
+DeBERTa 0.018.}
+\end{table}
+
+% ---------------------------------------------------------------------
+% Table 5.5 -- E5 ablations + prevalence audits
+% ---------------------------------------------------------------------
+\begin{table}[t]
+\centering
+\caption{E5 ablations and prevalence audits. Top: profile ablations
+on HealthContradict canonical items; $\Delta$ is the DEV paired
+objective difference vs.\ the frozen profile with 95\% CI (positive
+$=$ ablation worse). \texttt{no\_k} is degenerate (frozen $\eta = 0$).
+Score-only ablations (hard gate, continuous $s(E)$) have no verdict
+Macro-F1. Bottom: prevalence audits against the 20\% retention rule
+(proposal \S5.1--5.2); the qualifier weight satisfies $w(u) < 1$ iff
+$m(u) < 1$ at the frozen $\beta = 0$, $\gamma = 0.25$. Sources:
+\texttt{results/e2\_e5\_final.csv},
+\texttt{results/n7\_proposal\_alignment.json}.}
+\label{tab:5.5}
+\begin{tabular}{lccccc}
+\toprule
+Ablation & Objective (DEV) & Objective (TEST) & $\Delta$ vs.\ frozen (DEV) [95\% CI] & Macro-F1 (DEV) & Macro-F1 (TEST) \\
+\midrule
+Frozen profile & 0.152 & 0.201 & 0.000 & 0.676 & 0.575 \\
+No qualifier ($w \equiv 1$) & 0.170 & 0.232 & $+0.019\ [-0.017,\ 0.049]$ & 0.670 & 0.639 \\
+No $k$ term & 0.152 & 0.201 & $0.000\ [0.000,\ 0.000]$ & 0.676 & 0.575 \\
+No persistence ($D$ removed) & 0.220 & 0.281 & $+0.068\ [0.033,\ 0.103]$ & 0.676 & 0.575 \\
+Hard gate & 0.373 & 0.480 & $+0.221\ [0.111,\ 0.326]$ & -- & -- \\
+Continuous $s(E)$ & 0.144 & 0.183 & $-0.007\ [-0.024,\ 0.009]$ & -- & -- \\
+\midrule
+\multicolumn{6}{l}{\textit{Prevalence audits (threshold 0.200; all PASS)}} \\
+Audit & \multicolumn{2}{l}{Count} & Fraction & \multicolumn{2}{l}{Status} \\
+DEV windows with $w < 1$ (window-level) & \multicolumn{2}{l}{6596/6872} & 0.960 & \multicolumn{2}{l}{PASS} \\
+Canonical DEV items, any window $w < 1$ & \multicolumn{2}{l}{160/160} & 1.000 & \multicolumn{2}{l}{PASS} \\
+Canonical DEV items, all windows $w < 1$ & \multicolumn{2}{l}{114/160} & 0.713 & \multicolumn{2}{l}{PASS} \\
+All DEV items, any window $w < 1$ & \multicolumn{2}{l}{230/230} & 1.000 & \multicolumn{2}{l}{PASS} \\
+All DEV items, all windows $w < 1$ & \multicolumn{2}{l}{163/230} & 0.709 & \multicolumn{2}{l}{PASS} \\
+DEV X$_2$ items with $D(E) > 0.1$ & \multicolumn{2}{l}{30/30} & 1.000 & \multicolumn{2}{l}{PASS} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------------
+% Table 5.6 -- E5 stress controls (N8)
+% ---------------------------------------------------------------------
+\begin{table}[t]
+\centering
+\caption{E5 stress controls (N8, final experiment sprint). Top:
+window-count-matched control (CPU, frozen cache): X/X$_2$ window sets
+truncated to the paired S window count $W_S$ (document order; BM25
+rank is not cached), matching the maxima-bias variable. Middle:
+distractor stress (20 DEV questions, 200 canonical items):
+$k_{\mathrm{dist}}$ irrelevant documents from other questions
+appended as extra sources (nested sampling, seed 20261207); $\Delta q$
+CI is a 95\% cluster bootstrap. Bottom: truncation sensitivity (25
+TEST questions, 250 canonical $+$ 25 DUP\_NEG items); $W$ is the max
+windows per source ($W = 16$ frozen cache, $W \in \{6, 32\}$ scored
+fresh with Scorer C); truncation is the share of candidate windows
+not selected. Sources: \texttt{results/n8\_window\_matched.csv},
+\texttt{results/n8\_distractor\_stress.csv},
+\texttt{results/n8\_truncation\_sensitivity.csv}.}
+\label{tab:5.6}
+\begin{tabular}{llcccccc}
+\toprule
+\multicolumn{8}{l}{\textit{Window-count-matched control}} \\
+Split & Rule & Macro-F1 & Objective & Rejection & Mean $b_X$ & Mean windows $X$ & Mean windows X$_2$ \\
+\midrule
+TEST & Unmatched & 0.575 & 0.201 & 0.840 & 0.635 & 32.0 & 62.1 \\
+TEST & Balanced per-source & 0.383 & 0.367 & 0.520 & 0.400 & 16.0 & 15.8 \\
+TEST & Top-overall & 0.443 & 0.315 & 0.680 & 0.504 & 16.0 & 16.0 \\
+ALL & Unmatched & 0.610 & 0.190 & 0.864 & 0.596 & 31.2 & 62.6 \\
+ALL & Balanced per-source & 0.461 & 0.304 & 0.654 & 0.450 & 15.6 & 15.7 \\
+ALL & Top-overall & 0.442 & 0.335 & 0.642 & 0.441 & 15.7 & 15.8 \\
+\midrule
+\multicolumn{8}{l}{\textit{Distractor stress (DEV)}} \\
+$k_{\mathrm{dist}}$ & Mean $\Delta q$ [95\% CI] & Flip rate & S$\rightarrow$non-S & non-S$\rightarrow$S & Objective & Macro-F1 & \\
+0 & $0.000\ [0.000,\ 0.000]$ & 0.000 & 0 & 0 & 0.152 & 0.676 & \\
+1 & $-0.032\ [-0.041,\ -0.023]$ & 0.055 & 1 & 1 & 0.205 & 0.670 & \\
+3 & $-0.045\ [-0.059,\ -0.031]$ & 0.095 & 1 & 2 & 0.226 & 0.670 & \\
+\midrule
+\multicolumn{8}{l}{\textit{Truncation sensitivity (TEST)}} \\
+$W$ & Truncation & Objective & Macro-F1 & 4-way Macro-F1 & F1$_C$ & DUP\_NEG$\rightarrow$S & \\
+6 & 97.1\% & 0.244 & 0.540 & 0.499 & 0.267 & 14/25 & \\
+16 & 92.2\% & 0.201 & 0.575 & 0.503 & 0.071 & 14/25 & \\
+32 & 84.5\% & 0.206 & 0.585 & 0.516 & 0.074 & 14/25 & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------------
+% Table 5.7 -- Extended diagnostics
+% ---------------------------------------------------------------------
+\begin{table}[t]
+\centering
+\caption{Extended diagnostics (full programme; not thesis-core
+confirmatory results --- \texttt{proposal/AMENDMENTS.md} A4). Top:
+E4 MedHallu external evaluation (1,000 \texttt{pqa\_labeled} pairs)
+and the zero-tie diagnostic: the gated score $q(E)$ is exactly 0 for
+both pair members in 0.658 of pairs, so strict paired accuracy
+(ties as failures) understates discrimination; excluding zero ties
+gives 0.740 over the remaining 342 pairs. The ungated sentence-level
+$s(E)$ AUPRC was never saved in the N4 cache:
+\texttt{[NOT IN SOURCE]} (not reconstructed). Middle: N6 7B capacity
+check on HealthContradict TEST (250 items, 50 pairs). Bottom: N6
+retrieval diagnostic (100 MedHallu pairs; MedRisk-Verify
+min-sentence rows on 88 pairs with retrieved evidence), retrieval
+arm vs.\ provided-knowledge control. Sources:
+\texttt{results/e4\_medhallu.csv},
+\texttt{results/e4\_tie\_diagnostic.csv},
+\texttt{results/n6\_stress.csv}.}
+\label{tab:5.7}
+\begin{tabular}{lcccc}
+\toprule
+\multicolumn{5}{l}{\textit{E4 MedHallu (1,000 pairs)}} \\
+System & AUPRC [95\% CI] & AUROC & Paired accuracy [95\% CI] & \\
+\midrule
+Qwen joint-context & $0.572\ [0.550,\ 0.596]$ & 0.598 & $0.600\ [0.569,\ 0.630]$ & \\
+MiniCheck & $0.624\ [0.601,\ 0.650]$ & 0.651 & $0.659\ [0.630,\ 0.689]$ & \\
+MedRisk-Verify $q(E)$ & $0.565\ [0.548,\ 0.584]$ & 0.577 & $0.253\ [0.227,\ 0.280]$ & \\
+\midrule
+\multicolumn{5}{l}{\textit{E4 zero-tie diagnostic (MedRisk-Verify)}} \\
+Zero-tie fraction $q(T) = q(H) = 0$ & \multicolumn{4}{l}{0.658 \quad (truthful zero 0.730; hallucinated zero 0.878)} \\
+Response-level zero-tie fraction & \multicolumn{4}{l}{0.139} \\
+Paired accuracy excl.\ zero ties & \multicolumn{4}{l}{0.740 \quad (342 non-tied pairs)} \\
+Ungated $s(E)$ AUPRC & \multicolumn{4}{l}{\texttt{[NOT IN SOURCE]}} \\
+\midrule
+\multicolumn{5}{l}{\textit{N6 7B capacity check (HealthContradict TEST)}} \\
+Scorer & Objective & Rejection & Macro-F1 (X vs.\ S/C) & 4-way Macro-F1 \\
+Qwen2.5-7B & 0.187 & 0.800 & 0.583 & 0.587 \\
+Qwen2.5-1.5B (frozen, cached) & 0.201 & 0.840 & 0.575 & 0.503 \\
+\midrule
+\multicolumn{5}{l}{\textit{N6 retrieval diagnostic (AUPRC / paired accuracy)}} \\
+Score & Retrieval & Control & & \\
+MedRisk-Verify $s(E)$ min-sentence & 0.848 / 0.852 & 0.634 / 0.680 & & \\
+MedRisk-Verify $q(E)$ min-sentence & 0.805 / 0.670 & 0.573 / 0.250 & & \\
+MiniCheck & 0.821 / 0.750 & 0.616 / 0.630 & & \\
+Qwen joint-context & 0.751 / 0.620 & 0.585 / 0.560 & & \\
+\bottomrule
+\end{tabular}
+\end{table}
