@@ -1,0 +1,4 @@
+max_windows_per_source,source,n_items,n_canonical_items,n_pairs,n_candidate_windows,n_selected_windows,truncation_rate_pct,paired_objective,brier,hinge,paired_sx_rejection_q_frac,mean_sx_drop,macro_f1_x_vs_sc,f1_x_vs_sc,four_way_macro_f1,f1_S,f1_C,f1_X,f1_I,dupneg_verdict_S,dupneg_verdict_C,dupneg_verdict_X,dupneg_verdict_I,dupneg_frac_S
+6,fresh_gpu,275,250,50,71954,2100,97.0815,0.244227,0.161305,0.082922,0.88,0.268953,0.540441,0.375,0.498631,0.46,0.266667,0.375,0.892857,14,4,2,5,0.56
+16,cache,275,250,50,71954,5600,92.2172,0.200995,0.13432,0.066674,0.84,0.259212,0.574645,0.493827,0.503079,0.466667,0.071429,0.493827,0.980392,14,1,9,1,0.56
+32,fresh_gpu,275,250,50,71954,11182,84.4595,0.206499,0.133058,0.073441,0.76,0.242626,0.584978,0.539326,0.516445,0.452381,0.074074,0.539326,1.0,14,1,10,0,0.56

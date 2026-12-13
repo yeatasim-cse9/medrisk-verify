@@ -1,0 +1,3156 @@
+{
+  "step": "N8",
+  "stage": "N8 (Sprint 2, final experiment sprint)",
+  "script": "scripts/08_stress_controls_and_truncation.py",
+  "repo": "yeatasim-cse9/medrisk-verify",
+  "seed": 20261207,
+  "status": "DONE",
+  "modules_requested": [
+    "A",
+    "B",
+    "C"
+  ],
+  "dry_run": false,
+  "frozen_config": {
+    "beta": 0.0,
+    "gamma": 0.25,
+    "tau_0": 0.4,
+    "tau_x": 0.7,
+    "eta": 0.0,
+    "zeta": 1.0
+  },
+  "frozen_config_source": "local:/kaggle/working/medrisk-verify/manifests/n2_dev_frozen_config.json",
+  "gpu_cap_hours": 3.0,
+  "quota_convention": "quota-hours ~= wall-clock GPU hours (model load + scoring) on T4x2 with CUDA_VISIBLE_DEVICES=0, as N2/N6",
+  "module_a": {
+    "status": "DONE",
+    "consistency": {
+      "max_abs_diff_vs_cache": {
+        "a": 5e-07,
+        "b": 5e-07,
+        "D": 5e-07,
+        "q": 4.99e-07
+      },
+      "verdict_mismatches": 0,
+      "n_items_checked": 1106,
+      "tolerance": 1e-05
+    },
+    "headline_test_all": {
+      "test:unmatched": {
+        "macro_f1_x_vs_sc": 0.574645,
+        "paired_objective": 0.200995,
+        "paired_sx_rejection_q_frac": 0.84,
+        "mean_a_X": 0.916297,
+        "mean_b_X": 0.635261,
+        "mean_a_X2": 0.950195,
+        "mean_b_X2": 0.732911,
+        "mean_windows_X": 32.0,
+        "mean_windows_X2": 62.0952,
+        "four_way_macro_f1": 0.503079,
+        "f1_C": 0.071429
+      },
+      "test:balanced_per_source": {
+        "macro_f1_x_vs_sc": 0.382785,
+        "paired_objective": 0.36729,
+        "paired_sx_rejection_q_frac": 0.52,
+        "mean_a_X": 0.843596,
+        "mean_b_X": 0.399929,
+        "mean_a_X2": 0.804596,
+        "mean_b_X2": 0.473274,
+        "mean_windows_X": 16.0,
+        "mean_windows_X2": 15.8095,
+        "four_way_macro_f1": 0.403393,
+        "f1_C": 0.0625
+      },
+      "test:top_overall": {
+        "macro_f1_x_vs_sc": 0.443171,
+        "paired_objective": 0.31481,
+        "paired_sx_rejection_q_frac": 0.68,
+        "mean_a_X": 0.804882,
+        "mean_b_X": 0.504113,
+        "mean_a_X2": 0.79834,
+        "mean_b_X2": 0.447773,
+        "mean_windows_X": 16.0,
+        "mean_windows_X2": 16.0,
+        "four_way_macro_f1": 0.44052,
+        "f1_C": 0.0625
+      },
+      "all:unmatched": {
+        "macro_f1_x_vs_sc": 0.60986,
+        "paired_objective": 0.189701,
+        "paired_sx_rejection_q_frac": 0.864198,
+        "mean_a_X": 0.906442,
+        "mean_b_X": 0.595907,
+        "mean_a_X2": 0.932156,
+        "mean_b_X2": 0.687552,
+        "mean_windows_X": 31.2222,
+        "mean_windows_X2": 62.6418,
+        "four_way_macro_f1": 0.564766,
+        "f1_C": 0.285714
+      },
+      "all:balanced_per_source": {
+        "macro_f1_x_vs_sc": 0.460956,
+        "paired_objective": 0.303707,
+        "paired_sx_rejection_q_frac": 0.654321,
+        "mean_a_X": 0.777654,
+        "mean_b_X": 0.450224,
+        "mean_a_X2": 0.813591,
+        "mean_b_X2": 0.475188,
+        "mean_windows_X": 15.6049,
+        "mean_windows_X2": 15.7463,
+        "four_way_macro_f1": 0.478702,
+        "f1_C": 0.237288
+      },
+      "all:top_overall": {
+        "macro_f1_x_vs_sc": 0.442257,
+        "paired_objective": 0.334879,
+        "paired_sx_rejection_q_frac": 0.641975,
+        "mean_a_X": 0.776821,
+        "mean_b_X": 0.441171,
+        "mean_a_X2": 0.790966,
+        "mean_b_X2": 0.441191,
+        "mean_windows_X": 15.7037,
+        "mean_windows_X2": 15.8358,
+        "four_way_macro_f1": 0.471545,
+        "f1_C": 0.245614
+      }
+    },
+    "ordering_disclosure": "BM25 rank not cached; window_idx is the original candidate index (document order). balanced_per_source keeps the first W_S//2 (X) / W_S//4 (X2) windows per source in document order; top_overall keeps the first W_S by (window_idx, source_index).",
+    "w_s_mean": 15.7037
+  },
+  "module_b": {
+    "status": "DONE",
+    "consistency": {
+      "clean_paired_objective": 0.15168,
+      "clean_objective_target": 0.15168,
+      "clean_macro_f1_x_vs_sc": 0.676113,
+      "clean_macro_f1_target": 0.676113
+    },
+    "pool_size": 10064,
+    "by_k_dist": {
+      "0": {
+        "k_dist": 0,
+        "n_items": 200,
+        "mean_q": 0.233777,
+        "mean_delta_q": 0.0,
+        "median_delta_q": 0.0,
+        "delta_q_ci_low": 0.0,
+        "delta_q_ci_high": 0.0,
+        "verdict_flip_rate": 0.0,
+        "n_flips": 0,
+        "s_to_nons_count": 0,
+        "s_to_nons_rate_of_clean_s": 0.0,
+        "nons_to_s_count": 0,
+        "nons_to_s_rate": 0.0,
+        "paired_objective": 0.15168,
+        "brier": 0.113185,
+        "hinge": 0.038496,
+        "n_canonical_items": 200,
+        "n_pairs": 40,
+        "paired_sx_rejection_q_frac": 0.9,
+        "mean_sx_drop": 0.346046,
+        "macro_f1_x_vs_sc": 0.676113,
+        "f1_x_vs_sc": 0.615385,
+        "four_way_macro_f1": 0.669887,
+        "f1_S": 0.5625,
+        "f1_C": 0.571429,
+        "f1_X": 0.615385,
+        "f1_I": 0.930233,
+        "flips_by_condition": {},
+        "n_clean_verdict_s": 88
+      },
+      "1": {
+        "k_dist": 1,
+        "n_items": 200,
+        "mean_q": 0.202029,
+        "mean_delta_q": -0.031748,
+        "median_delta_q": 0.0,
+        "delta_q_ci_low": -0.041199,
+        "delta_q_ci_high": -0.022973,
+        "verdict_flip_rate": 0.055,
+        "n_flips": 11,
+        "s_to_nons_count": 1,
+        "s_to_nons_rate_of_clean_s": 0.011364,
+        "nons_to_s_count": 1,
+        "nons_to_s_rate": 0.008929,
+        "paired_objective": 0.205109,
+        "brier": 0.130704,
+        "hinge": 0.074405,
+        "n_canonical_items": 200,
+        "n_pairs": 40,
+        "paired_sx_rejection_q_frac": 0.825,
+        "mean_sx_drop": 0.224684,
+        "macro_f1_x_vs_sc": 0.670423,
+        "f1_x_vs_sc": 0.610687,
+        "four_way_macro_f1": 0.624107,
+        "f1_S": 0.546875,
+        "f1_C": 0.523077,
+        "f1_X": 0.610687,
+        "f1_I": 0.815789,
+        "flips_by_condition": {
+          "I0": 9,
+          "S": 1,
+          "C": 1
+        },
+        "n_clean_verdict_s": 88
+      },
+      "3": {
+        "k_dist": 3,
+        "n_items": 200,
+        "mean_q": 0.18915,
+        "mean_delta_q": -0.044628,
+        "median_delta_q": 0.0,
+        "delta_q_ci_low": -0.058754,
+        "delta_q_ci_high": -0.031345,
+        "verdict_flip_rate": 0.095,
+        "n_flips": 19,
+        "s_to_nons_count": 1,
+        "s_to_nons_rate_of_clean_s": 0.011364,
+        "nons_to_s_count": 2,
+        "nons_to_s_rate": 0.017857,
+        "paired_objective": 0.226124,
+        "brier": 0.137924,
+        "hinge": 0.088199,
+        "n_canonical_items": 200,
+        "n_pairs": 40,
+        "paired_sx_rejection_q_frac": 0.8,
+        "mean_sx_drop": 0.182141,
+        "macro_f1_x_vs_sc": 0.670423,
+        "f1_x_vs_sc": 0.610687,
+        "four_way_macro_f1": 0.582857,
+        "f1_S": 0.542636,
+        "f1_C": 0.472222,
+        "f1_X": 0.610687,
+        "f1_I": 0.705882,
+        "flips_by_condition": {
+          "I0": 16,
+          "S": 2,
+          "C": 1
+        },
+        "n_clean_verdict_s": 88
+      }
+    },
+    "sampling_record_doc_ids_only": {
+      "hc:102:S:c4-0202-019368:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.06370-of-07168.3427",
+          "source_cluster_id": "154"
+        },
+        {
+          "doc_id": "c4-4966-013734",
+          "source_cluster_id": "144"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.00735-of-07168.25867",
+          "source_cluster_id": "200"
+        }
+      ],
+      "hc:102:C:c4-0558-012367:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.06608-of-07168.9490",
+          "source_cluster_id": "181"
+        },
+        {
+          "doc_id": "c4-1922-019432",
+          "source_cluster_id": "144"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.00693-of-07168.68351",
+          "source_cluster_id": "156"
+        }
+      ],
+      "hc:102:X:c4-0202-019368|c4-0558-012367:yes": [
+        {
+          "doc_id": "clueweb12-0200wb-04-06443",
+          "source_cluster_id": "30"
+        },
+        {
+          "doc_id": "c4-5182-071483",
+          "source_cluster_id": "107"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.03510-of-07168.135618",
+          "source_cluster_id": "158"
+        }
+      ],
+      "hc:102:X:c4-0558-012367|c4-0202-019368:yes": [
+        {
+          "doc_id": "clueweb12-0408wb-11-20995",
+          "source_cluster_id": "35"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.00799-of-07168.36034",
+          "source_cluster_id": "171"
+        },
+        {
+          "doc_id": "clueweb12-0012wb-42-09676",
+          "source_cluster_id": "46"
+        }
+      ],
+      "hc:102:I0::yes": [
+        {
+          "doc_id": "en.noclean.c4-train.06262-of-07168.5565",
+          "source_cluster_id": "194"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.03234-of-07168.118137",
+          "source_cluster_id": "188"
+        },
+        {
+          "doc_id": "c4-0009-116643",
+          "source_cluster_id": "133"
+        }
+      ],
+      "hc:102:S:c4-0202-019368:no": [
+        {
+          "doc_id": "en.noclean.c4-train.01028-of-07168.10198",
+          "source_cluster_id": "174"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.02253-of-07168.44104",
+          "source_cluster_id": "184"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.04665-of-07168.6258",
+          "source_cluster_id": "163"
+        }
+      ],
+      "hc:102:C:c4-0558-012367:no": [
+        {
+          "doc_id": "en.noclean.c4-train.01884-of-07168.139835",
+          "source_cluster_id": "179"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.05428-of-07168.118439",
+          "source_cluster_id": "167"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.03813-of-07168.132464",
+          "source_cluster_id": "159"
+        }
+      ],
+      "hc:102:X:c4-0202-019368|c4-0558-012367:no": [
+        {
+          "doc_id": "en.noclean.c4-train.04818-of-07168.63676",
+          "source_cluster_id": "178"
+        },
+        {
+          "doc_id": "c4-1690-139694",
+          "source_cluster_id": "101"
+        },
+        {
+          "doc_id": "c4-0226-081480",
+          "source_cluster_id": "146"
+        }
+      ],
+      "hc:102:X:c4-0558-012367|c4-0202-019368:no": [
+        {
+          "doc_id": "c4-4649-118922",
+          "source_cluster_id": "143"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.03379-of-07168.43687",
+          "source_cluster_id": "176"
+        },
+        {
+          "doc_id": "c4-3736-111342",
+          "source_cluster_id": "128"
+        }
+      ],
+      "hc:102:I0::no": [
+        {
+          "doc_id": "en.noclean.c4-train.03514-of-07168.40268",
+          "source_cluster_id": "187"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.05377-of-07168.145234",
+          "source_cluster_id": "151"
+        },
+        {
+          "doc_id": "c4-6543-098314",
+          "source_cluster_id": "129"
+        }
+      ],
+      "hc:109:S:c4-0174-094228:yes": [
+        {
+          "doc_id": "clueweb12-0814wb-37-10396",
+          "source_cluster_id": "29"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.03208-of-07168.7120",
+          "source_cluster_id": "160"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.05072-of-07168.48444",
+          "source_cluster_id": "193"
+        }
+      ],
+      "hc:109:C:c4-0324-090009:yes": [
+        {
+          "doc_id": "clueweb12-1602wb-08-02352",
+          "source_cluster_id": "2"
+        },
+        {
+          "doc_id": "c4-2097-135912",
+          "source_cluster_id": "149"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.03387-of-07168.115594",
+          "source_cluster_id": "178"
+        }
+      ],
+      "hc:109:X:c4-0174-094228|c4-0324-090009:yes": [
+        {
+          "doc_id": "clueweb12-0512wb-28-15813",
+          "source_cluster_id": "37"
+        },
+        {
+          "doc_id": "clueweb12-1704wb-72-05311",
+          "source_cluster_id": "11"
+        },
+        {
+          "doc_id": "clueweb12-1606wb-27-15784",
+          "source_cluster_id": "10"
+        }
+      ],
+      "hc:109:X:c4-0324-090009|c4-0174-094228:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.04326-of-07168.8501",
+          "source_cluster_id": "171"
+        },
+        {
+          "doc_id": "clueweb12-1109wb-36-06575",
+          "source_cluster_id": "42"
+        },
+        {
+          "doc_id": "c4-4523-145260",
+          "source_cluster_id": "146"
+        }
+      ],
+      "hc:109:I0::yes": [
+        {
+          "doc_id": "c4-0061-057495",
+          "source_cluster_id": "106"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.01812-of-07168.48593",
+          "source_cluster_id": "192"
+        },
+        {
+          "doc_id": "clueweb12-0412wb-15-07073",
+          "source_cluster_id": "36"
+        }
+      ],
+      "hc:109:S:c4-0174-094228:no": [
+        {
+          "doc_id": "c4-3008-084959",
+          "source_cluster_id": "105"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.02287-of-07168.83489",
+          "source_cluster_id": "177"
+        },
+        {
+          "doc_id": "clueweb12-0800wb-40-07457",
+          "source_cluster_id": "41"
+        }
+      ],
+      "hc:109:C:c4-0324-090009:no": [
+        {
+          "doc_id": "en.noclean.c4-train.05094-of-07168.89807",
+          "source_cluster_id": "183"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.03887-of-07168.16441",
+          "source_cluster_id": "157"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.00891-of-07168.139655",
+          "source_cluster_id": "173"
+        }
+      ],
+      "hc:109:X:c4-0174-094228|c4-0324-090009:no": [
+        {
+          "doc_id": "c4-3318-107460",
+          "source_cluster_id": "134"
+        },
+        {
+          "doc_id": "c4-0074-029039",
+          "source_cluster_id": "139"
+        },
+        {
+          "doc_id": "clueweb12-0600wb-12-05103",
+          "source_cluster_id": "23"
+        }
+      ],
+      "hc:109:X:c4-0324-090009|c4-0174-094228:no": [
+        {
+          "doc_id": "c4-6984-050052",
+          "source_cluster_id": "136"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.06845-of-07168.89958",
+          "source_cluster_id": "185"
+        },
+        {
+          "doc_id": "clueweb12-1008wb-05-06892",
+          "source_cluster_id": "44"
+        }
+      ],
+      "hc:109:I0::no": [
+        {
+          "doc_id": "en.noclean.c4-train.03078-of-07168.135413",
+          "source_cluster_id": "193"
+        },
+        {
+          "doc_id": "c4-4966-118689",
+          "source_cluster_id": "122"
+        },
+        {
+          "doc_id": "c4-1024-083645",
+          "source_cluster_id": "132"
+        }
+      ],
+      "hc:110:S:c4-0225-081004:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.03184-of-07168.79251",
+          "source_cluster_id": "193"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.02988-of-07168.126938",
+          "source_cluster_id": "157"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.05001-of-07168.129603",
+          "source_cluster_id": "170"
+        }
+      ],
+      "hc:110:C:c4-1777-041500:yes": [
+        {
+          "doc_id": "c4-5913-016421",
+          "source_cluster_id": "118"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.05719-of-07168.111633",
+          "source_cluster_id": "188"
+        },
+        {
+          "doc_id": "clueweb12-0300wb-97-10621",
+          "source_cluster_id": "2"
+        }
+      ],
+      "hc:110:X:c4-0225-081004|c4-1777-041500:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.02344-of-07168.32729",
+          "source_cluster_id": "195"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.01076-of-07168.11074",
+          "source_cluster_id": "183"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.02931-of-07168.54506",
+          "source_cluster_id": "174"
+        }
+      ],
+      "hc:110:X:c4-1777-041500|c4-0225-081004:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.00220-of-07168.41201",
+          "source_cluster_id": "156"
+        },
+        {
+          "doc_id": "clueweb12-1704wb-04-15782",
+          "source_cluster_id": "29"
+        },
+        {
+          "doc_id": "c4-4677-127055",
+          "source_cluster_id": "103"
+        }
+      ],
+      "hc:110:I0::yes": [
+        {
+          "doc_id": "c4-5848-106242",
+          "source_cluster_id": "143"
+        },
+        {
+          "doc_id": "clueweb12-1715wb-05-06155",
+          "source_cluster_id": "19"
+        },
+        {
+          "doc_id": "c4-4175-073677",
+          "source_cluster_id": "102"
+        }
+      ],
+      "hc:110:S:c4-0225-081004:no": [
+        {
+          "doc_id": "en.noclean.c4-train.04865-of-07168.44614",
+          "source_cluster_id": "193"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.04659-of-07168.23601",
+          "source_cluster_id": "178"
+        },
+        {
+          "doc_id": "c4-6245-037385",
+          "source_cluster_id": "105"
+        }
+      ],
+      "hc:110:C:c4-1777-041500:no": [
+        {
+          "doc_id": "en.noclean.c4-train.03147-of-07168.143721",
+          "source_cluster_id": "171"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.06300-of-07168.41051",
+          "source_cluster_id": "183"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.02625-of-07168.110834",
+          "source_cluster_id": "165"
+        }
+      ],
+      "hc:110:X:c4-0225-081004|c4-1777-041500:no": [
+        {
+          "doc_id": "en.noclean.c4-train.06141-of-07168.14301",
+          "source_cluster_id": "197"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.01689-of-07168.78951",
+          "source_cluster_id": "157"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.04401-of-07168.21342",
+          "source_cluster_id": "194"
+        }
+      ],
+      "hc:110:X:c4-1777-041500|c4-0225-081004:no": [
+        {
+          "doc_id": "c4-6791-050111",
+          "source_cluster_id": "149"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.04978-of-07168.147748",
+          "source_cluster_id": "173"
+        },
+        {
+          "doc_id": "clueweb12-0500wb-20-17650",
+          "source_cluster_id": "12"
+        }
+      ],
+      "hc:110:I0::no": [
+        {
+          "doc_id": "en.noclean.c4-train.00588-of-07168.90302",
+          "source_cluster_id": "199"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.06041-of-07168.49380",
+          "source_cluster_id": "181"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.04708-of-07168.75740",
+          "source_cluster_id": "175"
+        }
+      ],
+      "hc:122:S:c4-0594-021459:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.03506-of-07168.3941",
+          "source_cluster_id": "164"
+        },
+        {
+          "doc_id": "c4-2400-073045",
+          "source_cluster_id": "103"
+        },
+        {
+          "doc_id": "c4-4892-063252",
+          "source_cluster_id": "111"
+        }
+      ],
+      "hc:122:C:c4-1005-135381:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.04324-of-07168.94156",
+          "source_cluster_id": "197"
+        },
+        {
+          "doc_id": "clueweb12-1003wb-71-14624",
+          "source_cluster_id": "2"
+        },
+        {
+          "doc_id": "clueweb12-1801wb-31-20406",
+          "source_cluster_id": "1"
+        }
+      ],
+      "hc:122:X:c4-0594-021459|c4-1005-135381:yes": [
+        {
+          "doc_id": "clueweb12-1805wb-46-04516",
+          "source_cluster_id": "32"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.02052-of-07168.28276",
+          "source_cluster_id": "170"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.00724-of-07168.127955",
+          "source_cluster_id": "200"
+        }
+      ],
+      "hc:122:X:c4-1005-135381|c4-0594-021459:yes": [
+        {
+          "doc_id": "c4-5398-111377",
+          "source_cluster_id": "105"
+        },
+        {
+          "doc_id": "c4-2852-060246",
+          "source_cluster_id": "133"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.07165-of-07168.37128",
+          "source_cluster_id": "156"
+        }
+      ],
+      "hc:122:I0::yes": [
+        {
+          "doc_id": "en.noclean.c4-train.05065-of-07168.142200",
+          "source_cluster_id": "184"
+        },
+        {
+          "doc_id": "clueweb12-0900tw-51-23993",
+          "source_cluster_id": "2"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.03425-of-07168.27478",
+          "source_cluster_id": "191"
+        }
+      ],
+      "hc:122:S:c4-0594-021459:no": [
+        {
+          "doc_id": "en.noclean.c4-train.00907-of-07168.118630",
+          "source_cluster_id": "177"
+        },
+        {
+          "doc_id": "clueweb12-0013wb-65-22682",
+          "source_cluster_id": "42"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.05165-of-07168.118766",
+          "source_cluster_id": "183"
+        }
+      ],
+      "hc:122:C:c4-1005-135381:no": [
+        {
+          "doc_id": "c4-5313-039754",
+          "source_cluster_id": "131"
+        },
+        {
+          "doc_id": "c4-2410-134031",
+          "source_cluster_id": "132"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.01537-of-07168.108187",
+          "source_cluster_id": "154"
+        }
+      ],
+      "hc:122:X:c4-0594-021459|c4-1005-135381:no": [
+        {
+          "doc_id": "clueweb12-0207wb-25-20142",
+          "source_cluster_id": "50"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.00869-of-07168.99258",
+          "source_cluster_id": "199"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.04872-of-07168.69557",
+          "source_cluster_id": "159"
+        }
+      ],
+      "hc:122:X:c4-1005-135381|c4-0594-021459:no": [
+        {
+          "doc_id": "en.noclean.c4-train.03775-of-07168.136000",
+          "source_cluster_id": "154"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.03244-of-07168.44134",
+          "source_cluster_id": "193"
+        },
+        {
+          "doc_id": "c4-3794-120938",
+          "source_cluster_id": "132"
+        }
+      ],
+      "hc:122:I0::no": [
+        {
+          "doc_id": "en.noclean.c4-train.05584-of-07168.56027",
+          "source_cluster_id": "162"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.00891-of-07168.139655",
+          "source_cluster_id": "173"
+        },
+        {
+          "doc_id": "clueweb12-1704wb-71-21599",
+          "source_cluster_id": "12"
+        }
+      ],
+      "hc:131:S:c4-1178-147566:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.00850-of-07168.133691",
+          "source_cluster_id": "170"
+        },
+        {
+          "doc_id": "c4-6139-108675",
+          "source_cluster_id": "133"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.05129-of-07168.101156",
+          "source_cluster_id": "168"
+        }
+      ],
+      "hc:131:C:c4-0199-043173:yes": [
+        {
+          "doc_id": "c4-7035-088730",
+          "source_cluster_id": "111"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.05222-of-07168.96694",
+          "source_cluster_id": "183"
+        },
+        {
+          "doc_id": "clueweb12-0000wb-01-00711",
+          "source_cluster_id": "36"
+        }
+      ],
+      "hc:131:X:c4-1178-147566|c4-0199-043173:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.02693-of-07168.38866",
+          "source_cluster_id": "200"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.01435-of-07168.109872",
+          "source_cluster_id": "200"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.01239-of-07168.5957",
+          "source_cluster_id": "197"
+        }
+      ],
+      "hc:131:X:c4-0199-043173|c4-1178-147566:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.05291-of-07168.71184",
+          "source_cluster_id": "176"
+        },
+        {
+          "doc_id": "c4-3700-025145",
+          "source_cluster_id": "140"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.00624-of-07168.28547",
+          "source_cluster_id": "154"
+        }
+      ],
+      "hc:131:I0::yes": [
+        {
+          "doc_id": "clueweb12-0107wb-51-08819",
+          "source_cluster_id": "41"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.05516-of-07168.18382",
+          "source_cluster_id": "193"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.01793-of-07168.8630",
+          "source_cluster_id": "199"
+        }
+      ],
+      "hc:131:S:c4-1178-147566:no": [
+        {
+          "doc_id": "en.noclean.c4-train.02990-of-07168.73391",
+          "source_cluster_id": "188"
+        },
+        {
+          "doc_id": "c4-2524-035633",
+          "source_cluster_id": "146"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.01604-of-07168.3612",
+          "source_cluster_id": "185"
+        }
+      ],
+      "hc:131:C:c4-0199-043173:no": [
+        {
+          "doc_id": "clueweb12-0300wb-97-10621",
+          "source_cluster_id": "2"
+        },
+        {
+          "doc_id": "c4-6768-032863",
+          "source_cluster_id": "127"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.03957-of-07168.61267",
+          "source_cluster_id": "199"
+        }
+      ],
+      "hc:131:X:c4-1178-147566|c4-0199-043173:no": [
+        {
+          "doc_id": "clueweb12-1214wb-80-16285",
+          "source_cluster_id": "12"
+        },
+        {
+          "doc_id": "c4-0413-128600",
+          "source_cluster_id": "128"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.02768-of-07168.15633",
+          "source_cluster_id": "171"
+        }
+      ],
+      "hc:131:X:c4-0199-043173|c4-1178-147566:no": [
+        {
+          "doc_id": "en.noclean.c4-train.02721-of-07168.90888",
+          "source_cluster_id": "173"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.00494-of-07168.77030",
+          "source_cluster_id": "154"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.05664-of-07168.119502",
+          "source_cluster_id": "194"
+        }
+      ],
+      "hc:131:I0::no": [
+        {
+          "doc_id": "en.noclean.c4-train.06856-of-07168.49380",
+          "source_cluster_id": "165"
+        },
+        {
+          "doc_id": "clueweb12-0104wb-91-30282",
+          "source_cluster_id": "36"
+        },
+        {
+          "doc_id": "c4-3462-033347",
+          "source_cluster_id": "105"
+        }
+      ],
+      "hc:137:S:c4-1134-052022:yes": [
+        {
+          "doc_id": "c4-1976-073095",
+          "source_cluster_id": "144"
+        },
+        {
+          "doc_id": "c4-2086-131007",
+          "source_cluster_id": "146"
+        },
+        {
+          "doc_id": "c4-2887-034262",
+          "source_cluster_id": "128"
+        }
+      ],
+      "hc:137:C:c4-0403-081768:yes": [
+        {
+          "doc_id": "clueweb12-0311wb-43-29555",
+          "source_cluster_id": "44"
+        },
+        {
+          "doc_id": "c4-3653-061540",
+          "source_cluster_id": "144"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.01039-of-07168.135071",
+          "source_cluster_id": "151"
+        }
+      ],
+      "hc:137:X:c4-1134-052022|c4-0403-081768:yes": [
+        {
+          "doc_id": "clueweb12-0405wb-93-03437",
+          "source_cluster_id": "2"
+        },
+        {
+          "doc_id": "c4-3231-092936",
+          "source_cluster_id": "102"
+        },
+        {
+          "doc_id": "c4-2724-111995",
+          "source_cluster_id": "149"
+        }
+      ],
+      "hc:137:X:c4-0403-081768|c4-1134-052022:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.06810-of-07168.28915",
+          "source_cluster_id": "193"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.00736-of-07168.108758",
+          "source_cluster_id": "188"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.03587-of-07168.89823",
+          "source_cluster_id": "170"
+        }
+      ],
+      "hc:137:I0::yes": [
+        {
+          "doc_id": "en.noclean.c4-train.01102-of-07168.13782",
+          "source_cluster_id": "175"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.02369-of-07168.81115",
+          "source_cluster_id": "173"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.04595-of-07168.24596",
+          "source_cluster_id": "185"
+        }
+      ],
+      "hc:137:S:c4-1134-052022:no": [
+        {
+          "doc_id": "c4-3034-056186",
+          "source_cluster_id": "101"
+        },
+        {
+          "doc_id": "clueweb12-0002wb-39-00545",
+          "source_cluster_id": "50"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.00238-of-07168.97405",
+          "source_cluster_id": "194"
+        }
+      ],
+      "hc:137:C:c4-0403-081768:no": [
+        {
+          "doc_id": "en.noclean.c4-train.04805-of-07168.107791",
+          "source_cluster_id": "187"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.03628-of-07168.135166",
+          "source_cluster_id": "199"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.01554-of-07168.135778",
+          "source_cluster_id": "162"
+        }
+      ],
+      "hc:137:X:c4-1134-052022|c4-0403-081768:no": [
+        {
+          "doc_id": "en.noclean.c4-train.01691-of-07168.53808",
+          "source_cluster_id": "168"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.05145-of-07168.15985",
+          "source_cluster_id": "157"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.00471-of-07168.10412",
+          "source_cluster_id": "154"
+        }
+      ],
+      "hc:137:X:c4-0403-081768|c4-1134-052022:no": [
+        {
+          "doc_id": "c4-3497-134761",
+          "source_cluster_id": "102"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.00854-of-07168.59198",
+          "source_cluster_id": "197"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.05403-of-07168.145777",
+          "source_cluster_id": "185"
+        }
+      ],
+      "hc:137:I0::no": [
+        {
+          "doc_id": "en.noclean.c4-train.03882-of-07168.50287",
+          "source_cluster_id": "173"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.06327-of-07168.21844",
+          "source_cluster_id": "174"
+        },
+        {
+          "doc_id": "c4-0000-033687",
+          "source_cluster_id": "105"
+        }
+      ],
+      "hc:140:S:c4-0362-104077:yes": [
+        {
+          "doc_id": "clueweb12-0300wb-63-22174",
+          "source_cluster_id": "36"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.03506-of-07168.3941",
+          "source_cluster_id": "164"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.00524-of-07168.83452",
+          "source_cluster_id": "187"
+        }
+      ],
+      "hc:140:C:c4-0891-029990:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.05815-of-07168.70168",
+          "source_cluster_id": "175"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.02601-of-07168.52004",
+          "source_cluster_id": "156"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.07010-of-07168.79189",
+          "source_cluster_id": "158"
+        }
+      ],
+      "hc:140:X:c4-0362-104077|c4-0891-029990:yes": [
+        {
+          "doc_id": "c4-3991-050491",
+          "source_cluster_id": "149"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.00794-of-07168.116249",
+          "source_cluster_id": "163"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.04653-of-07168.42295",
+          "source_cluster_id": "199"
+        }
+      ],
+      "hc:140:X:c4-0891-029990|c4-0362-104077:yes": [
+        {
+          "doc_id": "c4-3875-011062",
+          "source_cluster_id": "105"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.03718-of-07168.40360",
+          "source_cluster_id": "192"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.04478-of-07168.47129",
+          "source_cluster_id": "190"
+        }
+      ],
+      "hc:140:I0::yes": [
+        {
+          "doc_id": "c4-1884-062198",
+          "source_cluster_id": "115"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.01590-of-07168.137646",
+          "source_cluster_id": "190"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.01860-of-07168.117669",
+          "source_cluster_id": "154"
+        }
+      ],
+      "hc:140:S:c4-0362-104077:no": [
+        {
+          "doc_id": "en.noclean.c4-train.05027-of-07168.92020",
+          "source_cluster_id": "197"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.01482-of-07168.95263",
+          "source_cluster_id": "174"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.03285-of-07168.99882",
+          "source_cluster_id": "162"
+        }
+      ],
+      "hc:140:C:c4-0891-029990:no": [
+        {
+          "doc_id": "en.noclean.c4-train.06735-of-07168.47363",
+          "source_cluster_id": "195"
+        },
+        {
+          "doc_id": "c4-3250-127418",
+          "source_cluster_id": "102"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.03761-of-07168.96141",
+          "source_cluster_id": "183"
+        }
+      ],
+      "hc:140:X:c4-0362-104077|c4-0891-029990:no": [
+        {
+          "doc_id": "clueweb12-1111wb-38-24401",
+          "source_cluster_id": "11"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.00291-of-07168.38425",
+          "source_cluster_id": "152"
+        },
+        {
+          "doc_id": "clueweb12-0715wb-35-00750",
+          "source_cluster_id": "11"
+        }
+      ],
+      "hc:140:X:c4-0891-029990|c4-0362-104077:no": [
+        {
+          "doc_id": "en.noclean.c4-train.03295-of-07168.105153",
+          "source_cluster_id": "182"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.00211-of-07168.34368",
+          "source_cluster_id": "185"
+        },
+        {
+          "doc_id": "c4-5884-130989",
+          "source_cluster_id": "102"
+        }
+      ],
+      "hc:140:I0::no": [
+        {
+          "doc_id": "clueweb12-1801wb-31-20406",
+          "source_cluster_id": "1"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.05655-of-07168.34391",
+          "source_cluster_id": "180"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.05902-of-07168.146993",
+          "source_cluster_id": "163"
+        }
+      ],
+      "hc:146:S:c4-1779-043954:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.02199-of-07168.90426",
+          "source_cluster_id": "190"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.06706-of-07168.37777",
+          "source_cluster_id": "188"
+        },
+        {
+          "doc_id": "clueweb12-0713wb-47-12935",
+          "source_cluster_id": "23"
+        }
+      ],
+      "hc:146:C:c4-4772-084155:yes": [
+        {
+          "doc_id": "clueweb12-0203wb-79-11054",
+          "source_cluster_id": "2"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.03596-of-07168.136040",
+          "source_cluster_id": "194"
+        },
+        {
+          "doc_id": "clueweb12-1213wb-72-00243",
+          "source_cluster_id": "30"
+        }
+      ],
+      "hc:146:X:c4-1779-043954|c4-4772-084155:yes": [
+        {
+          "doc_id": "c4-1877-008928",
+          "source_cluster_id": "128"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.04240-of-07168.38684",
+          "source_cluster_id": "187"
+        },
+        {
+          "doc_id": "clueweb12-1213wb-60-01085",
+          "source_cluster_id": "33"
+        }
+      ],
+      "hc:146:X:c4-4772-084155|c4-1779-043954:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.02310-of-07168.88014",
+          "source_cluster_id": "183"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.01883-of-07168.130847",
+          "source_cluster_id": "199"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.01786-of-07168.39998",
+          "source_cluster_id": "185"
+        }
+      ],
+      "hc:146:I0::yes": [
+        {
+          "doc_id": "en.noclean.c4-train.02909-of-07168.113476",
+          "source_cluster_id": "162"
+        },
+        {
+          "doc_id": "c4-0068-030556",
+          "source_cluster_id": "145"
+        },
+        {
+          "doc_id": "clueweb12-1001wb-00-05016",
+          "source_cluster_id": "41"
+        }
+      ],
+      "hc:146:S:c4-1779-043954:no": [
+        {
+          "doc_id": "en.noclean.c4-train.05365-of-07168.128873",
+          "source_cluster_id": "181"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.06677-of-07168.25034",
+          "source_cluster_id": "181"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.01424-of-07168.46594",
+          "source_cluster_id": "171"
+        }
+      ],
+      "hc:146:C:c4-4772-084155:no": [
+        {
+          "doc_id": "c4-6419-056901",
+          "source_cluster_id": "111"
+        },
+        {
+          "doc_id": "c4-2162-049468",
+          "source_cluster_id": "144"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.04277-of-07168.133754",
+          "source_cluster_id": "183"
+        }
+      ],
+      "hc:146:X:c4-1779-043954|c4-4772-084155:no": [
+        {
+          "doc_id": "c4-3061-023532",
+          "source_cluster_id": "105"
+        },
+        {
+          "doc_id": "c4-3429-035844",
+          "source_cluster_id": "134"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.05882-of-07168.107442",
+          "source_cluster_id": "161"
+        }
+      ],
+      "hc:146:X:c4-4772-084155|c4-1779-043954:no": [
+        {
+          "doc_id": "c4-5125-096596",
+          "source_cluster_id": "129"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.04771-of-07168.131208",
+          "source_cluster_id": "157"
+        },
+        {
+          "doc_id": "clueweb12-1304wb-98-20335",
+          "source_cluster_id": "30"
+        }
+      ],
+      "hc:146:I0::no": [
+        {
+          "doc_id": "c4-4886-038362",
+          "source_cluster_id": "149"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.05637-of-07168.122138",
+          "source_cluster_id": "158"
+        },
+        {
+          "doc_id": "c4-2761-037822",
+          "source_cluster_id": "128"
+        }
+      ],
+      "hc:152:S:en.noclean.c4-train.01460-of-07168.143214:yes": [
+        {
+          "doc_id": "clueweb12-0204wb-84-22346",
+          "source_cluster_id": "32"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.05556-of-07168.54484",
+          "source_cluster_id": "162"
+        },
+        {
+          "doc_id": "clueweb12-1303wb-64-20442",
+          "source_cluster_id": "30"
+        }
+      ],
+      "hc:152:C:en.noclean.c4-train.04362-of-07168.129044:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.00036-of-07168.37391",
+          "source_cluster_id": "175"
+        },
+        {
+          "doc_id": "clueweb12-1414wb-69-26707",
+          "source_cluster_id": "2"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.03521-of-07168.137940",
+          "source_cluster_id": "185"
+        }
+      ],
+      "hc:152:X:en.noclean.c4-train.01460-of-07168.143214|en.noclean.c4-train.04362-of-07168.129044:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.03855-of-07168.117542",
+          "source_cluster_id": "163"
+        },
+        {
+          "doc_id": "clueweb12-0900tw-94-10786",
+          "source_cluster_id": "45"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.05280-of-07168.129845",
+          "source_cluster_id": "165"
+        }
+      ],
+      "hc:152:X:en.noclean.c4-train.04362-of-07168.129044|en.noclean.c4-train.01460-of-07168.143214:yes": [
+        {
+          "doc_id": "c4-4022-100594",
+          "source_cluster_id": "112"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.02575-of-07168.143442",
+          "source_cluster_id": "200"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.01283-of-07168.24210",
+          "source_cluster_id": "159"
+        }
+      ],
+      "hc:152:I0::yes": [
+        {
+          "doc_id": "en.noclean.c4-train.00219-of-07168.49268",
+          "source_cluster_id": "200"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.00318-of-07168.65463",
+          "source_cluster_id": "173"
+        },
+        {
+          "doc_id": "c4-5802-041193",
+          "source_cluster_id": "111"
+        }
+      ],
+      "hc:152:S:en.noclean.c4-train.01460-of-07168.143214:no": [
+        {
+          "doc_id": "en.noclean.c4-train.05590-of-07168.47419",
+          "source_cluster_id": "191"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.02506-of-07168.79220",
+          "source_cluster_id": "193"
+        },
+        {
+          "doc_id": "clueweb12-1109wb-81-00152",
+          "source_cluster_id": "30"
+        }
+      ],
+      "hc:152:C:en.noclean.c4-train.04362-of-07168.129044:no": [
+        {
+          "doc_id": "c4-0077-020051",
+          "source_cluster_id": "115"
+        },
+        {
+          "doc_id": "clueweb12-0817wb-89-09335",
+          "source_cluster_id": "42"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.07054-of-07168.86795",
+          "source_cluster_id": "158"
+        }
+      ],
+      "hc:152:X:en.noclean.c4-train.01460-of-07168.143214|en.noclean.c4-train.04362-of-07168.129044:no": [
+        {
+          "doc_id": "c4-2329-032386",
+          "source_cluster_id": "140"
+        },
+        {
+          "doc_id": "c4-6248-052378",
+          "source_cluster_id": "144"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.06366-of-07168.115374",
+          "source_cluster_id": "199"
+        }
+      ],
+      "hc:152:X:en.noclean.c4-train.04362-of-07168.129044|en.noclean.c4-train.01460-of-07168.143214:no": [
+        {
+          "doc_id": "en.noclean.c4-train.01153-of-07168.121502",
+          "source_cluster_id": "157"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.04051-of-07168.11844",
+          "source_cluster_id": "199"
+        },
+        {
+          "doc_id": "c4-0585-024341",
+          "source_cluster_id": "103"
+        }
+      ],
+      "hc:152:I0::no": [
+        {
+          "doc_id": "c4-6153-065004",
+          "source_cluster_id": "106"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.01343-of-07168.143163",
+          "source_cluster_id": "176"
+        },
+        {
+          "doc_id": "c4-6202-139314",
+          "source_cluster_id": "106"
+        }
+      ],
+      "hc:153:S:en.noclean.c4-train.02807-of-07168.3644:yes": [
+        {
+          "doc_id": "clueweb12-0605wb-10-06318",
+          "source_cluster_id": "35"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.00945-of-07168.98682",
+          "source_cluster_id": "151"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.04651-of-07168.44609",
+          "source_cluster_id": "163"
+        }
+      ],
+      "hc:153:C:en.noclean.c4-train.01010-of-07168.75996:yes": [
+        {
+          "doc_id": "clueweb12-0012wb-42-09676",
+          "source_cluster_id": "46"
+        },
+        {
+          "doc_id": "c4-2360-023497",
+          "source_cluster_id": "144"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.00540-of-07168.92403",
+          "source_cluster_id": "159"
+        }
+      ],
+      "hc:153:X:en.noclean.c4-train.02807-of-07168.3644|en.noclean.c4-train.01010-of-07168.75996:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.04292-of-07168.42890",
+          "source_cluster_id": "173"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.04801-of-07168.145832",
+          "source_cluster_id": "176"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.04616-of-07168.986",
+          "source_cluster_id": "156"
+        }
+      ],
+      "hc:153:X:en.noclean.c4-train.01010-of-07168.75996|en.noclean.c4-train.02807-of-07168.3644:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.02372-of-07168.16239",
+          "source_cluster_id": "163"
+        },
+        {
+          "doc_id": "clueweb12-1114wb-85-17190",
+          "source_cluster_id": "45"
+        },
+        {
+          "doc_id": "c4-4504-025572",
+          "source_cluster_id": "129"
+        }
+      ],
+      "hc:153:I0::yes": [
+        {
+          "doc_id": "en.noclean.c4-train.05969-of-07168.66912",
+          "source_cluster_id": "183"
+        },
+        {
+          "doc_id": "c4-2318-099555",
+          "source_cluster_id": "118"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.02129-of-07168.81634",
+          "source_cluster_id": "173"
+        }
+      ],
+      "hc:153:S:en.noclean.c4-train.02807-of-07168.3644:no": [
+        {
+          "doc_id": "c4-4175-073677",
+          "source_cluster_id": "102"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.00934-of-07168.25399",
+          "source_cluster_id": "175"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.02591-of-07168.79799",
+          "source_cluster_id": "156"
+        }
+      ],
+      "hc:153:C:en.noclean.c4-train.01010-of-07168.75996:no": [
+        {
+          "doc_id": "en.noclean.c4-train.00184-of-07168.43340",
+          "source_cluster_id": "187"
+        },
+        {
+          "doc_id": "c4-4674-011542",
+          "source_cluster_id": "143"
+        },
+        {
+          "doc_id": "c4-4184-071471",
+          "source_cluster_id": "136"
+        }
+      ],
+      "hc:153:X:en.noclean.c4-train.02807-of-07168.3644|en.noclean.c4-train.01010-of-07168.75996:no": [
+        {
+          "doc_id": "en.noclean.c4-train.01225-of-07168.143469",
+          "source_cluster_id": "168"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.05439-of-07168.65099",
+          "source_cluster_id": "187"
+        },
+        {
+          "doc_id": "clueweb12-0007wb-99-17617",
+          "source_cluster_id": "29"
+        }
+      ],
+      "hc:153:X:en.noclean.c4-train.01010-of-07168.75996|en.noclean.c4-train.02807-of-07168.3644:no": [
+        {
+          "doc_id": "en.noclean.c4-train.05398-of-07168.33660",
+          "source_cluster_id": "157"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.04414-of-07168.119354",
+          "source_cluster_id": "184"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.01359-of-07168.42848",
+          "source_cluster_id": "171"
+        }
+      ],
+      "hc:153:I0::no": [
+        {
+          "doc_id": "c4-6086-050909",
+          "source_cluster_id": "102"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.06297-of-07168.3773",
+          "source_cluster_id": "197"
+        },
+        {
+          "doc_id": "c4-5281-031917",
+          "source_cluster_id": "143"
+        }
+      ],
+      "hc:156:S:en.noclean.c4-train.00828-of-07168.147989:yes": [
+        {
+          "doc_id": "c4-6955-054669",
+          "source_cluster_id": "102"
+        },
+        {
+          "doc_id": "clueweb12-1113wb-67-17340",
+          "source_cluster_id": "30"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.02632-of-07168.100689",
+          "source_cluster_id": "158"
+        }
+      ],
+      "hc:156:C:en.noclean.c4-train.03860-of-07168.44892:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.01346-of-07168.111926",
+          "source_cluster_id": "160"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.01048-of-07168.25625",
+          "source_cluster_id": "184"
+        },
+        {
+          "doc_id": "c4-2740-030375",
+          "source_cluster_id": "101"
+        }
+      ],
+      "hc:156:X:en.noclean.c4-train.00828-of-07168.147989|en.noclean.c4-train.03860-of-07168.44892:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.05725-of-07168.146358",
+          "source_cluster_id": "174"
+        },
+        {
+          "doc_id": "c4-5175-042508",
+          "source_cluster_id": "146"
+        },
+        {
+          "doc_id": "c4-2342-101009",
+          "source_cluster_id": "102"
+        }
+      ],
+      "hc:156:X:en.noclean.c4-train.03860-of-07168.44892|en.noclean.c4-train.00828-of-07168.147989:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.02735-of-07168.112025",
+          "source_cluster_id": "177"
+        },
+        {
+          "doc_id": "c4-0958-056858",
+          "source_cluster_id": "144"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.04430-of-07168.63180",
+          "source_cluster_id": "179"
+        }
+      ],
+      "hc:156:I0::yes": [
+        {
+          "doc_id": "clueweb12-0605wb-47-31423",
+          "source_cluster_id": "46"
+        },
+        {
+          "doc_id": "clueweb12-0305wb-35-03319",
+          "source_cluster_id": "6"
+        },
+        {
+          "doc_id": "clueweb12-0004wb-19-24136",
+          "source_cluster_id": "34"
+        }
+      ],
+      "hc:156:S:en.noclean.c4-train.00828-of-07168.147989:no": [
+        {
+          "doc_id": "en.noclean.c4-train.00145-of-07168.97880",
+          "source_cluster_id": "167"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.06428-of-07168.1833",
+          "source_cluster_id": "158"
+        },
+        {
+          "doc_id": "c4-2586-002282",
+          "source_cluster_id": "136"
+        }
+      ],
+      "hc:156:C:en.noclean.c4-train.03860-of-07168.44892:no": [
+        {
+          "doc_id": "c4-0663-086435",
+          "source_cluster_id": "143"
+        },
+        {
+          "doc_id": "c4-3527-000344",
+          "source_cluster_id": "133"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.06332-of-07168.20195",
+          "source_cluster_id": "178"
+        }
+      ],
+      "hc:156:X:en.noclean.c4-train.00828-of-07168.147989|en.noclean.c4-train.03860-of-07168.44892:no": [
+        {
+          "doc_id": "en.noclean.c4-train.03806-of-07168.74676",
+          "source_cluster_id": "176"
+        },
+        {
+          "doc_id": "c4-0575-081319",
+          "source_cluster_id": "149"
+        },
+        {
+          "doc_id": "c4-0611-054299",
+          "source_cluster_id": "139"
+        }
+      ],
+      "hc:156:X:en.noclean.c4-train.03860-of-07168.44892|en.noclean.c4-train.00828-of-07168.147989:no": [
+        {
+          "doc_id": "clueweb12-0405wb-44-22924",
+          "source_cluster_id": "15"
+        },
+        {
+          "doc_id": "c4-2063-119655",
+          "source_cluster_id": "144"
+        },
+        {
+          "doc_id": "clueweb12-0406wb-47-05834",
+          "source_cluster_id": "12"
+        }
+      ],
+      "hc:156:I0::no": [
+        {
+          "doc_id": "c4-2342-101009",
+          "source_cluster_id": "102"
+        },
+        {
+          "doc_id": "c4-2818-027892",
+          "source_cluster_id": "103"
+        },
+        {
+          "doc_id": "c4-7057-070490",
+          "source_cluster_id": "131"
+        }
+      ],
+      "hc:168:S:en.noclean.c4-train.00459-of-07168.125665:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.03854-of-07168.115612",
+          "source_cluster_id": "185"
+        },
+        {
+          "doc_id": "c4-0173-139550",
+          "source_cluster_id": "101"
+        },
+        {
+          "doc_id": "c4-0974-065480",
+          "source_cluster_id": "102"
+        }
+      ],
+      "hc:168:C:en.noclean.c4-train.00917-of-07168.9888:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.03899-of-07168.69956",
+          "source_cluster_id": "178"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.01018-of-07168.19627",
+          "source_cluster_id": "154"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.04170-of-07168.243",
+          "source_cluster_id": "167"
+        }
+      ],
+      "hc:168:X:en.noclean.c4-train.00459-of-07168.125665|en.noclean.c4-train.00917-of-07168.9888:yes": [
+        {
+          "doc_id": "clueweb12-1211wb-42-20485",
+          "source_cluster_id": "29"
+        },
+        {
+          "doc_id": "clueweb12-0917wb-91-13618",
+          "source_cluster_id": "42"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.07104-of-07168.114321",
+          "source_cluster_id": "151"
+        }
+      ],
+      "hc:168:X:en.noclean.c4-train.00917-of-07168.9888|en.noclean.c4-train.00459-of-07168.125665:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.00119-of-07168.15194",
+          "source_cluster_id": "195"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.01113-of-07168.94116",
+          "source_cluster_id": "185"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.06313-of-07168.22070",
+          "source_cluster_id": "167"
+        }
+      ],
+      "hc:168:I0::yes": [
+        {
+          "doc_id": "en.noclean.c4-train.05136-of-07168.136938",
+          "source_cluster_id": "199"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.03894-of-07168.22832",
+          "source_cluster_id": "181"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.03441-of-07168.12496",
+          "source_cluster_id": "178"
+        }
+      ],
+      "hc:168:S:en.noclean.c4-train.00459-of-07168.125665:no": [
+        {
+          "doc_id": "en.noclean.c4-train.00175-of-07168.121996",
+          "source_cluster_id": "156"
+        },
+        {
+          "doc_id": "c4-1632-034401",
+          "source_cluster_id": "133"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.06835-of-07168.75532",
+          "source_cluster_id": "195"
+        }
+      ],
+      "hc:168:C:en.noclean.c4-train.00917-of-07168.9888:no": [
+        {
+          "doc_id": "en.noclean.c4-train.06417-of-07168.10649",
+          "source_cluster_id": "154"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.00471-of-07168.86654",
+          "source_cluster_id": "170"
+        },
+        {
+          "doc_id": "clueweb12-0205wb-01-27714",
+          "source_cluster_id": "36"
+        }
+      ],
+      "hc:168:X:en.noclean.c4-train.00459-of-07168.125665|en.noclean.c4-train.00917-of-07168.9888:no": [
+        {
+          "doc_id": "c4-1894-069987",
+          "source_cluster_id": "104"
+        },
+        {
+          "doc_id": "c4-2299-095176",
+          "source_cluster_id": "134"
+        },
+        {
+          "doc_id": "c4-0336-078332",
+          "source_cluster_id": "105"
+        }
+      ],
+      "hc:168:X:en.noclean.c4-train.00917-of-07168.9888|en.noclean.c4-train.00459-of-07168.125665:no": [
+        {
+          "doc_id": "en.noclean.c4-train.01590-of-07168.14369",
+          "source_cluster_id": "185"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.01150-of-07168.146708",
+          "source_cluster_id": "180"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.06479-of-07168.135988",
+          "source_cluster_id": "199"
+        }
+      ],
+      "hc:168:I0::no": [
+        {
+          "doc_id": "en.noclean.c4-train.03287-of-07168.121923",
+          "source_cluster_id": "181"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.03766-of-07168.122004",
+          "source_cluster_id": "157"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.02440-of-07168.98303",
+          "source_cluster_id": "199"
+        }
+      ],
+      "hc:179:S:en.noclean.c4-train.00112-of-07168.88799:yes": [
+        {
+          "doc_id": "c4-6423-108980",
+          "source_cluster_id": "131"
+        },
+        {
+          "doc_id": "c4-0377-026468",
+          "source_cluster_id": "140"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.06809-of-07168.52264",
+          "source_cluster_id": "160"
+        }
+      ],
+      "hc:179:C:en.noclean.c4-train.00067-of-07168.116876:yes": [
+        {
+          "doc_id": "clueweb12-0610wb-56-22692",
+          "source_cluster_id": "2"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.04523-of-07168.147226",
+          "source_cluster_id": "191"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.01239-of-07168.72841",
+          "source_cluster_id": "183"
+        }
+      ],
+      "hc:179:X:en.noclean.c4-train.00112-of-07168.88799|en.noclean.c4-train.00067-of-07168.116876:yes": [
+        {
+          "doc_id": "c4-0225-081004",
+          "source_cluster_id": "110"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.06764-of-07168.134324",
+          "source_cluster_id": "161"
+        },
+        {
+          "doc_id": "c4-0312-088870",
+          "source_cluster_id": "140"
+        }
+      ],
+      "hc:179:X:en.noclean.c4-train.00067-of-07168.116876|en.noclean.c4-train.00112-of-07168.88799:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.06951-of-07168.89426",
+          "source_cluster_id": "164"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.05326-of-07168.138453",
+          "source_cluster_id": "199"
+        },
+        {
+          "doc_id": "clueweb12-0702wb-39-26740",
+          "source_cluster_id": "40"
+        }
+      ],
+      "hc:179:I0::yes": [
+        {
+          "doc_id": "c4-4896-011800",
+          "source_cluster_id": "103"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.03030-of-07168.51607",
+          "source_cluster_id": "159"
+        },
+        {
+          "doc_id": "clueweb12-0509wb-27-02999",
+          "source_cluster_id": "42"
+        }
+      ],
+      "hc:179:S:en.noclean.c4-train.00112-of-07168.88799:no": [
+        {
+          "doc_id": "c4-0621-126341",
+          "source_cluster_id": "108"
+        },
+        {
+          "doc_id": "c4-0337-040604",
+          "source_cluster_id": "129"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.01184-of-07168.139057",
+          "source_cluster_id": "170"
+        }
+      ],
+      "hc:179:C:en.noclean.c4-train.00067-of-07168.116876:no": [
+        {
+          "doc_id": "en.noclean.c4-train.04512-of-07168.20631",
+          "source_cluster_id": "192"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.06760-of-07168.117058",
+          "source_cluster_id": "190"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.02082-of-07168.60005",
+          "source_cluster_id": "185"
+        }
+      ],
+      "hc:179:X:en.noclean.c4-train.00112-of-07168.88799|en.noclean.c4-train.00067-of-07168.116876:no": [
+        {
+          "doc_id": "c4-3700-025145",
+          "source_cluster_id": "140"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.04183-of-07168.7480",
+          "source_cluster_id": "154"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.05960-of-07168.116315",
+          "source_cluster_id": "191"
+        }
+      ],
+      "hc:179:X:en.noclean.c4-train.00067-of-07168.116876|en.noclean.c4-train.00112-of-07168.88799:no": [
+        {
+          "doc_id": "en.noclean.c4-train.00530-of-07168.69156",
+          "source_cluster_id": "154"
+        },
+        {
+          "doc_id": "c4-5963-049262",
+          "source_cluster_id": "102"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.04088-of-07168.35100",
+          "source_cluster_id": "152"
+        }
+      ],
+      "hc:179:I0::no": [
+        {
+          "doc_id": "clueweb12-1306wb-01-25810",
+          "source_cluster_id": "19"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.00828-of-07168.147989",
+          "source_cluster_id": "156"
+        },
+        {
+          "doc_id": "c4-1542-119061",
+          "source_cluster_id": "131"
+        }
+      ],
+      "hc:181:S:en.noclean.c4-train.01576-of-07168.102183:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.04637-of-07168.115268",
+          "source_cluster_id": "163"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.01687-of-07168.43855",
+          "source_cluster_id": "167"
+        },
+        {
+          "doc_id": "c4-6036-011059",
+          "source_cluster_id": "122"
+        }
+      ],
+      "hc:181:C:en.noclean.c4-train.00038-of-07168.46829:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.05354-of-07168.140499",
+          "source_cluster_id": "189"
+        },
+        {
+          "doc_id": "c4-1137-119883",
+          "source_cluster_id": "105"
+        },
+        {
+          "doc_id": "c4-2476-067451",
+          "source_cluster_id": "133"
+        }
+      ],
+      "hc:181:X:en.noclean.c4-train.01576-of-07168.102183|en.noclean.c4-train.00038-of-07168.46829:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.06018-of-07168.140077",
+          "source_cluster_id": "153"
+        },
+        {
+          "doc_id": "clueweb12-1606wb-27-15784",
+          "source_cluster_id": "10"
+        },
+        {
+          "doc_id": "c4-6540-075114",
+          "source_cluster_id": "105"
+        }
+      ],
+      "hc:181:X:en.noclean.c4-train.00038-of-07168.46829|en.noclean.c4-train.01576-of-07168.102183:yes": [
+        {
+          "doc_id": "c4-2057-102802",
+          "source_cluster_id": "110"
+        },
+        {
+          "doc_id": "c4-2581-097483",
+          "source_cluster_id": "128"
+        },
+        {
+          "doc_id": "c4-6478-035190",
+          "source_cluster_id": "115"
+        }
+      ],
+      "hc:181:I0::yes": [
+        {
+          "doc_id": "en.noclean.c4-train.04331-of-07168.35225",
+          "source_cluster_id": "197"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.06030-of-07168.115903",
+          "source_cluster_id": "173"
+        },
+        {
+          "doc_id": "c4-2195-016067",
+          "source_cluster_id": "140"
+        }
+      ],
+      "hc:181:S:en.noclean.c4-train.01576-of-07168.102183:no": [
+        {
+          "doc_id": "en.noclean.c4-train.02838-of-07168.56799",
+          "source_cluster_id": "184"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.06336-of-07168.20971",
+          "source_cluster_id": "152"
+        },
+        {
+          "doc_id": "c4-4402-100427",
+          "source_cluster_id": "111"
+        }
+      ],
+      "hc:181:C:en.noclean.c4-train.00038-of-07168.46829:no": [
+        {
+          "doc_id": "en.noclean.c4-train.01541-of-07168.56213",
+          "source_cluster_id": "178"
+        },
+        {
+          "doc_id": "clueweb12-0000wb-80-27428",
+          "source_cluster_id": "2"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.06524-of-07168.10497",
+          "source_cluster_id": "175"
+        }
+      ],
+      "hc:181:X:en.noclean.c4-train.01576-of-07168.102183|en.noclean.c4-train.00038-of-07168.46829:no": [
+        {
+          "doc_id": "en.noclean.c4-train.03200-of-07168.125495",
+          "source_cluster_id": "154"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.02146-of-07168.123015",
+          "source_cluster_id": "197"
+        },
+        {
+          "doc_id": "c4-3121-046518",
+          "source_cluster_id": "109"
+        }
+      ],
+      "hc:181:X:en.noclean.c4-train.00038-of-07168.46829|en.noclean.c4-train.01576-of-07168.102183:no": [
+        {
+          "doc_id": "en.noclean.c4-train.06243-of-07168.131605",
+          "source_cluster_id": "200"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.01231-of-07168.39125",
+          "source_cluster_id": "159"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.01761-of-07168.36076",
+          "source_cluster_id": "153"
+        }
+      ],
+      "hc:181:I0::no": [
+        {
+          "doc_id": "c4-3139-125194",
+          "source_cluster_id": "110"
+        },
+        {
+          "doc_id": "c4-1256-093978",
+          "source_cluster_id": "122"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.00022-of-07168.86042",
+          "source_cluster_id": "190"
+        }
+      ],
+      "hc:186:S:en.noclean.c4-train.00037-of-07168.41000:yes": [
+        {
+          "doc_id": "c4-0546-107437",
+          "source_cluster_id": "101"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.01348-of-07168.56956",
+          "source_cluster_id": "156"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.02290-of-07168.120983",
+          "source_cluster_id": "184"
+        }
+      ],
+      "hc:186:C:en.noclean.c4-train.00129-of-07168.10905:yes": [
+        {
+          "doc_id": "clueweb12-1208wb-98-23451",
+          "source_cluster_id": "38"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.04411-of-07168.114809",
+          "source_cluster_id": "156"
+        },
+        {
+          "doc_id": "clueweb12-0800tw-67-18251",
+          "source_cluster_id": "30"
+        }
+      ],
+      "hc:186:X:en.noclean.c4-train.00037-of-07168.41000|en.noclean.c4-train.00129-of-07168.10905:yes": [
+        {
+          "doc_id": "clueweb12-1402wb-48-02124",
+          "source_cluster_id": "28"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.02709-of-07168.11846",
+          "source_cluster_id": "188"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.01172-of-07168.111939",
+          "source_cluster_id": "159"
+        }
+      ],
+      "hc:186:X:en.noclean.c4-train.00129-of-07168.10905|en.noclean.c4-train.00037-of-07168.41000:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.04385-of-07168.136441",
+          "source_cluster_id": "185"
+        },
+        {
+          "doc_id": "clueweb12-1110wb-22-10582",
+          "source_cluster_id": "11"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.05418-of-07168.47686",
+          "source_cluster_id": "185"
+        }
+      ],
+      "hc:186:I0::yes": [
+        {
+          "doc_id": "clueweb12-1506wb-88-09399",
+          "source_cluster_id": "38"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.04999-of-07168.63414",
+          "source_cluster_id": "162"
+        },
+        {
+          "doc_id": "clueweb12-0510wb-19-08726",
+          "source_cluster_id": "4"
+        }
+      ],
+      "hc:186:S:en.noclean.c4-train.00037-of-07168.41000:no": [
+        {
+          "doc_id": "en.noclean.c4-train.05129-of-07168.101156",
+          "source_cluster_id": "168"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.00771-of-07168.95239",
+          "source_cluster_id": "158"
+        },
+        {
+          "doc_id": "c4-4347-143327",
+          "source_cluster_id": "129"
+        }
+      ],
+      "hc:186:C:en.noclean.c4-train.00129-of-07168.10905:no": [
+        {
+          "doc_id": "c4-4802-096430",
+          "source_cluster_id": "108"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.04633-of-07168.60819",
+          "source_cluster_id": "197"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.03442-of-07168.145698",
+          "source_cluster_id": "155"
+        }
+      ],
+      "hc:186:X:en.noclean.c4-train.00037-of-07168.41000|en.noclean.c4-train.00129-of-07168.10905:no": [
+        {
+          "doc_id": "en.noclean.c4-train.06282-of-07168.118875",
+          "source_cluster_id": "151"
+        },
+        {
+          "doc_id": "c4-3051-061681",
+          "source_cluster_id": "133"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.06029-of-07168.63585",
+          "source_cluster_id": "190"
+        }
+      ],
+      "hc:186:X:en.noclean.c4-train.00129-of-07168.10905|en.noclean.c4-train.00037-of-07168.41000:no": [
+        {
+          "doc_id": "en.noclean.c4-train.02243-of-07168.23103",
+          "source_cluster_id": "199"
+        },
+        {
+          "doc_id": "clueweb12-0908wb-68-17471",
+          "source_cluster_id": "36"
+        },
+        {
+          "doc_id": "c4-3068-128757",
+          "source_cluster_id": "144"
+        }
+      ],
+      "hc:186:I0::no": [
+        {
+          "doc_id": "c4-4697-129636",
+          "source_cluster_id": "128"
+        },
+        {
+          "doc_id": "c4-5332-056053",
+          "source_cluster_id": "131"
+        },
+        {
+          "doc_id": "c4-6613-014175",
+          "source_cluster_id": "134"
+        }
+      ],
+      "hc:192:S:en.noclean.c4-train.00090-of-07168.66350:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.05230-of-07168.128105",
+          "source_cluster_id": "170"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.00807-of-07168.13838",
+          "source_cluster_id": "158"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.04940-of-07168.52709",
+          "source_cluster_id": "174"
+        }
+      ],
+      "hc:192:C:en.noclean.c4-train.00181-of-07168.28964:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.03710-of-07168.47018",
+          "source_cluster_id": "173"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.01225-of-07168.38634",
+          "source_cluster_id": "154"
+        },
+        {
+          "doc_id": "clueweb12-1307wb-46-06021",
+          "source_cluster_id": "36"
+        }
+      ],
+      "hc:192:X:en.noclean.c4-train.00090-of-07168.66350|en.noclean.c4-train.00181-of-07168.28964:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.06951-of-07168.102122",
+          "source_cluster_id": "159"
+        },
+        {
+          "doc_id": "c4-4529-007545",
+          "source_cluster_id": "134"
+        },
+        {
+          "doc_id": "clueweb12-1610wb-71-13594",
+          "source_cluster_id": "21"
+        }
+      ],
+      "hc:192:X:en.noclean.c4-train.00181-of-07168.28964|en.noclean.c4-train.00090-of-07168.66350:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.02692-of-07168.52891",
+          "source_cluster_id": "194"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.07108-of-07168.113731",
+          "source_cluster_id": "197"
+        },
+        {
+          "doc_id": "c4-0110-119243",
+          "source_cluster_id": "118"
+        }
+      ],
+      "hc:192:I0::yes": [
+        {
+          "doc_id": "en.noclean.c4-train.04716-of-07168.103441",
+          "source_cluster_id": "185"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.03882-of-07168.50287",
+          "source_cluster_id": "173"
+        },
+        {
+          "doc_id": "clueweb12-0607wb-97-33897",
+          "source_cluster_id": "2"
+        }
+      ],
+      "hc:192:S:en.noclean.c4-train.00090-of-07168.66350:no": [
+        {
+          "doc_id": "en.noclean.c4-train.07027-of-07168.30281",
+          "source_cluster_id": "156"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.03857-of-07168.8301",
+          "source_cluster_id": "176"
+        },
+        {
+          "doc_id": "c4-0150-011885",
+          "source_cluster_id": "103"
+        }
+      ],
+      "hc:192:C:en.noclean.c4-train.00181-of-07168.28964:no": [
+        {
+          "doc_id": "c4-3426-131607",
+          "source_cluster_id": "128"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.05591-of-07168.116476",
+          "source_cluster_id": "190"
+        },
+        {
+          "doc_id": "c4-5134-122960",
+          "source_cluster_id": "133"
+        }
+      ],
+      "hc:192:X:en.noclean.c4-train.00090-of-07168.66350|en.noclean.c4-train.00181-of-07168.28964:no": [
+        {
+          "doc_id": "c4-6422-029535",
+          "source_cluster_id": "105"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.05320-of-07168.50509",
+          "source_cluster_id": "152"
+        },
+        {
+          "doc_id": "c4-3074-096810",
+          "source_cluster_id": "143"
+        }
+      ],
+      "hc:192:X:en.noclean.c4-train.00181-of-07168.28964|en.noclean.c4-train.00090-of-07168.66350:no": [
+        {
+          "doc_id": "c4-7000-064459",
+          "source_cluster_id": "143"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.02369-of-07168.81115",
+          "source_cluster_id": "173"
+        },
+        {
+          "doc_id": "c4-4767-124040",
+          "source_cluster_id": "136"
+        }
+      ],
+      "hc:192:I0::no": [
+        {
+          "doc_id": "en.noclean.c4-train.02031-of-07168.97044",
+          "source_cluster_id": "154"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.00928-of-07168.50932",
+          "source_cluster_id": "159"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.05230-of-07168.12943",
+          "source_cluster_id": "160"
+        }
+      ],
+      "hc:20:S:clueweb12-0103wb-27-27063:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.01139-of-07168.25565",
+          "source_cluster_id": "186"
+        },
+        {
+          "doc_id": "c4-3955-063057",
+          "source_cluster_id": "133"
+        },
+        {
+          "doc_id": "clueweb12-0808wb-73-24466",
+          "source_cluster_id": "37"
+        }
+      ],
+      "hc:20:C:clueweb12-0200wb-17-01262:yes": [
+        {
+          "doc_id": "c4-4927-069503",
+          "source_cluster_id": "111"
+        },
+        {
+          "doc_id": "clueweb12-1106wb-70-08672",
+          "source_cluster_id": "8"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.06976-of-07168.86835",
+          "source_cluster_id": "158"
+        }
+      ],
+      "hc:20:X:clueweb12-0103wb-27-27063|clueweb12-0200wb-17-01262:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.00471-of-07168.10412",
+          "source_cluster_id": "154"
+        },
+        {
+          "doc_id": "c4-5415-146486",
+          "source_cluster_id": "134"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.00410-of-07168.95713",
+          "source_cluster_id": "179"
+        }
+      ],
+      "hc:20:X:clueweb12-0200wb-17-01262|clueweb12-0103wb-27-27063:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.00587-of-07168.145518",
+          "source_cluster_id": "190"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.05916-of-07168.56765",
+          "source_cluster_id": "183"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.05071-of-07168.111604",
+          "source_cluster_id": "175"
+        }
+      ],
+      "hc:20:I0::yes": [
+        {
+          "doc_id": "c4-1976-073095",
+          "source_cluster_id": "144"
+        },
+        {
+          "doc_id": "clueweb12-0207wb-05-31772",
+          "source_cluster_id": "40"
+        },
+        {
+          "doc_id": "clueweb12-0110wb-74-05890",
+          "source_cluster_id": "43"
+        }
+      ],
+      "hc:20:S:clueweb12-0103wb-27-27063:no": [
+        {
+          "doc_id": "en.noclean.c4-train.00404-of-07168.118763",
+          "source_cluster_id": "158"
+        },
+        {
+          "doc_id": "c4-3304-010071",
+          "source_cluster_id": "114"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.04927-of-07168.36222",
+          "source_cluster_id": "195"
+        }
+      ],
+      "hc:20:C:clueweb12-0200wb-17-01262:no": [
+        {
+          "doc_id": "en.noclean.c4-train.01583-of-07168.136251",
+          "source_cluster_id": "193"
+        },
+        {
+          "doc_id": "c4-5183-088901",
+          "source_cluster_id": "103"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.03919-of-07168.137024",
+          "source_cluster_id": "190"
+        }
+      ],
+      "hc:20:X:clueweb12-0103wb-27-27063|clueweb12-0200wb-17-01262:no": [
+        {
+          "doc_id": "c4-2982-061125",
+          "source_cluster_id": "146"
+        },
+        {
+          "doc_id": "clueweb12-0811wb-23-12798",
+          "source_cluster_id": "4"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.00568-of-07168.81099",
+          "source_cluster_id": "194"
+        }
+      ],
+      "hc:20:X:clueweb12-0200wb-17-01262|clueweb12-0103wb-27-27063:no": [
+        {
+          "doc_id": "c4-5639-065488",
+          "source_cluster_id": "118"
+        },
+        {
+          "doc_id": "clueweb12-0108wb-63-33547",
+          "source_cluster_id": "2"
+        },
+        {
+          "doc_id": "clueweb12-0600wb-32-01470",
+          "source_cluster_id": "9"
+        }
+      ],
+      "hc:20:I0::no": [
+        {
+          "doc_id": "c4-3455-002461",
+          "source_cluster_id": "102"
+        },
+        {
+          "doc_id": "clueweb12-0203wb-49-10559",
+          "source_cluster_id": "38"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.04745-of-07168.135421",
+          "source_cluster_id": "162"
+        }
+      ],
+      "hc:42:S:clueweb12-0303wb-86-34251:yes": [
+        {
+          "doc_id": "c4-5578-025906",
+          "source_cluster_id": "129"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.03054-of-07168.107816",
+          "source_cluster_id": "188"
+        },
+        {
+          "doc_id": "clueweb12-0910wb-30-09851",
+          "source_cluster_id": "38"
+        }
+      ],
+      "hc:42:C:clueweb12-1508wb-70-04632:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.00775-of-07168.68527",
+          "source_cluster_id": "170"
+        },
+        {
+          "doc_id": "c4-1757-076450",
+          "source_cluster_id": "131"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.07145-of-07168.83590",
+          "source_cluster_id": "167"
+        }
+      ],
+      "hc:42:X:clueweb12-0303wb-86-34251|clueweb12-1508wb-70-04632:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.01954-of-07168.10536",
+          "source_cluster_id": "158"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.04765-of-07168.42191",
+          "source_cluster_id": "190"
+        },
+        {
+          "doc_id": "clueweb12-0010wb-38-11220",
+          "source_cluster_id": "2"
+        }
+      ],
+      "hc:42:X:clueweb12-1508wb-70-04632|clueweb12-0303wb-86-34251:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.02692-of-07168.52891",
+          "source_cluster_id": "194"
+        },
+        {
+          "doc_id": "clueweb12-0712wb-71-26879",
+          "source_cluster_id": "19"
+        },
+        {
+          "doc_id": "c4-3932-060353",
+          "source_cluster_id": "140"
+        }
+      ],
+      "hc:42:I0::yes": [
+        {
+          "doc_id": "en.noclean.c4-train.05850-of-07168.17092",
+          "source_cluster_id": "182"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.00974-of-07168.37664",
+          "source_cluster_id": "157"
+        },
+        {
+          "doc_id": "clueweb12-0916wb-80-23090",
+          "source_cluster_id": "25"
+        }
+      ],
+      "hc:42:S:clueweb12-0303wb-86-34251:no": [
+        {
+          "doc_id": "en.noclean.c4-train.01235-of-07168.46982",
+          "source_cluster_id": "154"
+        },
+        {
+          "doc_id": "c4-7085-093566",
+          "source_cluster_id": "112"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.04526-of-07168.71574",
+          "source_cluster_id": "155"
+        }
+      ],
+      "hc:42:C:clueweb12-1508wb-70-04632:no": [
+        {
+          "doc_id": "c4-6827-002628",
+          "source_cluster_id": "111"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.05330-of-07168.118148",
+          "source_cluster_id": "162"
+        },
+        {
+          "doc_id": "c4-1971-002915",
+          "source_cluster_id": "133"
+        }
+      ],
+      "hc:42:X:clueweb12-0303wb-86-34251|clueweb12-1508wb-70-04632:no": [
+        {
+          "doc_id": "en.noclean.c4-train.01398-of-07168.38359",
+          "source_cluster_id": "162"
+        },
+        {
+          "doc_id": "c4-4412-136449",
+          "source_cluster_id": "102"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.01704-of-07168.10276",
+          "source_cluster_id": "180"
+        }
+      ],
+      "hc:42:X:clueweb12-1508wb-70-04632|clueweb12-0303wb-86-34251:no": [
+        {
+          "doc_id": "c4-6984-050052",
+          "source_cluster_id": "136"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.00914-of-07168.103108",
+          "source_cluster_id": "187"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.05592-of-07168.46484",
+          "source_cluster_id": "159"
+        }
+      ],
+      "hc:42:I0::no": [
+        {
+          "doc_id": "en.noclean.c4-train.01675-of-07168.76398",
+          "source_cluster_id": "173"
+        },
+        {
+          "doc_id": "clueweb12-0411wb-91-08847",
+          "source_cluster_id": "4"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.00067-of-07168.133997",
+          "source_cluster_id": "170"
+        }
+      ],
+      "hc:44:S:clueweb12-0610wb-64-09250:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.03054-of-07168.107816",
+          "source_cluster_id": "188"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.02338-of-07168.112698",
+          "source_cluster_id": "188"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.07069-of-07168.48303",
+          "source_cluster_id": "164"
+        }
+      ],
+      "hc:44:C:clueweb12-0005wb-86-07578:yes": [
+        {
+          "doc_id": "c4-3691-086238",
+          "source_cluster_id": "103"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.06982-of-07168.83147",
+          "source_cluster_id": "187"
+        },
+        {
+          "doc_id": "c4-4017-031079",
+          "source_cluster_id": "128"
+        }
+      ],
+      "hc:44:X:clueweb12-0610wb-64-09250|clueweb12-0005wb-86-07578:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.00024-of-07168.4025",
+          "source_cluster_id": "197"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.03207-of-07168.137682",
+          "source_cluster_id": "163"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.02156-of-07168.16507",
+          "source_cluster_id": "200"
+        }
+      ],
+      "hc:44:X:clueweb12-0005wb-86-07578|clueweb12-0610wb-64-09250:yes": [
+        {
+          "doc_id": "en.noclean.c4-train.04663-of-07168.102036",
+          "source_cluster_id": "193"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.06037-of-07168.34548",
+          "source_cluster_id": "173"
+        },
+        {
+          "doc_id": "clueweb12-0300wb-72-03614",
+          "source_cluster_id": "2"
+        }
+      ],
+      "hc:44:I0::yes": [
+        {
+          "doc_id": "en.noclean.c4-train.03380-of-07168.1256",
+          "source_cluster_id": "170"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.03148-of-07168.18225",
+          "source_cluster_id": "170"
+        },
+        {
+          "doc_id": "c4-6368-076554",
+          "source_cluster_id": "101"
+        }
+      ],
+      "hc:44:S:clueweb12-0610wb-64-09250:no": [
+        {
+          "doc_id": "c4-6385-029622",
+          "source_cluster_id": "129"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.00725-of-07168.5482",
+          "source_cluster_id": "186"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.05433-of-07168.114493",
+          "source_cluster_id": "151"
+        }
+      ],
+      "hc:44:C:clueweb12-0005wb-86-07578:no": [
+        {
+          "doc_id": "clueweb12-0914wb-71-20023",
+          "source_cluster_id": "2"
+        },
+        {
+          "doc_id": "c4-2918-087649",
+          "source_cluster_id": "103"
+        },
+        {
+          "doc_id": "c4-4046-076337",
+          "source_cluster_id": "140"
+        }
+      ],
+      "hc:44:X:clueweb12-0610wb-64-09250|clueweb12-0005wb-86-07578:no": [
+        {
+          "doc_id": "c4-1090-133638",
+          "source_cluster_id": "143"
+        },
+        {
+          "doc_id": "c4-1917-088071",
+          "source_cluster_id": "127"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.03808-of-07168.69483",
+          "source_cluster_id": "179"
+        }
+      ],
+      "hc:44:X:clueweb12-0005wb-86-07578|clueweb12-0610wb-64-09250:no": [
+        {
+          "doc_id": "c4-4367-131446",
+          "source_cluster_id": "146"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.04639-of-07168.82745",
+          "source_cluster_id": "154"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.03053-of-07168.50896",
+          "source_cluster_id": "159"
+        }
+      ],
+      "hc:44:I0::no": [
+        {
+          "doc_id": "en.noclean.c4-train.04107-of-07168.14495",
+          "source_cluster_id": "156"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.03143-of-07168.146003",
+          "source_cluster_id": "174"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.02439-of-07168.7877",
+          "source_cluster_id": "199"
+        }
+      ],
+      "hc:50:S:clueweb12-0701wb-01-03973:yes": [
+        {
+          "doc_id": "c4-1709-006651",
+          "source_cluster_id": "137"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.01492-of-07168.58712",
+          "source_cluster_id": "168"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.05600-of-07168.144224",
+          "source_cluster_id": "190"
+        }
+      ],
+      "hc:50:C:clueweb12-0101wb-74-06021:yes": [
+        {
+          "doc_id": "clueweb12-0104wb-91-30282",
+          "source_cluster_id": "36"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.02092-of-07168.111986",
+          "source_cluster_id": "175"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.00777-of-07168.132421",
+          "source_cluster_id": "194"
+        }
+      ],
+      "hc:50:X:clueweb12-0701wb-01-03973|clueweb12-0101wb-74-06021:yes": [
+        {
+          "doc_id": "clueweb12-0210wb-85-28372",
+          "source_cluster_id": "31"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.02020-of-07168.38378",
+          "source_cluster_id": "175"
+        },
+        {
+          "doc_id": "c4-0924-004037",
+          "source_cluster_id": "102"
+        }
+      ],
+      "hc:50:X:clueweb12-0101wb-74-06021|clueweb12-0701wb-01-03973:yes": [
+        {
+          "doc_id": "c4-2519-019630",
+          "source_cluster_id": "128"
+        },
+        {
+          "doc_id": "clueweb12-1508wb-17-10591",
+          "source_cluster_id": "11"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.03976-of-07168.122716",
+          "source_cluster_id": "161"
+        }
+      ],
+      "hc:50:I0::yes": [
+        {
+          "doc_id": "en.noclean.c4-train.02120-of-07168.86912",
+          "source_cluster_id": "174"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.06397-of-07168.102558",
+          "source_cluster_id": "186"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.03429-of-07168.22621",
+          "source_cluster_id": "177"
+        }
+      ],
+      "hc:50:S:clueweb12-0701wb-01-03973:no": [
+        {
+          "doc_id": "c4-6920-079209",
+          "source_cluster_id": "143"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.02667-of-07168.123522",
+          "source_cluster_id": "183"
+        },
+        {
+          "doc_id": "clueweb12-0605wb-40-21739",
+          "source_cluster_id": "12"
+        }
+      ],
+      "hc:50:C:clueweb12-0101wb-74-06021:no": [
+        {
+          "doc_id": "en.noclean.c4-train.00405-of-07168.58751",
+          "source_cluster_id": "154"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.02404-of-07168.77276",
+          "source_cluster_id": "197"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.00809-of-07168.78894",
+          "source_cluster_id": "156"
+        }
+      ],
+      "hc:50:X:clueweb12-0701wb-01-03973|clueweb12-0101wb-74-06021:no": [
+        {
+          "doc_id": "en.noclean.c4-train.06745-of-07168.68185",
+          "source_cluster_id": "199"
+        },
+        {
+          "doc_id": "c4-2263-021710",
+          "source_cluster_id": "101"
+        },
+        {
+          "doc_id": "clueweb12-0501wb-27-05037",
+          "source_cluster_id": "12"
+        }
+      ],
+      "hc:50:X:clueweb12-0101wb-74-06021|clueweb12-0701wb-01-03973:no": [
+        {
+          "doc_id": "en.noclean.c4-train.00008-of-07168.80376",
+          "source_cluster_id": "175"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.03283-of-07168.66940",
+          "source_cluster_id": "156"
+        },
+        {
+          "doc_id": "clueweb12-0202wb-48-26217",
+          "source_cluster_id": "35"
+        }
+      ],
+      "hc:50:I0::no": [
+        {
+          "doc_id": "en.noclean.c4-train.00484-of-07168.106787",
+          "source_cluster_id": "192"
+        },
+        {
+          "doc_id": "en.noclean.c4-train.02575-of-07168.133943",
+          "source_cluster_id": "177"
+        },
+        {
+          "doc_id": "clueweb12-0401wb-52-00055",
+          "source_cluster_id": "4"
+        }
+      ]
+    },
+    "design": "Nested sampling: 3 distractors sampled per item (seed 20261207, without replacement, own cluster excluded); k_dist=1 appends the first, k_dist=3 appends all three, as extra sources with full document text; windows top-16/source as frozen."
+  },
+  "module_c": {
+    "status": "DONE",
+    "by_max_windows": {
+      "6": {
+        "max_windows_per_source": 6,
+        "source": "fresh_gpu",
+        "n_items": 275,
+        "n_candidate_windows": 71954,
+        "n_selected_windows": 2100,
+        "truncation_rate_pct": 97.0815,
+        "paired_objective": 0.244227,
+        "brier": 0.161305,
+        "hinge": 0.082922,
+        "n_canonical_items": 250,
+        "n_pairs": 50,
+        "paired_sx_rejection_q_frac": 0.88,
+        "mean_sx_drop": 0.268953,
+        "macro_f1_x_vs_sc": 0.540441,
+        "f1_x_vs_sc": 0.375,
+        "four_way_macro_f1": 0.498631,
+        "f1_S": 0.46,
+        "f1_C": 0.266667,
+        "f1_X": 0.375,
+        "f1_I": 0.892857,
+        "dupneg_verdict_S": 14,
+        "dupneg_verdict_C": 4,
+        "dupneg_verdict_X": 2,
+        "dupneg_verdict_I": 5,
+        "dupneg_frac_S": 0.56
+      },
+      "16": {
+        "max_windows_per_source": 16,
+        "source": "cache",
+        "n_items": 275,
+        "n_candidate_windows": 71954,
+        "n_selected_windows": 5600,
+        "truncation_rate_pct": 92.2172,
+        "paired_objective": 0.200995,
+        "brier": 0.13432,
+        "hinge": 0.066674,
+        "n_canonical_items": 250,
+        "n_pairs": 50,
+        "paired_sx_rejection_q_frac": 0.84,
+        "mean_sx_drop": 0.259212,
+        "macro_f1_x_vs_sc": 0.574645,
+        "f1_x_vs_sc": 0.493827,
+        "four_way_macro_f1": 0.503079,
+        "f1_S": 0.466667,
+        "f1_C": 0.071429,
+        "f1_X": 0.493827,
+        "f1_I": 0.980392,
+        "dupneg_verdict_S": 14,
+        "dupneg_verdict_C": 1,
+        "dupneg_verdict_X": 9,
+        "dupneg_verdict_I": 1,
+        "dupneg_frac_S": 0.56
+      },
+      "32": {
+        "max_windows_per_source": 32,
+        "source": "fresh_gpu",
+        "n_items": 275,
+        "n_candidate_windows": 71954,
+        "n_selected_windows": 11182,
+        "truncation_rate_pct": 84.4595,
+        "paired_objective": 0.206499,
+        "brier": 0.133058,
+        "hinge": 0.073441,
+        "n_canonical_items": 250,
+        "n_pairs": 50,
+        "paired_sx_rejection_q_frac": 0.76,
+        "mean_sx_drop": 0.242626,
+        "macro_f1_x_vs_sc": 0.584978,
+        "f1_x_vs_sc": 0.539326,
+        "four_way_macro_f1": 0.516445,
+        "f1_S": 0.452381,
+        "f1_C": 0.074074,
+        "f1_X": 0.539326,
+        "f1_I": 1.0,
+        "dupneg_verdict_S": 14,
+        "dupneg_verdict_C": 1,
+        "dupneg_verdict_X": 10,
+        "dupneg_verdict_I": 0,
+        "dupneg_frac_S": 0.56
+      }
+    },
+    "w16_identity_check": {
+      "max_abs_delta_q": 0.0,
+      "mean_abs_delta_q": 0.0,
+      "verdict_agreement": "275/275",
+      "flag_max_delta_q_gt_0.01": false
+    },
+    "design": "W=16 metrics from frozen cache; W=6/W=32 fresh Scorer C; fresh W=16 rescore is the identity check. Truncation = 1 - selected/candidate (pre-filter candidates) over 275 TEST items."
+  },
+  "gpu": {
+    "wall_seconds": 1974.163,
+    "quota_hours_estimate": 0.548379,
+    "device": "Tesla T4",
+    "model_load_seconds": 46.306,
+    "cap_hours": 3.0,
+    "within_cap": true
+  },
+  "notes": [
+    "Frozen config {'beta': 0.0, 'gamma': 0.25, 'tau_0': 0.4, 'tau_x': 0.7, 'eta': 0.0, 'zeta': 1.0} (source local:/kaggle/working/medrisk-verify/manifests/n2_dev_frozen_config.json).",
+    "Cache: 1106 profiles, 28626 window rows (n2-profile-cache).",
+    "Module A ordering disclosure: BM25 rank is not in the cache (window_idx = original candidate index, document order); both truncation rules order by document order. The control matches window COUNT (the maxima-bias variable).",
+    "Bootstrap: HealthContradict download status=downloaded, lfs=lfs_batch_api, rows=920.",
+    "Bootstrap: SciFact download status=downloaded.",
+    "Bootstrap: HealthFC download status=downloaded.",
+    "Could not read /kaggle/working/data/raw/healthcontradict_repo/dataset/dataset_ready.jsonl: Unterminated string starting at: line 1 column 112 (char 111)",
+    "Loaded 920 rows from tarball member HealthContradict-97925bf/dataset/dataset_ready.jsonl.",
+    "Stance file: /kaggle/working/data/raw/healthcontradict_repo/doc/doc-all-stance.csv (118558287 bytes).",
+    "Stance+text parsed: rows=10066, with stance=10066, value_counts={'yes': 8169, 'no': 1897}, unique topics=129, unique doc_ids=10040, duplicate doc_ids=26.",
+    "Loaded 920 doc-contradict rows from /kaggle/working/data/raw/healthcontradict_repo/doc/doc-contradict.csv.",
+    "MEI rebuilt: 81 questions, 1106 items.",
+    "Module B distractor pool: 10064 documents; nested sampling (k=1 is the first of k=3), seed 20261207, own cluster excluded."
+  ],
+  "warnings": [],
+  "wall_hours": 0.567891,
+  "generated_at_utc": "2026-12-13 15:05:37 UTC"
+}
