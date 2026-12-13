@@ -14,11 +14,12 @@ Conventions:
   timestamps. Where a deviation has no directly timestamped artifact, it is
   dated by the completion date of the stage that implemented it, and this is
   stated explicitly.
-- "Thesis core" = the 30-day reduced design (E1 matched interventions,
-  pooled E2 with 3-fold cross-fitting, k/qualifier ablations, SciFact
-  transfer; hypotheses H1, H2, H3a). "Extended diagnostics" = full-programme
-  items executed early within budget; they are reported separately and are
-  not thesis-core confirmatory results.
+- "Primary Thesis Scope" = E1 matched interventions, pooled E2 with
+  3-fold cross-fitting, k/qualifier ablations, and SciFact transfer
+  (hypotheses H1, H2, H3a). "Extended Diagnostic Evaluations" = diagnostic
+  evaluations beyond the primary scope, completed within the approved
+  compute budget; they are reported separately and do not form part of the
+  confirmatory analysis.
 - No result file (CSV/JSON/Parquet) was modified to produce this log.
 
 ---
@@ -131,7 +132,7 @@ Conventions:
     analysis (generated 2026-12-13 11:28 UTC; point estimates verified
     identical to N5 where they overlap).
 
-## A4. Extended full-programme diagnostics executed within budget, separated from the thesis core
+## A4. Extended Diagnostic Evaluations completed within budget, separated from the Primary Thesis Scope
 
 - **Dates:** HealthFC E3 within N3 (8 December 2026, CHECKPOINT
   2026-12-08 10:27 UTC); MedHallu E4 in N4 (8 December 2026,
@@ -139,14 +140,14 @@ Conventions:
   (8 December 2026, 2026-12-08 13:38 UTC). Dated by stage completion in
   `CHECKPOINT.md`.
 - **Proposal:** HealthFC transfer, MedHallu external evaluation (H3b),
-  the retrieval diagnostic, and the 7B check are **full-programme**
-  (six-month) items, outside the 30-day thesis core; the proposal's
-  cut-first rule lists them first if the 40-quota-hour cap binds.
-- **Implemented:** all four were executed early because actual GPU use ran
-  far below plan. Total actual use is **~5.57 / 40.0 GPU quota-hours**
-  (4.971 logged in `CHECKPOINT.md`, plus one identical retried N8 run
-  whose push failed; see README GPU accounting). No thesis-core analysis
-  was displaced, and no confirmatory claim rests on these diagnostics:
+  the retrieval diagnostic, and the 7B check are designated in the
+  proposal as extended diagnostics beyond the Primary Thesis Scope, to be
+  omitted first if the 40-quota-hour cap binds (paraphrased).
+- **Implemented:** all four were completed within the approved compute
+  budget. Total actual use is **~5.57 / 40.0 GPU quota-hours**
+  (4.971 logged in `CHECKPOINT.md`, plus one repeated identical N8 run;
+  see README GPU accounting). No Primary Thesis Scope analysis was
+  displaced, and no confirmatory claim rests on these diagnostics:
   - HealthFC E3 native transfer (Macro-F1 MRV 0.605838 vs. DeBERTa
     0.505685 on TEST) — `results/e3_summary.csv`.
   - MedHallu E4 (1,000 `pqa_labeled` pairs; MRV paired accuracy 0.253
@@ -161,7 +162,7 @@ Conventions:
     sub-deviation: the 7B check ran on the held-out TEST split per the
     execution guide, whereas the proposal specified a development-only
     subset; and deterministic BM25 reranking was used instead of the
-    MedCPT cross-encoder (full-programme only).
+    MedCPT cross-encoder (extended diagnostic only).
 - **Separation rule:** extended-diagnostic numbers appear in the thesis
   only in the clearly-labelled extended-diagnostics table (Table 5.7)
   and are never pooled with, or substituted for, H1/H2/H3a confirmatory
@@ -182,7 +183,8 @@ Conventions:
   or adapted data — only code, split IDs/hashes, aggregate metrics, and
   figures (`.gitignore` blocks `data/raw/` and cache/model files).
   HealthFC (CC BY-NC-ND 4.0) is under the same zero-redistribution rule.
-- **Verification artifacts:** `README.md` (Scope / Licences section),
+- **Verification artifacts:** `README.md` (Data governance and licences
+  section),
   `.gitignore`, and the absence of any data file in the repo tree.
   This entry will be updated when author confirmation and supervisor
   sign-off are logged; until then the conservative status above governs
@@ -197,9 +199,9 @@ Conventions:
 | A1 | Window cap 6 → 16 per source | 8 Dec 2026 | `manifests/n2_dev_frozen_config.json`; audit `results/n8_truncation_sensitivity.csv` |
 | A2 | Scorer C prior subtraction locked from DEV ablation | 8 Dec 2026 | `manifests/n2a_dev_scorer_ablation.json` |
 | A3 | N5 guide_per_group primary → N7 cross-fitting + logistic + 3-contrast Holm; per-group withdrawn/descriptive | 8 Dec 2026 (N5); 13 Dec 2026 (N7) | `results/n7_proposal_alignment.json`; `results/n5_summary.json` design_note |
-| A4 | Extended diagnostics (HealthFC E3, MedHallu E4, 7B + retrieval N6) run within budget, separated from thesis core | 8 Dec 2026 | `results/e3_summary.csv`, `results/e4_medhallu.csv`, `results/n6_stress.csv` |
+| A4 | Extended Diagnostic Evaluations (HealthFC E3, MedHallu E4, 7B + retrieval N6) completed within budget, separated from Primary Thesis Scope | 8 Dec 2026 | `results/e3_summary.csv`, `results/e4_medhallu.csv`, `results/n6_stress.csv` |
 | A5 | HealthContradict licence checkpoint status | 14 Dec 2026 | `README.md` licences; `.gitignore` |
 
-*Log compiled 13 December 2026 (Sprint 3, 0 GPU hours, no new experiments,
-no result files modified). Experiments N0–N8 are permanently frozen;
-see `CHECKPOINT.md`.*
+*Log compiled 13 December 2026. Compilation involved no new experiments
+and no modification of result files. Experiments N0–N8 are permanently
+frozen; see `CHECKPOINT.md`.*
