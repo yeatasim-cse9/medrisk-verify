@@ -111,7 +111,20 @@ cross-fitting): MedRisk-Verify 0.961 / 0.961 / 0.821; simple
 0.961 / 0.961 / 0.861; logistic (fold-fit) 1.000 / 0.999 / 0.802;
 logistic (dev-fit) 0.956 / 0.956 / 0.901; continuous $s(E)$ as
 MedRisk-Verify. Certification, not the CRC threshold, is the binding
-constraint on HealthContradict.}
+constraint on HealthContradict. Note on risk vs.\ item counts: for
+MedRisk-Verify (identically simple and continuous $s(E)$), any-error
+risk $0.012$ is cluster-level ($1/81$ test-fold clusters had at least
+one accepted non-S item), whereas item-level acceptance comprised $4$
+retained S items and $6$ accepted non-S items. The $U$ CIs use
+\texttt{bootstrap\_crossfit}, which resamples cluster indices with
+replacement prior to fixed fold-position slicing and redoes the full
+cross-fit for each resample; this is reported alongside the
+leakage-free Out-of-DEV 61-cluster result for MedRisk-Verify
+($U = 0.049$, 95\% CI $[0.000,\ 0.295]$, any-error risk $0.016$
+($1/61$ clusters), $6/122$ S items retained, $6$ non-S items
+accepted, nontrivial in $1/3$ folds;
+\texttt{results/n7\_crossfit\_e2.csv}, design
+\texttt{crossfit61\_outofdev}).}
 \end{table}
 
 % ---------------------------------------------------------------------
@@ -143,7 +156,7 @@ System (TEST) & Macro-F1 & F1$_X$ & Objective & Rejection & 4-way Macro-F1 & F1$
 MedRisk-Verify & 0.575 & 0.494 & 0.201 & 0.840 & 0.503 & 0.071 \\
 Joint-context Qwen (prior) & 0.333 & 0.000 & 0.641 & 0.560 & 0.363 & 0.327 \\
 Joint-context Qwen (raw) & 0.333 & 0.000 & 0.609 & 0.600 & 0.188 & 0.000 \\
-DeBERTa (two-sided NLI/QA) & 0.531 & 0.394 & 0.369 & 0.600 & 0.560 & 0.423 \\
+DeBERTa (two-sided NLI/QA) & 0.531 & 0.394 & 0.369 & 0.600 & 0.507 & 0.302 \\
 Simple $a(1-b)$ & -- & -- & 0.278 & 0.520 & -- & -- \\
 Hard gate & -- & -- & 0.480 & 0.280 & -- & -- \\
 Logistic (fitted, comparator d) & -- & -- & 0.107 & 1.000 & -- & -- \\
