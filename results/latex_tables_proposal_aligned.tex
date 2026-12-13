@@ -1,0 +1,84 @@
+% N7 Sprint 1 -- proposal-aligned tables (scripts/07_proposal_alignment_cpu.py).
+% Primary E2 design: pooled 3-fold cross-fitting (Proposal S6.4 / Appendix A).
+
+\begin{table}[t]
+\centering
+\caption{Primary E2 (Proposal \S6.4): pooled 3-fold cross-fitting over the 81 HealthContradict question-clusters ($n_{\mathrm{cal}}=54$, $n_{\mathrm{test}}=27$ per fold; $\alpha=0.10$, $\delta^*_{\mathrm{fold}}=0.05/3$, strict $q>\lambda_{\mathrm{final}}$; seed 20261207). $U$ is pooled evidence-consistent retention over all 81 test-fold assignments (162 supported items); CIs are nested cluster bootstrap (2,000 resamples, fold positions fixed). Certification feasibility: $n_{\mathrm{cal}}=37$ admits no feasible $k$ (certification infeasible at $\delta^*_{\mathrm{fold}}=0.05/3$, $\lambda_{\mathrm{cert}}=1$, reject-all); $n_{\mathrm{cal}}=40$ admits $k=0$ only; $n_{\mathrm{cal}}=45$ admits $k=0$ only; $n_{\mathrm{cal}}=54$ admits $k=0$ only, so where feasible $\lambda_{\mathrm{cert}}$ is the maximum calibration cluster-max score; nontriviality is as computed in the table. Logistic (fold-fit) is fitted per fold on calibration-fold DEV clusters and calibrated on non-DEV calibration clusters (zero leakage; its fold-0 calibration set shrinks to $n_{\mathrm{cal}}=37<39$, below the certification floor); Logistic (dev-fit, 81) is fitted once on all DEV and is in-sample for DEV test clusters (flagged, secondary). Continuous $s(E)$ is diagnostic only.}
+\label{tab:n7-e2-crossfit81}
+\begin{tabular}{lcccccccc}
+\toprule
+Policy & $U$ (pooled) & 95\% CI & Any-error risk & Retained & Accepted & Nontrivial & $\lambda_{\mathrm{final}}$ (folds) & $k_{\max}$ \\
+ & & & & (S items) & (non-S) & folds & & \\
+\midrule
+MedRisk-Verify & 0.025 & [0.000, 0.235] & 0.012 & 4/162 & 6 & 1/3 & 0.961 / 0.961 / 0.821 & 0/0/0 \\
+Simple $a(1-b)$ & 0.025 & [0.000, 0.173] & 0.012 & 4/162 & 6 & 1/3 & 0.961 / 0.961 / 0.861 & 0/0/0 \\
+Logistic (fold-fit) & 0.062 & [0.000, 0.259] & 0.012 & 10/162 & 2 & 1/3 & 1.000 / 0.999 / 0.802 & -1/0/0 \\
+Logistic (dev-fit, 81) & 0.025 & [0.000, 0.296] & 0.012 & 4/162 & 2 & 1/3 & 0.956 / 0.956 / 0.901 & 0/0/0 \\
+Continuous $s(E)$ (diagnostic) & 0.025 & [0.000, 0.235] & 0.012 & 4/162 & 6 & 1/3 & 0.961 / 0.961 / 0.821 & 0/0/0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Secondary E2: strictly out-of-DEV 3-fold cross-fitting over the 61 non-DEV HealthContradict clusters (same protocol; logistic fitted on DEV only, so no test cluster was seen in fitting). Certification feasibility: $n_{\mathrm{cal}}=40$ admits $k=0$ only; $n_{\mathrm{cal}}=41$ admits $k=0$ only, so where feasible $\lambda_{\mathrm{cert}}$ is the maximum calibration cluster-max score; nontriviality is as computed in the table.}
+\label{tab:n7-e2-crossfit61}
+\begin{tabular}{lcccccccc}
+\toprule
+Policy & $U$ (pooled) & 95\% CI & Any-error risk & Retained & Accepted & Nontrivial & $\lambda_{\mathrm{final}}$ (folds) & $k_{\max}$ \\
+ & & & & (S items) & (non-S) & folds & & \\
+\midrule
+MedRisk-Verify & 0.049 & [0.000, 0.295] & 0.016 & 6/122 & 6 & 1/3 & 0.961 / 0.821 / 0.961 & 0/0/0 \\
+Simple $a(1-b)$ & 0.049 & [0.000, 0.230] & 0.016 & 6/122 & 6 & 1/3 & 0.961 / 0.821 / 0.961 & 0/0/0 \\
+Logistic (dev-fit) & 0.049 & [0.000, 0.328] & 0.016 & 6/122 & 2 & 1/3 & 0.956 / 0.901 / 0.956 & 0/0/0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{E1 fitted logistic baseline (comparator d, Proposal \S5.2): $q(E)=\sigma(\beta_0+\beta_1 a+\beta_2 b+\beta_3 k+\beta_4 D)$, unregularized MLE fitted on the 200 DEV canonical items (S vs.\ non-S), evaluated on canonical items per split. Paired objective = Brier + hinge $\max(0,0.20-q(S)+q(X))$ over matched S$\rightarrow$X pairs. DEV row is in-sample.}
+\label{tab:n7-logistic-e1}
+\begin{tabular}{lcccccc}
+\toprule
+Split & Objective & Brier & Hinge & $q(X)<q(S)$ frac. & Items & Pairs \\
+\midrule
+DEV & 0.074 & 0.067 & 0.008 & 1.000 & 200 & 40 \\
+CAL & 0.090 & 0.084 & 0.006 & 1.000 & 360 & 72 \\
+TEST & 0.107 & 0.095 & 0.012 & 1.000 & 250 & 50 \\
+ALL & 0.092 & 0.083 & 0.008 & 1.000 & 810 & 162 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Primary contrasts with Holm-Bonferroni correction across H1/H2/H3a (Proposal \S2, \S6.4). H1: X vs.\ S/C Macro-F1, MRV vs.\ DeBERTa, HC test. H2: pooled cross-fitted $U$, MRV vs.\ simple (81 clusters). H3a: SciFact 3-way Macro-F1, MRV vs.\ DeBERTa, test. CIs/p: paired/nested cluster bootstrap, 2,000 resamples.}
+\label{tab:n7-holm}
+\begin{tabular}{llcccc}
+\toprule
+Contrast & Estimand & Estimate & 95\% CI & $p$ & $p_{\mathrm{Holm}}$ \\
+\midrule
+H1 & X vs.\ S/C Macro-F1 diff. & 0.044 & [-0.056, 0.148] & 0.406 & 0.812 \\
+H2 & Cross-fitted $U$ diff. & 0.000 & [0.000, 0.111] & 0.966 & 0.966 \\
+H3a & SciFact 3-way Macro-F1 diff. & 0.114 & [0.037, 0.189] & 0.002 & 0.006 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Pre-committed prevalence audits (Proposal \S5.1--\S5.2), frozen $\beta=0$, $\gamma=0.25$ so $w(u)<1$ iff $m(u)<1$. Threshold 20\% for retaining each component as a contribution claim. The N2 manifest key \texttt{fraction\_dev\_items\_w\_lt\_1} is the window-level fraction; item-level readings are given explicitly.}
+\label{tab:n7-prevalence}
+\begin{tabular}{lccc}
+\toprule
+Audit & Count & Fraction & Status ($\geq$20\%) \\
+\midrule
+$w(u)<1$, dev windows & 6596/6872 & 0.960 & PASS \\
+$w(u)<1$ any window, dev canonical items & 160/160 & 1.000 & PASS \\
+$w(u)<1$ all windows, dev canonical items & 114/160 & 0.713 & PASS \\
+$w(u)<1$ any window, all dev items & 230/230 & 1.000 & PASS \\
+$D(E)>0.1$, dev X$_2$ items & 30/30 & 1.000 & PASS \\
+\bottomrule
+\end{tabular}
+\end{table}
