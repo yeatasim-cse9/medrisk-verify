@@ -1,711 +1,511 @@
 \documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=22mm,headheight=14pt]{geometry}
+\usepackage{lmodern}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{amsmath,amssymb,amsthm}
-\usepackage{graphicx,color}
-% hyperref not available in the minimal TeX install; URLs are set in \texttt.
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue!60!black]{hyperref}
 
-% ---- Page geometry (A4, no geometry package needed) ----
-\setlength{\textwidth}{17cm}
-\setlength{\textheight}{24.7cm}
-\setlength{\oddsidemargin}{-0.2cm}
-\setlength{\evensidemargin}{-0.2cm}
-\setlength{\topmargin}{-1.0cm}
-\setlength{\headheight}{14pt}
-\setlength{\headsep}{18pt}
-\setlength{\footskip}{28pt}
-\setlength{\parskip}{0.4ex}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
 \setlength{\parindent}{0pt}
 
-% ---- Colours ----
-\definecolor{sectionblue}{rgb}{0.13,0.27,0.48}
-\definecolor{headergrey}{rgb}{0.45,0.45,0.45}
-\definecolor{boxblue}{rgb}{0.88,0.93,0.97}
-\definecolor{boxgreen}{rgb}{0.90,0.95,0.91}
-\definecolor{boxamber}{rgb}{0.99,0.95,0.88}
-\definecolor{boxrose}{rgb}{0.98,0.91,0.92}
-\definecolor{boxborder}{rgb}{0.35,0.45,0.60}
-
-% ---- Blue section headings (no titlesec needed) ----
-\makeatletter
-\renewcommand\section{\@startsection{section}{1}{\z@}%
-  {-3.5ex \@plus -1ex \@minus -.2ex}{2.3ex \@plus.2ex}%
-  {\normalfont\Large\bfseries\color{sectionblue}}}
-\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
-  {-3.25ex \@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}%
-  {\normalfont\large\bfseries\color{sectionblue}}}
-\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}%
-  {-3.25ex \@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}%
-  {\normalfont\normalsize\bfseries\color{sectionblue}}}
-% ---- Running header / footer ----
-\def\ps@custom{%
-  \def\@oddhead{\parbox{\textwidth}{\footnotesize\color{headergrey}MedRisk-Verify: Counterfactual Evidence Verification \& Cluster Risk Control\hfill Research Proposal\\[2pt]\rule{\textwidth}{0.4pt}}}%
-  \def\@evenhead{\parbox{\textwidth}{\footnotesize\color{headergrey}MedRisk-Verify: Counterfactual Evidence Verification \& Cluster Risk Control\hfill Research Proposal\\[2pt]\rule{\textwidth}{0.4pt}}}%
-  \def\@oddfoot{\hfil\thepage\hfil}%
-  \def\@evenfoot{\hfil\thepage\hfil}}
-\makeatother
-\pagestyle{custom}
-
 \newtheorem{proposition}{Proposition}
-\newcommand{\E}{\mathbb{E}}
-\newcommand{\Prob}{\mathrm{Pr}}
 
-\pdfinfo{/Title (MedRisk-Verify: Counterfactual Evidence Verification with Qualifier-Aware Conflict Modeling and Cluster-Level Conformal Risk Control for Medical LLMs -- Revised Proposal) /Author (Yeatasim Billah) /Subject (Research Proposal, University of Barishal) /Keywords (MedRisk-Verify, conformal risk control, medical LLMs, counterfactual evidence verification)}
+% Header and Footer
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small MedRisk-Verify: Evidence Conflict Verification \& Risk Control}
+\fancyhead[R]{\small Research Proposal}
+\fancyfoot[C]{\small \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Code listing style
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape\color{gray!70!black},
+  stringstyle=\color{black},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  frame=none,
+  showstringspaces=false
+}
 
 \begin{document}
 
-% ================= TITLE PAGE =================
+% =========================================================================
+% COVER PAGE
+% =========================================================================
 \begin{titlepage}
-\thispagestyle{empty}
-\begin{center}
-{\large UNIVERSITY OF BARISHAL}\\[0.6ex]
-{\large DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING}\\[4.5cm]
-{\large Research Project Proposal}\\[0.6cm]
-{\large Revised Edition}\\[1.2cm]
-{\Large\bfseries MedRisk-Verify: Counterfactual Evidence Verification with\\[0.4ex]
-Qualifier-Aware Conflict Modeling and Cluster-Level Conformal Risk\\[0.4ex]
-Control for Medical LLMs}\\[2.2cm]
-Submitted to\\[0.8ex]
-{\large Dr.\ Tania Islam}\\
-Assistant Professor\\
-Department of Computer Science and Engineering\\
-University of Barishal\\[2.0cm]
-Submitted by\\[0.8ex]
-{\large Yeatasim Billah}\\
-Roll: 22CSE052\\
-Department of Computer Science and Engineering\\
-University of Barishal\\[2.2cm]
-December 2026
-\end{center}
+\centering
+\vspace*{1.2cm}
+
+{\large UNIVERSITY OF BARISHAL\par}
+\vspace{0.2cm}
+{\large DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING\par}
+
+\vspace{2.6cm}
+{\large Research Project Proposal\par}
+
+\vspace{1.2cm}
+{\Large\bfseries MedRisk-Verify: Evidence Conflict Verification and Risk Control for Medical LLMs\par}
+
+\vspace{2.6cm}
+{\normalsize Submitted to\par}
+\vspace{0.25cm}
+{\normalsize Dr.\ Tania Islam\par}
+{\normalsize Assistant Professor\par}
+{\normalsize Department of Computer Science and Engineering\par}
+{\normalsize University of Barishal\par}
+
+\vspace{2.2cm}
+{\normalsize Submitted by\par}
+\vspace{0.25cm}
+{\normalsize Yeatasim Billah\par}
+{\normalsize Roll: 22CSE052\par}
+{\normalsize Department of Computer Science and Engineering\par}
+{\normalsize University of Barishal\par}
+
+\vfill
+{\normalsize December 2026\par}
+\vspace*{0.8cm}
 \end{titlepage}
 
-% ================= ABSTRACT =================
+\setcounter{page}{1}
+
+% =========================================================================
+% TITLE BLOCK & ABSTRACT
+% =========================================================================
 \begin{center}
-{\Large\bfseries\color{sectionblue} MedRisk-Verify: Counterfactual Evidence Verification with Qualifier-Aware Conflict Modeling and Cluster-Level Conformal Risk Control for Medical LLMs}\\[1.2ex]
-Yeatasim Billah $\cdot$ Department of Computer Science and Engineering, University of Barishal
+{\Large\bfseries MedRisk-Verify: Evidence Conflict Verification and Risk Control for Medical LLMs\par}
+\vspace{0.4em}
+{\normalsize Yeatasim Billah $\cdot$ Department of Computer Science and Engineering, University of Barishal\par}
 \end{center}
+\vspace{0.6em}
 
 \section*{Abstract}
-Medical large language models (LLMs) frequently present unsupported or contradictory clinical statements
-with high confidence. Existing factuality filters and four-way verification taxonomies do not establish
-whether distinguishing opposing evidence from insufficient evidence improves useful retention under a
-fixed, dependence-aware risk budget. We propose MedRisk-Verify, a focused framework for counterfactual
-evidence verification: benchmark-derived, within-question evidence interventions isolate the effect of adding
-or removing supporting and opposing context; a qualifier-sensitive, bounded two-sided evidence profile with
-source-deletion opposition persistence separates support, contradiction, insufficiency, and conflict; and
-\emph{pooled} cluster-level Conformal Risk Control (CRC) paired with an exact one-sided order-statistic
-procedure certifies a false-acceptance bound without treating correlated variants or claims as independent
-observations. The formal estimand is the probability of any accepted non-supported item in a new eligible
-benchmark cluster, not patient harm or universal medical truth. HealthContradict supplies published
-stance-labelled contexts for controlled interventions; SciFact supplies native three-way external verification
-labels. All labels are inherited or deterministically derived from published evidence conditions, with zero
-newly collected human or model-judged gold labels, and all computation runs on publicly downloadable
-models in Kaggle notebooks under a preregistered 40 GPU-quota-hour cap. No performance or
-clinical-safety outcome is claimed prior to experiments.
+Medical large language models (LLMs) often output unsupported or contradictory clinical statements with high confidence. Existing factuality filters and four-way verification taxonomies do not test whether separating opposing evidence from insufficient evidence improves useful retention under a fixed, dependence-aware risk budget. We propose MedRisk-Verify, a counterfactual evidence verification framework with three components. First, benchmark-derived evidence interventions within each question isolate the effect of adding or removing supporting and opposing passages. Second, a qualifier-sensitive, bounded two-sided evidence profile with source-deletion opposition persistence separates support, contradiction, insufficiency, and conflict. Third, pooled cluster-level Conformal Risk Control (CRC) paired with an exact one-sided order-statistic test certifies a false-acceptance bound without assuming independence across correlated variants or claims.
 
-\emph{Revision note.} This revised edition replaces the group-specific certification of the December 2026
-draft with a pooled design. A feasibility audit of the core dataset showed that HealthContradict contains
-920 instances but only 81 unique questions, so at most 81 question-clusters exist and group-level
-certification at $\alpha = 0.05$ is arithmetically impossible (Section~6.3). The pooled risk budget is
-$\alpha = 0.10$, per-group thresholds are descriptive only, and the primary evaluation uses 3-fold
-cross-fitting over the 81 question-clusters. The full change log is kept with this proposal.
+The formal estimand is the probability of any accepted non-supported item in a new eligible benchmark cluster. It does not measure patient harm or universal medical truth. HealthContradict provides published stance-labelled passages for controlled interventions across 81 unique question-clusters (920 instances). SciFact provides native three-way external verification labels. All labels come directly from published evidence conditions, with zero newly collected human or model-judged gold labels. All experiments run on publicly downloadable models in Kaggle notebooks under a preregistered cap of 40 GPU-quota-hours. The pooled risk budget is $\alpha = 0.10$, per-group thresholds are descriptive only, and the primary evaluation uses 3-fold cross-fitting over the 81 question-clusters. We make no performance or clinical-safety claim prior to running the experiments.
 
+% =========================================================================
+% SECTION 1
+% =========================================================================
 \section{Introduction and Problem Formulation}
-Evidence disagreement, missing evidence, and unsupported content demand fundamentally different
-verification actions. Medical statements additionally depend on explicit clinical qualifiers---population,
-intervention, comparator, outcome, dose, and time. A verifier that accepts a statement because
-one passage supports it can overlook an opposing passage, whereas an overly conservative filter can
-trivially satisfy a risk budget by rejecting useful answers. Accordingly, this research evaluates utility
-(evidence-consistent retention) and risk jointly, and explicitly separates evidence-relative verification
-status from universal factual truth or clinical safety.
 
-\textbf{Primary Scientific Question:} Does a controlled, qualifier-sensitive counterfactual evidence profile
-improve evidence-consistent retention when adverse evidence is introduced, without exceeding a
-pre-specified pooled cluster-level risk budget? Rather than claiming four-state verification or standard CRC as
-novel inventions, our contribution is the within-question counterfactual evidence-intervention design,
-the bounded opposition-persistence release score, and its rigorous evaluation under pooled cluster-level
-expected-risk and high-probability order-statistic certification.
+Disagreement across evidence, missing evidence, and unsupported claims require different verification actions. Medical statements also depend on explicit clinical qualifiers, including population, intervention, comparator, outcome, dose, and time. A verifier that accepts a statement from one supporting passage can miss an opposing passage. On the other hand, an overly conservative filter can satisfy a risk budget simply by rejecting useful answers. This study evaluates utility (evidence-consistent retention) and risk together, and separates evidence-relative verification status from universal factual truth or clinical safety.
 
-\textbf{Non-Negotiable Study Constraints:} 100\% publicly accessible inputs; 0 newly collected human
-annotations; no clinician recruitment, private EHRs, credentialed clinical data, paid inference APIs,
-or external compute. Existing published expert labels are used strictly under their original terms.
-Research-only tool; not a clinical decision system.
+Our primary research question asks whether a controlled, qualifier-sensitive counterfactual evidence profile improves evidence-consistent retention when adverse evidence is added, while staying within a fixed pooled cluster-level risk budget. Our contribution consists of three elements: the within-question counterfactual evidence-intervention design, the bounded opposition-persistence release score, and its evaluation under pooled cluster-level expected-risk and high-probability order-statistic certification.
 
-\section{Related Work, Research Gap, and Hypotheses}
-Scientific claim verification is established by SciFact [1] and HealthFC [2]. AVeriTeC [3] distinguishes
-four verdicts including conflicting evidence, while HealthContradict [4] evaluates biomedical
-reasoning under opposing contexts. For compact verification and biomedical grounding, MiniCheck [6],
-MedCPT [7], and MedScore [8] advance domain-adapted decomposition and retrieval scoring. In
-distribution-free uncertainty quantification, Conformal Risk Control (CRC) [9], Learn Then Test
-(LTT) [13], hierarchical distribution-free inference [12], Conformal Factuality [10], C-RAG [14],
-conditional conformal filtering [11], MACI [16], HG-CRC [15], and RAG conformal fragility analysis [17]
-establish complementary risk-control guarantees. Table~1 clarifies the distinct empirical question
-addressed here. Two recent findings shape this design directly. First, HG-CRC [15] shows that flat
-groupwise CRC already repairs the shifted-risk failure of marginal CRC, at a participation cost of
-22--37 percentage points on ARC-Challenge; hierarchical group-conditional certification is therefore
-not assumed to be free, and this proposal makes no group-conditional certification claim (Section~6).
-Second, Chen \emph{et al.}~[17] show that conformal factuality is not robust to distribution shifts and
-distractors and that high-factuality filtering can collapse to vacuous outputs; Experiment~E5 therefore
-adds a distractor stress test (Section~7).
+This study follows strict public-only constraints. All inputs are publicly accessible, and no new human annotations are collected. We exclude clinician recruitment, private electronic health records (EHRs), credentialed clinical datasets, paid inference APIs, and external compute. Existing published expert labels are used strictly under their original terms. MedRisk-Verify is a research-only tool and is not intended as a clinical decision system.
 
-\begin{table}[h]
+% =========================================================================
+% SECTION 2
+% =========================================================================
+\section{Related Work, Research Gaps, and Hypotheses}
+
+\subsection{Literature Investigation}
+
+Automated claim verification began with general-domain benchmarks such as FEVER \cite{thorne2018}, and expanded into biomedical question answering and public health fact-checking through PubMedQA \cite{jin2019}, PUBHEALTH \cite{kotonya2020}, SciFact \cite{wadden2020}, and HealthFC \cite{vladika2024}. Fine-grained factual precision for long-form LLM outputs was formalized by FActScore \cite{min2023}. For distribution-free uncertainty quantification, split conformal prediction \cite{angelopoulos2023} provides the foundation for finite-sample coverage guarantees. Appendix~E provides the full 22-paper literature comparison matrix detailing each paper's problem, dataset, methodology, acknowledged limitations, and unresolved issues. AVeriTeC \cite{schlichtkrull2023} defines four verdicts that include conflicting evidence, and HealthContradict \cite{zhang2026} tests biomedical reasoning under opposing contexts. For compact verification and biomedical grounding, MiniCheck \cite{tang2024}, MedCPT \cite{jin2023}, and MedScore \cite{huang2026} develop domain-adapted decomposition and retrieval scoring.
+
+In distribution-free uncertainty quantification, several methods provide complementary risk-control guarantees. These include Conformal Risk Control (CRC) \cite{angelopoulos2024}, Learn Then Test (LTT) \cite{angelopoulos2022}, hierarchical distribution-free inference \cite{lee2023}, Conformal Factuality \cite{mohri2024}, C-RAG \cite{kang2024}, conditional conformal filtering \cite{cherian2024}, MACI \cite{noh2026}, HG-CRC \cite{salem2026}, and RAG conformal fragility analysis \cite{chen2026}. Table~\ref{tab:positioning} maps our empirical question against these research lines. Two recent findings directly shape our design. First, HG-CRC \cite{salem2026} shows that flat groupwise CRC fixes the shifted-risk failure of marginal CRC, but it reduces participation by 22 to 37 percentage points on ARC-Challenge. We therefore do not assume group-conditional certification is free, and we make no group-conditional certification claim (Section~6). Second, Chen et al.\ \cite{chen2026} show that conformal factuality degrades under distribution shifts and distractors, and strict filtering can collapse to empty outputs. Experiment~E5 therefore includes a distractor stress test (Section~7).
+
+\begin{table}[!htbp]
 \centering
 \caption{Positioning of MedRisk-Verify relative to the closest established research lines.}
+\label{tab:positioning}
 \small
-\begin{tabular}{p{4.4cm}p{3.8cm}p{7.6cm}}
-\hline
+\begin{tabularx}{\linewidth}{@{}p{0.25\linewidth}p{0.25\linewidth}X@{}}
+\toprule
 Closest Line of Work & What Is Established & Distinct Question Tested Here \\
-\hline
-AVeriTeC; HealthContradict [3, 4] & Four verdicts; opposing-context biomedical QA & Within-question S/C/I$_0$/X/X$_2$ interventions and paired response to adverse evidence addition \\
-MiniCheck; MedCPT; MedScore [6--8] & Compact grounding scores; condition-aware medical verification & Qualifier-sensitive opposition persistence vs.\ same-score, ungated controls \\
-CRC; Conformal Factuality; Cherian; MACI; HG-CRC [9--11, 15, 16] & Marginal and group-conditional risk control for LLMs & Pooled cluster-level any-error event under arbitrary within-cluster dependence; matched-risk retention (no group-conditional claim; HG-CRC participation cost noted) \\
-Hierarchical inference; LTT; C-RAG; Chen \emph{et al.} [12--14, 17] & Dependence-aware certification; RAG shift fragility & Exact finite-sample order-statistic certification + public-only counterfactual validation + distractor stress test \\
-\hline
-\end{tabular}
+\midrule
+AVeriTeC, HealthContradict \cite{schlichtkrull2023,zhang2026} &
+Four verdicts, opposing-context biomedical QA &
+Within-question $\mathrm{S}/\mathrm{C}/\mathrm{I}_0/\mathrm{X}/\mathrm{X}_2$ interventions and paired response to adverse evidence addition \\
+\addlinespace[4pt]
+MiniCheck, MedCPT, MedScore \cite{tang2024,jin2023,huang2026} &
+Compact grounding scores, condition-aware medical verification &
+Qualifier-sensitive opposition persistence vs.\ same-score, ungated controls \\
+\addlinespace[4pt]
+CRC, Conformal Factuality, Cherian, MACI, HG-CRC \cite{angelopoulos2024,mohri2024,cherian2024,salem2026,noh2026} &
+Marginal and group-conditional risk control for LLMs &
+Pooled cluster-level any-error event under arbitrary within-cluster dependence, matched-risk retention (no group-conditional claim, HG-CRC participation cost noted) \\
+\addlinespace[4pt]
+Hierarchical inference, LTT, C-RAG, Chen et al.\ \cite{lee2023,angelopoulos2022,kang2024,chen2026} &
+Dependence-aware certification, RAG shift fragility &
+Exact finite-sample order-statistic certification, public-only counterfactual validation, and distractor stress test \\
+\bottomrule
+\end{tabularx}
 \end{table}
 
-\textbf{Research Hypotheses and Preregistered Success Criteria:}
+\subsection{Research Gaps and Novelty Justification}
+
+Our review of 22 closely related papers (Appendix~E) identifies three unresolved research gaps in medical LLM verification and conformal risk control.
+
+\textbf{Gap 1: Conflation of conflicting evidence and insufficient evidence under risk-controlled release.} Existing claim verification systems either output binary support scores (such as MiniCheck \cite{tang2024} and FActScore \cite{min2023}) or predict four discrete verdicts without calibrating selective release under a fixed error budget (such as AVeriTeC \cite{schlichtkrull2023} and HealthContradict \cite{zhang2026}). No existing controlled study isolates whether explicitly separating opposing evidence ($\mathrm{X}$) from missing or insufficient evidence ($\mathrm{I}_0$) improves useful retention of supported statements when both systems are held to the same cluster-level false-acceptance budget.
+
+\textbf{Gap 2: Qualifier-blind verification and lack of multi-source opposition persistence.} Biomedical claims depend heavily on clinical qualifiers including dose, age, population, intervention, and time span. Most neural NLI and cross-encoder verifiers score passage entailment without checking explicit qualifier mismatches, and they aggregate evidence with simple maximum or mean pooling that treats a single noisy opposing sentence the same as persistent opposition across independent sources.
+
+\textbf{Gap 3: Within-cluster dependence violations and finite-sample infeasibility in conformal factuality.} Standard conformal risk control \cite{angelopoulos2024} and conformal factuality \cite{mohri2024} assume exchangeable item-level observations. In biomedical QA benchmarks, multiple claims and evidence variants share the same underlying question and source documents, which violates item-level independence. At the same time, hierarchical group-conditional certification \cite{salem2026} incurs heavy participation costs and is statistically infeasible on small public benchmarks (Section~6.3), while conformal filters remain fragile under irrelevant distractor passages \cite{chen2026}.
+
+\textbf{Why the primary gap matters and what is novel here.} Gap~1 paired with Gap~3 is the central bottleneck for trustworthy medical verification. In clinical information retrieval, a missing study and an actively contradicting study demand different responses, yet overly cautious filtering collapses useful retention to near zero. Addressing this gap requires evaluating utility (evidence-consistent retention) and dependence-aware risk jointly rather than reporting uncalibrated classification F1 alone. MedRisk-Verify contributes three novel elements: (1)~a deterministic within-question counterfactual evidence-intervention protocol (MEI) that tests paired responses to adverse evidence without collecting new human labels, (2)~a bounded, qualifier-sensitive two-sided profile with source-deletion opposition persistence $D(E)$ and a formal monotonicity guarantee (Proposition~1), and (3)~a pooled cluster-level CRC plus exact Binomial order-statistic certification procedure (Proposition~2) evaluated under 3-fold cross-fitting and distractor stress controls. Because the design is preregistered and falsifiable, it produces actionable scientific knowledge even if a simpler calibrated baseline matches or outperforms the full profile.
+
+\subsection{Research Hypotheses and Success Criteria}
+
+We preregister three research hypotheses and their success criteria:
 \begin{itemize}
-\item \textbf{H1 (Conflict Discrimination):} On held-out HealthContradict question-clusters, the proposed
-profile improves binary conflict-vs.-single-stance Macro-F1 (X vs.\ pooled S/C, avoiding trivial
-empty-context detection) relative to a two-sided NLI/QA baseline. \emph{Success:} Macro-F1 gain
-$\geq +3$ percentage points with a 95\% paired cluster-bootstrap confidence interval (CI) excluding 0.
-Paired S $\rightarrow$ X rejection sensitivity (Section~4.1) and four-state Macro-F1 (including I$_0$) are
-reported with CIs.
-\item \textbf{H2 (Risk-Controlled Utility --- Primary):} Under 3-fold cross-fitting over the 81
-HealthContradict question-clusters (Section~6.4), the proposed policy increases mean cluster
-evidence-consistent retention $U(G)$ relative to the dev-selected strongest simple comparator when
-both policies are calibrated to the identical pooled risk budget ($\alpha = 0.10$) and per-policy
-certification error $\delta^* = 0.05$ (family-wise $\delta_{\mathrm{total}} = 0.10$ over the two policies).
-\emph{Success:} a nontrivial certified policy in every fold, and a pooled paired retention gain
-$\geq +5$ percentage points with a 95\% nested-bootstrap CI excluding 0. A nontrivial certified policy
-and positive paired retention gain are required; reject-all alone is not success.
-\item \textbf{H3 (Native Transfer):} \emph{(a) Thesis scope:} On untouched native SciFact labels, the frozen
-profile is non-inferior on three-way Macro-F1 (95\% CI lower bound $> -2$ percentage points versus
-the strongest baseline) and does not reduce evidence-consistent retention. \emph{(b) Full programme:}
-On MedHallu, the frozen profile improves response-level AUPRC over a single-context verifier, with a
-95\% CI excluding 0, reported for both the Qwen scorer and a non-Qwen scorer (Section~7, E4).
-These external evaluations are empirical endpoints, not transferred risk guarantees.
+  \item \textbf{H1 (Conflict Discrimination):} On held-out HealthContradict question-clusters, the proposed profile improves binary conflict-vs.-single-stance Macro-F1 ($\mathrm{X}$ vs.\ pooled $\mathrm{S}/\mathrm{C}$, excluding empty-context items) over a two-sided NLI/QA baseline. Success requires a Macro-F1 gain of at least $+3$ percentage points with a 95\% paired cluster-bootstrap confidence interval (CI) excluding $0$. We also report paired $\mathrm{S} \to \mathrm{X}$ rejection sensitivity (Section~4.1) and four-state Macro-F1 (including $\mathrm{I}_0$) with CIs.
+  \item \textbf{H2 (Risk-Controlled Utility, Primary):} Under 3-fold cross-fitting over the 81 HealthContradict question-clusters (Section~6.4), the proposed policy increases mean cluster evidence-consistent retention $U(G)$ relative to the dev-selected strongest simple comparator. Both policies are calibrated to the same pooled risk budget ($\alpha = 0.10$) and per-policy certification error $\delta^* = 0.05$ (family-wise $\delta_{\mathrm{total}} = 0.10$ across the two policies). Success requires a nontrivial certified policy in every fold and a pooled paired retention gain of at least $+5$ percentage points with a 95\% nested-bootstrap CI excluding $0$. Rejecting all items does not count as success.
+  \item \textbf{H3 (Native Transfer):} In the core thesis scope (H3a), the frozen profile is non-inferior on untouched native SciFact labels in three-way Macro-F1 (95\% CI lower bound $> -2$ percentage points versus the strongest baseline) and does not lower evidence-consistent retention. In the extended programme (H3b), the frozen profile improves response-level AUPRC on MedHallu over a single-context verifier, with a 95\% CI excluding $0$, reported for both the Qwen scorer and a non-Qwen scorer (Section~7, E4). These external evaluations are empirical endpoints and do not transfer the risk guarantee.
 \end{itemize}
 
-\textbf{Minimum Practical Improvement Target:} $+5$ percentage points in evidence-consistent retention
-(design target, not expected result). Confirmatory success requires an adjusted CI excluding zero
-plus a point estimate meeting the target; null or negative results will be reported transparently.
-Holm correction is applied across the three primary contrasts (H1, H2, H3a).
+We set $+5$ percentage points in evidence-consistent retention as the minimum practical improvement target. Confirmatory success requires an adjusted CI excluding zero and a point estimate meeting the target. We will report null or negative results directly. Holm correction applies across the three primary contrasts (H1, H2, and H3a).
 
+% =========================================================================
+% SECTION 3
+% =========================================================================
 \section{Data, Labels, and Public-Only Access Gates}
-Table~2 summarizes all public sources and strict supervision rules. MedVAL-Bench (credentialed
-PhysioNet access), private EHRs, and BioASQ-generated answer hallucination labels (since BioASQ
-QA references do not supply binary hallucination labels for newly generated outputs) are explicitly
-excluded.
 
-\begin{table}[h]
+Table~\ref{tab:datasets} lists all public datasets and their supervision constraints. We explicitly exclude MedVAL-Bench (which requires credentialed PhysioNet access), private EHRs, and BioASQ-generated answer hallucination labels (since BioASQ QA references do not provide binary hallucination labels for new outputs).
+
+\begin{table}[!htbp]
 \centering
 \caption{Publicly accessible datasets, native units, and allowed supervision constraints.}
+\label{tab:datasets}
 \small
-\begin{tabular}{p{3.2cm}p{5.2cm}p{7.4cm}}
-\hline
+\begin{tabularx}{\linewidth}{@{}p{0.20\linewidth}p{0.34\linewidth}X@{}}
+\toprule
 Public Source & Native Unit \& Role & Allowed Supervision / Constraints \\
-\hline
-HealthContradict [4] & 920 instances; \textbf{81 unique questions}; 1,840 documents (avg.\ 2,347 words); core intervention study & Published document stances; preserve question/source IDs; no licence file in repo (see audit below); no redistribution of data \\
-SciFact [1] & 1,409 claims; 5,183-abstract corpus; native claim verification (thesis transfer) & Public labelled train/dev splits only; corpus \& rationales; no artificial truth labels \\
-HealthFC [2] & 750 bilingual health questions (English subset); full-programme transfer only & Existing medical expert labels \& top sentences; CC BY-NC-ND 4.0 (no adapted-data redistribution) \\
-MedHallu [5] & 10,000 QA pairs total; \textbf{1,000 pqa\_labeled} primary external (9,000 artificial excluded from primary); full-programme only & Original factual/hallucinated answer pairs only; group by source question; no atomic gold labels; Qwen-generation confound controlled (Section~7, E4) \\
-PubMed / DailyMed [18, 19] & Optional source-excluded retrieval diagnostic; full-programme only & Public APIs; dated per-query cache (not a full-corpus snapshot) \\
-\hline
-\end{tabular}
+\midrule
+HealthContradict \cite{zhang2026} &
+920 instances, \textbf{81 unique questions}, 1,840 documents (avg.\ 2,347 words), core intervention study &
+Published document stances, preserve question/source IDs, non-commercial academic research only, zero data redistribution \\
+\addlinespace[4pt]
+SciFact \cite{wadden2020} &
+1,409 claims, 5,183-abstract corpus, native claim verification (core thesis transfer) &
+Public labelled train/dev splits only, corpus and rationales, no artificial truth labels \\
+\addlinespace[4pt]
+HealthFC \cite{vladika2024} &
+750 bilingual health questions (English subset), extended programme transfer only &
+Existing medical expert labels and top sentences, CC BY-NC-ND 4.0 (no adapted-data redistribution) \\
+\addlinespace[4pt]
+MedHallu \cite{pandit2025} &
+10,000 QA pairs total, \textbf{1,000 \texttt{pqa\_labeled}} primary external (9,000 artificial excluded from primary), extended programme only &
+Original factual/hallucinated answer pairs only, group by source question, no atomic gold labels, Qwen-generation confound controlled (Section~7, E4) \\
+\addlinespace[4pt]
+PubMed / DailyMed \cite{ncbi2026,dailymed2026} &
+Optional source-excluded retrieval diagnostic, extended programme only &
+Public APIs, dated per-query cache (not a full-corpus snapshot) \\
+\bottomrule
+\end{tabularx}
 \end{table}
 
-\textbf{Week 1 Access \& Licence Audit (verified 7 December 2026).} All repositories are downloaded
-inside Kaggle, logging revision hashes, checksums, licences, schemas, missingness, and unique
-connected-component counts. The audit established the following facts before any experiment. (i)
-HealthContradict: the public repository (\texttt{github.com/tinaboya/HealthContradict}, commit
-\texttt{97925bf}, checked 7 December 2026) contains \textbf{no LICENSE file}; the accompanying paper
-states the dataset is openly available, but in the absence of a licence the default position is that
-redistribution is not permitted. This study therefore uses the data for non-commercial academic
-research only, redistributes no data or modified versions, and cites the publication in all outputs.
-Written confirmation of the terms has been requested from the authors
-(\texttt{boya.zhang@unige.ch}); \textbf{decision point: 14 December 2026}. If the terms block use, the
-fallback is SciFact claims possessing both published stance labels, or AVeriTeC [3] as a
-general-domain diagnostic, and a topic decision with the supervisor by \textbf{18 December 2026};
-the medical conflict hypothesis would then be reported as infeasible rather than proven. The audit
-must also confirm the connected-component count (expected $\approx$ 81, one per question) and the
-Clinical-Action/General group counts before any threshold is computed. (ii) HealthFC is released
-under CC BY-NC-ND 4.0; no adapted data is redistributed. (iii) All other licences are verified and
-logged in the same audit. Native three-way labels are preserved verbatim (HealthFC questions
-remain affirmative hypotheses without free-text rewriting; MedHallu labels remain answer-level).
+Before running any experiment, we download all repositories inside Kaggle and log revision hashes, checksums, licences, schemas, missing values, and unique connected-component counts. HealthContradict (\texttt{github.com/tinaboya/HealthContradict}, commit \texttt{97925bf}) is published as an openly available benchmark in \cite{zhang2026}, though its repository has no separate \texttt{LICENSE} file. We therefore restrict its use strictly to non-commercial academic research, redistribute no raw or modified data, and cite the original paper in all outputs. The same audit confirms the connected-component count (expected $\approx 81$, one per question) and the Clinical-Action and General group counts before computing any threshold. HealthFC is used under CC BY-NC-ND 4.0 with no redistribution of adapted data. Native three-way labels are kept verbatim: HealthFC questions remain affirmative hypotheses without rewriting, and MedHallu labels remain at the answer level.
 
+% =========================================================================
+% SECTION 4
+% =========================================================================
 \section{Counterfactual Evidence Protocol and Leakage-Free Splits}
-\subsection{Matched Evidence Intervention (MEI)}
-For each eligible HealthContradict question $q$, we select the released positive-stance and
-negative-stance contexts ($d^{+}$, $d^{-}$) strictly from source metadata (never from the factual
-answer or a newly trained judge). An evaluation item is defined as ($q$, proposed answer $=$ yes, $E$)
-with all qualifiers preserved verbatim across the within-question conditions of Table~3. The protocol
-is repeated with proposed answer $=$ no (S/C swapped) as a \textbf{co-primary} run with identical
-thresholds, and X is evaluated in both document orders ($d^{+}$, $d^{-}$) and ($d^{-}$, $d^{+}$).
-A multi-source conflict condition X$_2$ is constructed from \emph{other instances of the same
-question}: two supporting and two opposing documents, $\{d^{+}_1, d^{+}_2, d^{-}_1, d^{-}_2\}$, so that
-source-deletion opposition persistence can act (Section~5.2).
 
-\begin{table}[h]
+\subsection{Matched Evidence Intervention (MEI)}
+
+For each eligible HealthContradict question $q$, we select the released positive-stance and negative-stance contexts $(d^+, d^-)$ strictly from source metadata. We never derive stances from the factual answer or a newly trained judge. An evaluation item is defined as $(q, \text{proposed answer} = \text{yes}, E)$, preserving all qualifiers verbatim across the conditions in Table~\ref{tab:mei}. We repeat the protocol with $\text{proposed answer} = \text{no}$ ($\mathrm{S}/\mathrm{C}$ swapped) as a co-primary run using the same thresholds. We evaluate $\mathrm{X}$ in both document orders, $(d^+, d^-)$ and $(d^-, d^+)$. We also build a multi-source conflict condition $\mathrm{X}_2$ from other instances of the same question using two supporting and two opposing documents, $\{d^+_1, d^+_2, d^-_1, d^-_2\}$, so that source-deletion opposition persistence can operate (Section~5.2).
+
+\begin{table}[!htbp]
 \centering
 \caption{Deterministic within-question Matched Evidence Intervention (MEI) conditions.}
+\label{tab:mei}
 \small
-\begin{tabular}{p{3.4cm}p{4.2cm}p{2.4cm}p{5.8cm}}
-\hline
+\begin{tabularx}{\linewidth}{@{}p{0.24\linewidth}p{0.24\linewidth}p{0.16\linewidth}X@{}}
+\toprule
 Condition & Supplied Evidence $E$ & Derived Target & Interpretation \\
-\hline
-Support & $\{d^{+}\}$ & S & Affirmative stance present \\
-Contradiction & $\{d^{-}\}$ & C & Negative stance present \\
-Conflict & $\{d^{+}, d^{-}\}$ & X & Both opposing published stances present \\
-Multi-source conflict & $\{d^{+}_1, d^{+}_2, d^{-}_1, d^{-}_2\}$ & X$_2$ & Both opposing stances, two sources each \\
-Empty context & $\emptyset$ & I$_0$ & No supplied evidence (not native NEI) \\
-\hline
-\end{tabular}
+\midrule
+Support & $\{d^+\}$ & $\mathrm{S}$ & Affirmative stance present \\
+Contradiction & $\{d^-\}$ & $\mathrm{C}$ & Negative stance present \\
+Conflict & $\{d^+, d^-\}$ & $\mathrm{X}$ & Both opposing published stances present \\
+Multi-source conflict & $\{d^+_1, d^+_2, d^-_1, d^-_2\}$ & $\mathrm{X}_2$ & Both opposing stances, two sources each \\
+Empty context & $\emptyset$ & $\mathrm{I}_0$ & No supplied evidence (not native NEI) \\
+\bottomrule
+\end{tabularx}
 \end{table}
 
-\textbf{Frozen item set for the estimand.} The primary cluster maximum $Z(G)$ and retention $U(G)$
-(Section~6) are computed over exactly ten canonical items per question: for proposed answer yes,
-S, C, X in both document orders, and I$_0$; and the same five items for proposed answer no. The
-X$_2$ items and the duplicate-same-stance controls are scored and reported but are \textbf{excluded}
-from $Z(G)$ and $U(G)$: X$_2$ serves the D(E) prevalence audit and H1, and the duplicate controls
-($\{d^{+}, d^{+}\}$, $\{d^{-}, d^{-}\}$) are diagnostic only, so that document-count shortcuts cannot
-inflate the certified bound. Paired S $\rightarrow$ X rejection sensitivity is the fraction of matched
-pairs in which the S item is released and the corresponding X item is not (rejected or abstained).
+We compute the primary cluster maximum $Z(G)$ and retention $U(G)$ (Section~6) over exactly ten canonical items per question. For proposed answer yes, these are $\mathrm{S}$, $\mathrm{C}$, $\mathrm{X}$ in both document orders, and $\mathrm{I}_0$. The same five items are included for proposed answer no. We score and report $\mathrm{X}_2$ items and duplicate-same-stance controls, but exclude them from $Z(G)$ and $U(G)$. Specifically, $\mathrm{X}_2$ is used for the $D(E)$ prevalence audit and H1, while duplicate controls ($\{d^+, d^+\}, \{d^-, d^-\}$) are diagnostic only so that document-count shortcuts cannot inflate the certified bound. Paired $\mathrm{S} \to \mathrm{X}$ rejection sensitivity is the fraction of matched pairs where the $\mathrm{S}$ item is released and the corresponding $\mathrm{X}$ item is rejected or abstained.
 
-\textbf{Why ``evidence-consistent'' retention.} The factual answer is ``no'' for 73.5\% of
-HealthContradict instances, so an S item usually presents a document supporting a factually wrong
-answer. Retention is therefore evidence-relative by design: it measures retention of items the
-supplied evidence supports, not retention of true statements. The answer $=$ no co-primary run is
-the control for this: it tests the same policy with the roles of support and opposition exchanged,
-and any claim about retention is reported for both runs. The term ``supported-item retention'' is
-not used, to avoid implying factual correctness.
+In HealthContradict, the factual answer is ``no'' for 73.5\% of instances. As a result, an $\mathrm{S}$ item often pairs a ``yes'' answer with a document supporting a factually wrong statement. Retention is therefore evidence-relative by design: it measures how often the policy keeps items supported by the supplied passages, rather than factually true statements. The $\text{answer} = \text{no}$ co-primary run controls for this by swapping the roles of support and opposition. We report all retention claims for both runs and avoid the phrase ``supported-item retention'' so it does not imply factual truth.
 
-To prevent document-count and length shortcuts, we include duplicate-same-stance two-document
-S/C controls ($\{d^{+}, d^{+}\}$, $\{d^{-}, d^{-}\}$), vary passage order, match token budgets across
-baselines, and run equal-length truncation as a stress diagnostic. Substantive insufficiency
-evaluation uses native NEI from SciFact (and HealthFC in the full programme) rather than
-empty-context I$_0$.
+To prevent document-count and length shortcuts, we include duplicate-same-stance two-document controls ($\{d^+, d^+\}, \{d^-, d^-\}$), vary passage order, match token budgets across baselines, and run equal-length truncation as a stress check. Substantive insufficiency evaluation uses native NEI items from SciFact (and HealthFC in the extended programme) rather than empty-context $\mathrm{I}_0$.
 
 \subsection{Connected-Component Split Protocol}
-We construct connected components over question IDs, source PMIDs/document hashes, and
-exact/near-duplicate text, grouping all paired variants together. HealthContradict has 81 unique
-questions, so the split yields \textbf{at most 81 clusters} (fewer if near-duplicates merge questions);
-the Week-1 audit confirms the exact count. We freeze a 25\%/45\%/30\% development/calibration/test
-component split via published hash seed (`20261207'), giving approximately \textbf{20 development,
-36 calibration, and 24 test clusters}. The same 81 clusters are also partitioned into 3 folds of 27
-for the primary cross-fitting evaluation (Section~6.4); the single split is retained as a sensitivity
-analysis. Native datasets remain strictly separate (no pooled calibration). Topic-held-out and
-cross-benchmark transfers are strictly OOD diagnostics.
 
+We build connected components over question IDs, source PMIDs, document hashes, and exact or near-duplicate text. This groups all paired variants of a question into the same cluster. Because HealthContradict has 81 unique questions, the split yields at most 81 clusters (fewer if near-duplicates merge questions). The pre-execution audit verifies the exact count. We freeze a 25\%/45\%/30\% development/calibration/test component split with hash seed \texttt{20261207}, yielding roughly 20 development, 36 calibration, and 24 test clusters. We also partition the same 81 clusters into 3 folds of 27 for the primary cross-fitting evaluation (Section~6.4), while keeping the single split as a sensitivity check. Native datasets stay strictly separate with no pooled calibration. Topic-held-out and cross-benchmark transfers are treated strictly as out-of-distribution (OOD) diagnostics.
+
+% =========================================================================
+% SECTION 5
+% =========================================================================
 \section{Proposed Verification Methodology}
-Figure~1 illustrates the complete six-stage MedRisk-Verify architecture.
 
-\begin{figure}[h]
+Figure~\ref{fig:architecture} shows the complete MedRisk-Verify architecture, covering the counterfactual evidence verification pipeline (Panel~A), pooled cluster-level conformal risk control and order-statistic certification (Panel~B), and paired cross-fitted evaluation with stress diagnostics (Panel~C).
+
+\begin{figure}[!htbp]
 \centering
-\small
-\begin{tabular}{c@{\hspace{0.15cm}}c@{\hspace{0.15cm}}c@{\hspace{0.15cm}}c@{\hspace{0.15cm}}c@{\hspace{0.15cm}}c@{\hspace{0.15cm}}c}
-\fcolorbox{boxborder}{boxgreen}{\parbox{3.1cm}{\centering\textbf{1. PUBLIC INPUTS}\\[0.4ex]
-HealthContradict (MEI)\\ Within-Question\\ S / C / X / X$_2$ / I$_0$\\[0.8ex]
-SciFact + HealthFC\\ Native 3-Way\\ S / C / NEI\\[0.8ex]
-MedHallu\\ (Original Pairs)\\ Response-Level External}}
-& $\longrightarrow$ &
-\fcolorbox{boxborder}{boxblue}{\parbox{3.1cm}{\centering\textbf{2. SPLIT \& SCORING}\\[0.4ex]
-Connected-Component Split\\ 25/45/30 Dev/Cal/Test\\ Frozen Hash Seed (20261207)\\[0.8ex]
-Stance \& Qualifier Scoring\\ 1--2 Sent.\ Windows $u \in U(E)$\\ Qwen2.5 / DeBERTa\\ + Slot $w(u)$}}
-& $\longrightarrow$ &
-\fcolorbox{boxborder}{boxblue}{\parbox{3.3cm}{\centering\textbf{3. MEDRISK-VERIFY CORE}\\[0.4ex]
-Bounded Two-Sided Profile\\ $a(E)$, $b(E)$, $k(E) \in [0,1]$\\ Verdict $V(E)$\\[0.6ex]
-Counterfactual Stability Score\\ Source-Deletion Persistence $D(E)$\\ $s(E)$, Release $q(E)$}}
-& $\longrightarrow$ &
-\fcolorbox{boxborder}{boxamber}{\parbox{3.1cm}{\centering\textbf{4. SELECTIVE RELEASE}\\[0.4ex]
-Release ($q > \lambda_{\mathrm{final}}$)\\ Accept Supported Item\\[0.8ex]
-Abstain ($V \in \{\mathrm{I}, \mathrm{X}\}$ or $q \leq \lambda_{\mathrm{final}}$)\\ Flag Conflict / Insufficiency\\[0.8ex]
-Reject ($V = \mathrm{C}$)\\ Contradicted / Reject-All Fallback}} \\
-\end{tabular}
-\\[0.4ex]
-\begin{tabular}{c}
-\fcolorbox{boxborder}{boxblue}{\parbox{8.6cm}{\centering\textbf{5. CLUSTER-LEVEL RISK CONTROL}\\[0.4ex]
-Cluster Max $Z(G) = \max_{x \in G,\, Y \neq \mathrm{S}} q(x)$ \quad
-$\lambda_{\mathrm{final}} = \max(\lambda_{\mathrm{CRC}}, \lambda_{\mathrm{cert}})$ (Strict $>$)\\
-Receives $Z(G)$ from Stage 3; sends $\lambda_{\mathrm{final}}$ to Stage 4. Per-group thresholds descriptive only.}} \\
-\fcolorbox{boxborder}{boxrose}{\parbox{8.6cm}{\centering\textbf{6. PAIRED EVALUATION \& REPORTING}\\[0.4ex]
-3-fold cross-fitting; nested cluster bootstrap (2,000 resamples, Holm-corrected)\\
-Primary: evidence-consistent retention $U(G)$ at matched $(\alpha, \delta^*)$ $\cdot$ Cluster any-error risk $\cdot$ X vs.\ S/C Macro-F1\\
-Native 3-way F1 (SciFact) $\cdot$ MedHallu AUPRC (full programme) $\cdot$ Length/Order/Duplicate/Distractor stress controls\\
-Receives frozen splits and native ground truth from Stages 1--2.}} \\
-\end{tabular}
-\caption{Six-stage architecture of MedRisk-Verify, uniting within-question counterfactual evidence
-interventions, qualifier-weighted two-sided scoring, source-deletion opposition persistence $D(E)$,
-pooled cluster-level CRC plus exact order-statistic certification, and paired cross-fitted evaluation.}
+\includegraphics[width=\linewidth]{medrisk_verify_architecture_v2.pdf}
+\caption{End-to-end architecture of MedRisk-Verify. \textbf{(A)} Within-question counterfactual evidence interventions, connected-component splitting, parallel window stance scoring and qualifier compatibility weighting, bounded two-sided conflict and source-deletion persistence core, and strict-threshold selective release. \textbf{(B)} Pooled cluster-level CRC paired with exact Binomial order-statistic certification yielding $\lambda_{\mathrm{final}} = \max(\lambda_{\mathrm{CRC}}, \lambda_{\mathrm{cert}})$ under arbitrary within-cluster dependence. \textbf{(C)} Paired 3-fold cross-fitted evaluation, nested cluster bootstrap inference, Holm correction, and stress diagnostics.}
+\label{fig:architecture}
 \end{figure}
 
 \subsection{Model Policy, Stance Scoring, and Qualifier Compatibility}
-Core open checkpoints run in FP16 on Kaggle T4 x2 (two 16\,GB cards) without foundation-model
-fine-tuning: Qwen2.5-1.5B-Instruct for fast question-conditioned local stance scoring, DeBERTa-v3-
-base-mnli-fever-anli for declarative claims and QA-hypothesis baselines, MiniCheck-Flan-T5-Large [6]
-for binary support comparison, and optional MedCPT-Cross-Encoder [7] for retrieved native evidence
-(full programme only). The Qwen2.5-7B-Instruct 4-bit capacity check runs on a \textbf{development-only}
-stratified subset as a diagnostic (full programme only); no test data is used for it.
 
-For QA items, the frozen prompt in Appendix~B asks what the supplied passage states (not whether
-it is medically true), computing the softmax of mean token log-likelihoods over fixed candidate
-strings (``yes'', ``no'', ``unclear'') mapped to support $e(u)$, opposition $o(u)$, and neutral
-$n(u) \in [0, 1]$. The exact continuation strings scored are ``\,yes'', ``\,no'', ``\,unclear'';
-a unit test asserts each tokenizes to exactly one token under the Qwen2.5 tokenizer and the run
-aborts otherwise. \textbf{Window selection (deterministic).} Evidence is split into 1--2 sentence
-sliding windows with stride one sentence; windows are ranked by token overlap with the question and
-the top 6 per source are scored (fewer if the source is shorter). The full-context baseline is kept
-separate, truncated to 512 tokens, and labelled non-matched. \textbf{Maxima bias.} Because $a(E)$
-and $b(E)$ are maxima, X items (up to 12 windows) and X$_2$ items (up to 24) are scored over more
-draws than S items (up to 6); this mechanically inflates both maxima and pushes items toward X
-verdicts and lower release scores. A window-count-matched control (X/X$_2$ evidence truncated to
-the same window count as the matched S item) is therefore reported alongside the unmatched scores
-in E5. The stance scorer is validated directly against the published document stances on
-development data as a sanity check (agreement reported; no threshold is tuned on it).
+Core open checkpoints run in FP16 on Kaggle T4 x2 (two 16~GB cards) without fine-tuning. We use Qwen2.5-1.5B-Instruct for question-conditioned local stance scoring, DeBERTa-v3-base-mnli-fever-anli for declarative claims and QA-hypothesis baselines, and MiniCheck-Flan-T5-Large \cite{tang2024} for binary support comparison. MedCPT-Cross-Encoder \cite{jin2023} is used as an optional retrieval diagnostic in the extended programme. A Qwen2.5-7B-Instruct 4-bit capacity check runs only on a stratified development subset in the extended programme, and never touches test data.
 
-Deterministic lexical patterns (Appendix~C) extract explicit query slots (numbers/units,
-age/population, interventions, time): letting $m(u)$ be the matched-slot fraction and $v(u)$ the
-explicitly incompatible-value fraction (missing is not contradiction), the soft qualifier factor is
-$w(u) = \mathrm{clip}(1 - \beta v(u) - \gamma[1 - m(u)], 0, 1)$ (with $w = 1$ when no slots exist,
-and $\beta, \gamma \in \{0, 0.25, 0.5\}$ selected on dev). \textbf{Prevalence audit (pre-committed).}
-On development data we report the fraction of items with $w < 1$. If fewer than 20\% of dev items
-have $w < 1$, the qualifier component is reported as diagnostic only and is not claimed as a
-contribution.
+For QA items, the frozen prompt in Appendix~B asks what the supplied passage states rather than whether it is medically true. We compute the softmax of mean token log-likelihoods over three fixed candidate strings (``yes'', ``no'', and ``unclear''), mapped to support $e(u)$, opposition $o(u)$, and neutral $n(u) \in [0, 1]$. The exact continuation strings scored are \texttt{" yes"}, \texttt{" no"}, and \texttt{" unclear"}. A unit test checks that each string maps to exactly one token under the Qwen2.5 tokenizer and aborts the run if it fails.
+
+Window selection is deterministic. We split evidence into 1--2 sentence sliding windows with a stride of one sentence, rank windows by token overlap with the question, and score the top 6 per source (or fewer if the source is shorter). The full-context baseline is kept separate, truncated to 512 tokens, and labelled non-matched. Because $a(E)$ and $b(E)$ take maxima, $\mathrm{X}$ items (up to 12 windows) and $\mathrm{X}_2$ items (up to 24 windows) draw from more windows than $\mathrm{S}$ items (up to 6 windows). This mechanically inflates both maxima and pushes items toward $\mathrm{X}$ verdicts and lower release scores. To measure this maxima bias, Experiment~E5 reports a window-count-matched control (truncating $\mathrm{X}/\mathrm{X}_2$ evidence to the same window count as the matched $\mathrm{S}$ item) alongside unmatched scores. We also validate the stance scorer against published document stances on development data as a sanity check without tuning any threshold on it.
+
+Deterministic lexical patterns (Appendix~C) extract explicit query slots for numbers and units, age and population, interventions, and time. Let $m(u)$ be the matched-slot fraction and $v(u)$ be the explicitly incompatible-value fraction (missing values do not count as contradictions). The soft qualifier factor is $w(u) = \mathrm{clip}(1 - \beta v(u) - \gamma[1 - m(u)], 0, 1)$, with $w = 1$ when no slots exist and $\beta, \gamma \in \{0, 0.25, 0.5\}$ chosen on dev. On development data, we run a pre-committed prevalence audit reporting the fraction of items with $w < 1$. If fewer than 20\% of dev items have $w < 1$, we report the qualifier component as a diagnostic only and do not claim it as a contribution.
 
 \subsection{Bounded Two-Sided Evidence Profile and Counterfactual Stability Score}
-Let $U(E)$ be the unique sentence windows in $E$. Define independent weighted maxima (zero for
-$E = \emptyset$):
-\begin{equation}
-a(E) = \max_{u \in U(E)} w(u)\, e(u), \qquad b(E) = \max_{u \in U(E)} w(u)\, o(u),
-\end{equation}
-\begin{equation}
-h(E) = \max\{a(E), b(E)\}, \qquad k(E) = \frac{2\, a(E)\, b(E)}{a(E) + b(E) + \epsilon} \in [0, 1],
-\end{equation}
-with $\epsilon = 10^{-6}$. Because $a, b \in [0, 1]$, we have $2ab \leq a + b$ unconditionally (even when independent
-window maxima satisfy $a + b > 1$), guaranteeing $k(E) \in [0, 1]$ with runtime $O(W)$ over $W =
-|U(E)|$ scored windows. The discrete four-state verdict $V(E)$ is: predict I if $h < \tau_0$; else predict
-X if $\min(a, b) \geq \tau_x$; else predict S if $a > b$ and C if $b > a$ (ties abstain as I), with $\tau_0, \tau_x \in
-\{0.25, 0.40, 0.55, 0.70\}$ frozen on dev. For native three-way evaluation (SciFact, HealthFC),
-V $=$ X maps to NEI; the four-way verdict is reported separately as a diagnostic.
 
-\textbf{Source-Deletion Opposition Persistence $D(E)$:} For each unique deduplicated source $d$, define $D(E) =
-\min_d b(E \setminus d)$ (with $D(E) = 0$ if fewer than two unique sources exist)---equivalently, the second-largest
-source-level opposition score, computable in $O(W)$ via top-two source maxima. In the canonical
-conflict condition X $= \{d^{+}, d^{-}\}$ there is exactly one opposing source, so $D(E)$ is near zero
-there by construction; $D(E)$ can only act in the multi-source condition X$_2$. \textbf{Prevalence audit
-(pre-committed).} On development data we report the fraction of X$_2$ items with $D > 0.1$. The
-opposition-persistence component is retained as a contribution claim only if at least 20\% of dev
-X$_2$ items have $D > 0.1$; otherwise it is reported as diagnostic only. The continuous
-support-release score is:
+Let $U(E)$ be the unique sentence windows in $E$. We define independent weighted maxima (zero when $E = \emptyset$):
 \begin{equation}
-s(E) = a(E) \cdot [1 - b(E)] \cdot [1 - \eta\, k(E)] \cdot [1 - \zeta\, D(E)], \qquad q(E) = s(E) \cdot \mathbb{I}[V(E) = \mathrm{S}],
+a(E) = \max_{u \in U(E)} w(u)\,e(u), \qquad b(E) = \max_{u \in U(E)} w(u)\,o(u),
 \end{equation}
-with $\eta, \zeta \in \{0, 0.5, 1\}$ selected on dev via a prespecified paired objective: binary Brier loss (S
-vs.\ non-S) plus equal-weight hinge loss $\max(0, 0.20 - q(S) + q(X))$ over matched S $\rightarrow$ X pairs
-(tie-breaking toward fewer nonzero coefficients).
+\begin{equation}
+h(E) = \max\{a(E), b(E)\}, \qquad k(E) = \frac{2\,a(E)\,b(E)}{a(E) + b(E) + \epsilon} \in [0, 1],
+\end{equation}
+with $\epsilon = 10^{-6}$. Because $a, b \in [0, 1]$, the inequality $2ab \le a + b$ holds unconditionally even when independent window maxima satisfy $a + b > 1$. This guarantees $k(E) \in [0, 1]$ in $O(W)$ time over $W = |U(E)|$ scored windows. The discrete four-state verdict $V(E)$ predicts $\mathrm{I}$ if $h < \tau_0$, else predicts $\mathrm{X}$ if $\min(a, b) \ge \tau_x$, else predicts $\mathrm{S}$ if $a > b$ and $\mathrm{C}$ if $b > a$ (ties abstain as $\mathrm{I}$). The thresholds $\tau_0, \tau_x \in \{0.25, 0.40, 0.55, 0.70\}$ are frozen on dev. For native three-way evaluation (SciFact and HealthFC), $V = \mathrm{X}$ maps to NEI, and the four-way verdict is reported separately as a diagnostic.
 
-\textbf{Comparator release scores (all in $[0, 1]$, release iff $q > \lambda$).} (a) Simple two-sided
-score $q(E) = a(E)(1 - b(E))$. (b) Hard two-sided gate $q(E) = a(E) \cdot \mathbb{I}[V(E) = \mathrm{S}]$.
-(c) Joint-context Qwen score: $q(E) = p(\text{``yes''} \mid q, E_{\mathrm{trunc}})$, the softmax
-probability of ``yes'' under the frozen joint prompt on evidence truncated to 512 tokens, gated by
-$\mathbb{I}[V_{\mathrm{joint}}(E) = \mathrm{S}]$, where $V_{\mathrm{joint}}$ is derived from the joint
-prompt's three-way softmax (yes $\rightarrow$ S, no $\rightarrow$ C, unclear $\rightarrow$ I; X is never
-predicted by this baseline). (d) Fitted logistic baseline
-$q(E) = \sigma(\beta_0 + \beta_1 a + \beta_2 b + \beta_3 k + \beta_4 D)$ fitted on dev by logistic
-regression on S vs.\ non-S; it tests whether any gain reflects fitting rather than the profile
-structure. The primary simple comparator is the dev-selected strongest of (a)--(c) by
-evidence-consistent retention at the target risk (tie-break by lower complexity); (d) is reported
-alongside in all comparisons.
+For each unique deduplicated source $d$, we define source-deletion opposition persistence as $D(E) = \min_d b(E \setminus d)$, setting $D(E) = 0$ if fewer than two unique sources exist. Equivalently, $D(E)$ is the second-largest source-level opposition score, computable in $O(W)$ via top-two source maxima. In the canonical conflict condition $\mathrm{X} = \{d^+, d^-\}$, only one opposing source exists, so $D(E)$ is near zero by construction. Thus $D(E)$ acts only in the multi-source condition $\mathrm{X}_2$. Under a pre-committed prevalence audit on dev, we report the fraction of $\mathrm{X}_2$ items with $D > 0.1$. We retain $D(E)$ as a contribution claim only if at least 20\% of dev $\mathrm{X}_2$ items satisfy $D > 0.1$. Otherwise, we report it as a diagnostic only.
+
+The continuous support-release score is:
+\begin{equation}
+s(E) = a(E) \cdot [1 - b(E)] \cdot [1 - \eta\,k(E)] \cdot [1 - \zeta\,D(E)], \qquad q(E) = s(E) \cdot \mathbb{I}[V(E) = \mathrm{S}],
+\end{equation}
+where $\eta, \zeta \in \{0, 0.5, 1\}$ are chosen on dev using a prespecified paired objective: binary Brier loss ($\mathrm{S}$ vs.\ non-$\mathrm{S}$) plus equal-weight hinge loss $\max(0, 0.20 - q(\mathrm{S}) + q(\mathrm{X}))$ over matched $\mathrm{S} \to \mathrm{X}$ pairs, breaking ties toward fewer nonzero coefficients.
+
+We compare four baseline release scores, all bounded in $[0, 1]$ and releasing iff $q > \lambda$:
+(a)~the simple two-sided score $q(E) = a(E)(1 - b(E))$,
+(b)~the hard two-sided gate $q(E) = a(E) \cdot \mathbb{I}[V(E) = \mathrm{S}]$,
+(c)~the joint-context Qwen score $q(E) = p(\text{``yes''} \mid q, E_{\mathrm{trunc}}) \cdot \mathbb{I}[V_{\mathrm{joint}}(E) = \mathrm{S}]$, computed from the frozen joint prompt on evidence truncated to 512 tokens (where $\text{yes} \to \mathrm{S}$, $\text{no} \to \mathrm{C}$, $\text{unclear} \to \mathrm{I}$, and $\mathrm{X}$ is never predicted), and
+(d)~a fitted logistic baseline $q(E) = \sigma(\beta_0 + \beta_1 a + \beta_2 b + \beta_3 k + \beta_4 D)$ trained on dev ($\mathrm{S}$ vs.\ non-$\mathrm{S}$) to test whether any gain comes from regression fitting rather than the profile formula.
+The primary simple comparator is the strongest of (a)--(c) selected on dev by evidence-consistent retention at the target risk (breaking ties by lower complexity). Baseline (d) is reported alongside in every comparison.
 
 \begin{proposition}[Monotonicity Under Adverse Evidence Addition]
 Fix existing windows, qualifiers, and support mass $a(E)$. Appending an opposing source $d_{\mathrm{opp}}$ cannot increase the release score $q(E)$.
 \end{proposition}
 \begin{proof}
-Adding $d_{\mathrm{opp}}$ leaves $a(E)$ unchanged while $b(E)$ and the second-largest source opposition
-$D(E)$ are non-decreasing. Because $\partial k / \partial b = \frac{2a(a+\epsilon)}{(a+b+\epsilon)^2} \geq 0$, $k(E)$ is non-decreasing in $b$. Thus $[1 - b]$,
-$[1 - \eta k]$, and $[1 - \zeta D]$ are all non-increasing, and increasing $b$ can only transition $V(E)$ out of S
-(never into S). Hence $q(E \cup \{d_{\mathrm{opp}}\}) \leq q(E)$.
+Adding $d_{\mathrm{opp}}$ leaves $a(E)$ unchanged while $b(E)$ and the second-largest source opposition $D(E)$ are non-decreasing. Because $\partial k / \partial b = \frac{2a(a+\epsilon)}{(a+b+\epsilon)^2} \ge 0$, $k(E)$ is non-decreasing in $b$. Thus $[1-b]$, $[1-\eta k]$, and $[1-\zeta D]$ are all non-increasing, and increasing $b$ can only transition $V(E)$ out of $\mathrm{S}$ (never into $\mathrm{S}$). Hence $q(E \cup \{d_{\mathrm{opp}}\}) \le q(E)$.
 \end{proof}
-\textbf{Scope of Proposition~1.} Monotonicity holds for the formula with windows, qualifiers, and
-$a(E)$ fixed. At pipeline level, appending a document can change window selection and hit the
-6-window cap, so pipeline-level monotonicity is \emph{not} claimed; the window-count-matched
-control (Section~5.1) quantifies the gap between formula-level and pipeline-level behaviour.
 
+Proposition~1 applies at the formula level with windows, qualifiers, and $a(E)$ held fixed. At the pipeline level, appending a document can alter window selection and trigger the 6-window cap, so we do not claim pipeline-level monotonicity. The window-count-matched control (Section~5.1) measures the gap between formula-level and pipeline-level behaviour.
+
+% =========================================================================
+% SECTION 6
+% =========================================================================
 \section{Cluster-Level Risk Control and High-Probability Certification}
-\subsection{Estimand, Observable Groups, and Assumptions}
-An eligible cluster $G$ is a question/source connected component containing at least one known
-non-supported benchmark item (C, I$_0$, X among the ten canonical items on controlled data; native C
-or NEI on natural data). Eligibility is defined with gold labels, so the guarantee is conditional on
-a state that is unknowable at deployment; every statement of the bound carries this qualification.
-The primary guarantee is \textbf{pooled}: all eligible clusters form one group. Each cluster is also
-assigned once to a deterministic observable group $R(G) \in \{\mathrm{Clinical\text{-}Action},
-\mathrm{General}\}$ if any original query matches the frozen lexicon in Appendix~C (observable proxy,
-not physician severity; gold labels never used); per-group thresholds are computed and reported as
-\textbf{descriptive only} and are explicitly not certified, because the per-group calibration counts
-cannot support certification (Section~6.3).
 
-\textbf{Assumption A (Cluster Exchangeability / i.i.d.):} Conditional on frozen development artefacts,
-calibration clusters and a future eligible cluster are exchangeable draws of the complete cluster
-object (i.i.d.\ for high-probability certification in Section~6.3). Within-cluster dependence is
-completely arbitrary. OOD, temporal shift, and clinical deployment are explicitly excluded from the
-guarantee. \textbf{Finite-benchmark caveat.} The 81 HealthContradict questions are a finite benchmark,
-not a random sample from a population of questions; Assumption~A is therefore a modelling assumption
-about a hypothetical exchangeable stream of new eligible question-clusters, and the certified bound
-is a statement about that stream, not a frequency guarantee over the benchmark itself. Cross-fitting
-(Section~6.4) and the single-split sensitivity analysis probe stability; neither verifies the
-assumption.
+\subsection{Estimand, Observable Groups, and Assumptions}
+
+An eligible cluster $G$ is a question-source connected component containing at least one known non-supported benchmark item ($\mathrm{C}, \mathrm{I}_0$, or $\mathrm{X}$ among the ten canonical items on controlled data, or native $\mathrm{C}$ or NEI on natural data). Because eligibility uses gold labels, the guarantee is conditional on a state that is unknown at deployment. Every statement of the bound carries this qualification. The primary guarantee is pooled across all eligible clusters. We also assign each cluster once to an observable group $R(G) \in \{\text{Clinical-Action}, \text{General}\}$ if any original query matches the frozen lexicon in Appendix~C. This lexicon is an observable proxy rather than physician severity and never uses gold labels. Per-group thresholds are reported as descriptive metrics only and are not certified, because per-group calibration counts are too small for certification (Section~6.3).
+
+Assumption~A (Cluster Exchangeability / i.i.d.) states that, conditional on frozen development artefacts, calibration clusters and a future eligible cluster are exchangeable draws of the complete cluster object (and i.i.d.\ for high-probability certification in Section~6.3). Within-cluster dependence can be arbitrary. Out-of-distribution shifts, temporal shifts, and clinical deployment are excluded from this guarantee.
+
+Because the 81 HealthContradict questions form a finite benchmark rather than a random population sample, Assumption~A models a hypothetical exchangeable stream of new eligible question-clusters. The certified bound applies to that stream rather than acting as a frequency guarantee over the fixed benchmark itself. Cross-fitting (Section~6.4) and the single-split sensitivity analysis check empirical stability, though neither verifies the assumption.
 
 \subsection{Cluster CRC: Finite-Sample Expected-Risk Guarantee}
-Define the cluster maximum over non-supported items and the strict-threshold acceptance rule:
+
+We define the cluster maximum over non-supported items and the strict-threshold acceptance rule as:
 \begin{equation}
-Z(G) = \max\{q(x) : x \in G, Y(x) \neq \mathrm{S}\}, \qquad A_{\lambda}(x) = \mathbb{I}[q(x) > \lambda], \qquad L(G, \lambda) = \mathbb{I}[Z(G) > \lambda].
+Z(G) = \max\{q(x) : x \in G,\; Y(x) \neq \mathrm{S}\}, \qquad A_\lambda(x) = \mathbb{I}[q(x) > \lambda], \qquad L(G, \lambda) = \mathbb{I}[Z(G) > \lambda].
 \end{equation}
-Because $q(x) \in [0, 1]$ and acceptance is strict ($q > \lambda$), $L(G, \lambda)$ is right-continuous, non-increasing,
-and satisfies $L(G, 1) \equiv 0$ identically (eliminating empty-set failures even when $q(x) = 1$). For $n$
-eligible calibration clusters (pooled):
+Because $q(x) \in [0, 1]$ and acceptance is strict ($q > \lambda$), $L(G, \lambda)$ is right-continuous, non-increasing, and satisfies $L(G, 1) \equiv 0$ identically. This avoids empty-set failures even when $q(x) = 1$. For $n$ eligible pooled calibration clusters:
 \begin{equation}
-\lambda_{\mathrm{CRC}} = \min\left\{\lambda \in [0, 1] : \frac{\sum_{i=1}^{n} L(G_i, \lambda) + 1}{n + 1} \leq \alpha\right\}
+\lambda_{\mathrm{CRC}} = \min\left\{\lambda \in [0, 1] : \frac{\sum_{i=1}^n L(G_i, \lambda) + 1}{n + 1} \le \alpha\right\},
 \end{equation}
-(setting $\lambda_{\mathrm{CRC}} = 1$ if empty or $n = 0$). By Theorem~1 of [9],
-$\E[L(G_{\mathrm{new}}, \lambda_{\mathrm{CRC}}) \mid \mathrm{eligible}] \leq \alpha$.
-The estimand is the probability of any accepted non-supported item in a random eligible cluster;
-per-item false acceptance and accepted-set error fraction are reported separately as descriptive
-metrics. \textbf{Pooled risk budget.} We predeclare $\alpha = 0.10$ as a research budget. It is chosen
-because the available calibration counts support certification at this level (Section~6.3); the
-previous draft's group-level target $\alpha_{\mathrm{Action}} = 0.05$ was infeasible and is withdrawn,
-not relaxed silently.
+setting $\lambda_{\mathrm{CRC}} = 1$ if the set is empty or $n = 0$. By Theorem~1 of \cite{angelopoulos2024}, $\mathbb{E}[L(G_{\mathrm{new}}, \lambda_{\mathrm{CRC}}) \mid \text{eligible}] \le \alpha$. This estimand measures the probability of any accepted non-supported item in a random eligible cluster. We report per-item false acceptance and accepted-set error fraction separately as descriptive metrics.
+
+We predeclare a pooled research risk budget of $\alpha = 0.10$. The available calibration counts across the 81 question-clusters support finite-sample certification at this level (Section~6.3), whereas group-level certification at $\alpha = 0.05$ is statistically infeasible.
 
 \subsection{Pooled High-Probability Order-Statistic Certification}
-We use distinct symbols throughout: $\delta^*$ is the per-policy certification error budget and
-$\delta_{\mathrm{total}}$ is the family-wise budget. For the primary certification we set
-$\delta^* = 0.05$ per policy; over the $J = 2$ policies (MedRisk-Verify and strongest simple
-comparator) the family-wise budget is $\delta_{\mathrm{total}} = J\,\delta^* = 0.10$, i.e.\ simultaneous
-confidence $1 - \delta_{\mathrm{total}} = 0.90$. Sorting the $n$ i.i.d.\ cluster-max scores
-$z_{(1)} \leq \cdots \leq z_{(n)}$, choose the largest $k \in \{0, \ldots, n - 1\}$ satisfying:
+
+Throughout this study, $\delta^*$ denotes the per-policy certification error budget and $\delta_{\mathrm{total}}$ denotes the family-wise budget. We set $\delta^* = 0.05$ per policy. Across the $J = 2$ policies (MedRisk-Verify and the strongest simple comparator), the family-wise budget is $\delta_{\mathrm{total}} = J\delta^* = 0.10$, giving simultaneous confidence $1 - \delta_{\mathrm{total}} = 0.90$. Sorting the $n$ i.i.d.\ cluster-max scores $z_{(1)} \le \dots \le z_{(n)}$, we select the largest $k \in \{0, \dots, n-1\}$ satisfying:
 \begin{equation}
-\Prob(\mathrm{Binomial}(n, \alpha) \leq k) \leq \delta^*, \qquad
-\lambda_{\mathrm{cert}} = \begin{cases} z_{(n-k)} & \text{if feasible,} \\ 1 & \text{otherwise,} \end{cases}
+\Pr(\mathrm{Binomial}(n, \alpha) \le k) \le \delta^*, \qquad
+\lambda_{\mathrm{cert}} =
+\begin{cases}
+z_{(n-k)} & \text{if feasible}, \\
+1 & \text{otherwise},
+\end{cases}
 \qquad \lambda_{\mathrm{final}} = \max(\lambda_{\mathrm{CRC}}, \lambda_{\mathrm{cert}}).
 \end{equation}
 
 \begin{proposition}[Simultaneous Pooled Cluster-Level Risk Certification]
-Under i.i.d.\ eligible clusters and dev-frozen policies, releasing items only when
-$q(x) > \lambda_{\mathrm{final}}$ preserves the expected CRC bound under Assumption~A and achieves
-simultaneous high-probability risk control $\Prob(\exists\, j : R_j(\lambda_{\mathrm{final}}) > \alpha) \leq \delta_{\mathrm{total}} = 0.10$.
+Under i.i.d.\ eligible clusters and dev-frozen policies, releasing items only when $q(x) > \lambda_{\mathrm{final}}$ preserves the expected CRC bound under Assumption~A and achieves simultaneous high-probability risk control $\Pr(\exists j : R_j(\lambda_{\mathrm{final}}) > \alpha) \le \delta_{\mathrm{total}} = 0.10$.
 \end{proposition}
 \begin{proof}
-Let $F$ be the CDF of $Z$ and $t = \inf\{z : F(z) \geq 1 - \alpha\}$. If $R(z_{(n-k)}) > \alpha$, then $z_{(n-k)} < t$,
-implying at least $n - k$ i.i.d.\ draws fall strictly below $t$ (each with probability $F(t^-) \leq 1 - \alpha$), which
-occurs with probability at most $\Prob(\mathrm{Binomial}(n, \alpha) \leq k) \leq \delta^*$ (ties are conservative under strict
-acceptance). Taking $\lambda_{\mathrm{final}} = \max(\lambda_{\mathrm{CRC}}, \lambda_{\mathrm{cert}})$ preserves both bounds by monotonicity; a union
-bound over the $J = 2$ prespecified policies yields simultaneous confidence $\geq 1 - \delta_{\mathrm{total}} = 0.90$.
+Let $F$ be the CDF of $Z$ and $t = \inf\{z : F(z) \ge 1 - \alpha\}$. If $R(z_{(n-k)}) > \alpha$, then $z_{(n-k)} < t$, implying at least $n-k$ i.i.d.\ draws fall strictly below $t$ (each with probability $F(t^-) \le 1-\alpha$), which occurs with probability at most $\Pr(\mathrm{Binomial}(n, \alpha) \le k) \le \delta^*$ (ties are conservative under strict acceptance). Taking $\lambda_{\mathrm{final}} = \max(\lambda_{\mathrm{CRC}}, \lambda_{\mathrm{cert}})$ preserves both bounds by monotonicity; a union bound over the $J = 2$ prespecified policies yields simultaneous confidence $\ge 1 - \delta_{\mathrm{total}} = 0.90$.
 \end{proof}
 
-\textbf{Feasibility arithmetic (the reason for pooling).} For pooled $\alpha = 0.10$ and $\delta^* = 0.05$,
-CRC needs $n \geq 9$ (since $(0+1)/(n+1) \leq 0.10$ requires $n \geq 9$), and $k = 0$ order-statistic
-certification needs $n \geq 29$ (since $0.9^{29} \approx 0.047 \leq 0.05$, while $0.9^{28} \approx 0.052 > 0.05$).
-The single-split calibration set has $n \approx 36$ clusters, so $36 \geq 29$: pooled certification is
-feasible. By contrast, the withdrawn group-level design needed $n \geq 72$ calibration clusters for
-Clinical-Action at $\alpha = 0.05$ and $\delta^* = 0.025$ --- more than the entire calibration set, before
-any group split --- so group-specific high-probability certification was impossible as designed and
-is not attempted. If counts fail or $\lambda_{\mathrm{final}}$ retains zero supported items, we explicitly
-report ``no nontrivial certified policy.''
+Pooling is required by the finite-sample arithmetic. At pooled $\alpha = 0.10$ and $\delta^* = 0.05$, CRC requires $n \ge 9$ (since $(0+1)/(n+1) \le 0.10$), and $k = 0$ order-statistic certification requires $n \ge 29$ (since $0.9^{29} \approx 0.047 \le 0.05$, while $0.9^{28} \approx 0.052 > 0.05$). Because the single-split calibration set has $n \approx 36$ clusters ($36 \ge 29$), pooled certification is feasible. By contrast, group-level certification for Clinical-Action at $\alpha = 0.05$ and $\delta^* = 0.025$ would require $n \ge 72$ calibration clusters, which exceeds the entire calibration split. Group-specific certification is therefore infeasible on this sample and is not attempted. Whenever counts fail or $\lambda_{\mathrm{final}}$ retains zero supported items, we report ``no nontrivial certified policy.''
 
 \subsection{Primary Evaluation: 3-Fold Cross-Fitting}
-The single split leaves only $\approx$ 24 test clusters, which cannot detect a $+5$ percentage point
-retention gain. The primary H2 evaluation is therefore \textbf{3-fold cross-fitting} over the 81
-question-clusters: each fold calibrates on two folds (54 clusters) and tests on the third (27
-clusters); thresholds are frozen per fold; retention is pooled over all 81 test-fold assignments.
-Per-fold calibration satisfies both requirements with margin: CRC needs $n \geq 9$ and $k = 0$
-certification at the per-fold budget $\delta^*_{\mathrm{fold}} = \delta^*/3 \approx 0.0167$ needs
-$n \geq 39$ (since $0.9^{39} \approx 0.0164 \leq 0.0167$, while $0.9^{38} \approx 0.0183 > 0.0167$), and
-$54 \geq 39$. The family-wise budget is preserved by the Bonferroni split: 3 folds $\times$ 2 policies
-$\times\, 0.0167 = 0.10 = \delta_{\mathrm{total}}$. The single 25/45/30 split is retained as a
-sensitivity analysis with the same pooled certification. \textbf{Power.} Before test evaluation, a
-bootstrap power simulation on dev for 3/5/10-point effects is reported; if simulated power for
-$+5$ points is below 0.8, the confirmatory claim rests on the CI rule of H2 and no post-hoc target
-change is made. \textbf{Nested bootstrap.} Retention CIs use a nested cluster bootstrap (2,000
-resamples over question-clusters): within each resample, calibration clusters are resampled with
-replacement and $\lambda_{\mathrm{CRC}}$, $\lambda_{\mathrm{cert}}$ are re-derived, so calibration
-uncertainty is included in the interval. Holm correction is applied across the H1/H2/H3a primary
-contrasts. Twenty prespecified repeated splits serve as secondary sensitivity analysis (never for
-tuning).
 
+A single split leaves only about 24 test clusters, which is too small to detect a $+5$ percentage point retention gain. We therefore use 3-fold cross-fitting over the 81 question-clusters as the primary H2 evaluation. Each fold calibrates on two folds (54 clusters) and tests on the remaining fold (27 clusters). Thresholds are frozen per fold, and retention is pooled over all 81 test-fold assignments. Per-fold calibration meets both sample-size thresholds with margin: CRC needs $n \ge 9$, and $k = 0$ certification at the per-fold budget $\delta^*_{\mathrm{fold}} = \delta^*/3 \approx 0.0167$ needs $n \ge 39$ (since $0.9^{39} \approx 0.0164 \le 0.0167$ while $0.9^{38} \approx 0.0183 > 0.0167$), and $54 \ge 39$. The Bonferroni split preserves the family-wise budget: $3\text{ folds} \times 2\text{ policies} \times 0.0167 = 0.10 = \delta_{\mathrm{total}}$.
+
+We retain the single 25/45/30 split as a sensitivity analysis under the same pooled certification. Before test evaluation, we run a bootstrap power simulation on dev for 3, 5, and 10 percentage point effects. If simulated power for $+5$ points is below $0.8$, the confirmatory claim rests strictly on the H2 confidence interval rule with no post-hoc target change. Retention CIs use a nested cluster bootstrap with 2,000 resamples over question-clusters. Within each resample, calibration clusters are resampled with replacement and $\lambda_{\mathrm{CRC}}$ and $\lambda_{\mathrm{cert}}$ are re-derived so calibration uncertainty is reflected in the interval. Holm correction applies across the H1, H2, and H3a primary contrasts. Twenty prespecified repeated splits provide secondary sensitivity analysis and are never used for tuning.
+
+% =========================================================================
+% SECTION 7
+% =========================================================================
 \section{Experimental Design, Statistical Analysis, and Kaggle Budget}
-\textbf{Baseline fairness \& inference.} The primary simple comparator is chosen strictly on dev
-(highest evidence-consistent retention at target risk among the joint-context score, $a(1 - b)$,
-and the hard two-sided gate; tie-break by lower complexity); the fitted logistic baseline is
-reported alongside. Primary utility is mean cluster-level evidence-consistent retention
-$U(G) = \frac{\#\{\text{accepted S in } G\}}{\#\{\text{S in } G\}}$, pooled over the 81 test-fold
-assignments under cross-fitting (Section~6.4).
 
-\begin{table}[h]
+We select the primary simple comparator strictly on dev by highest evidence-consistent retention at the target risk among the joint-context score, $a(1-b)$, and the hard two-sided gate (breaking ties by lower complexity). The fitted logistic baseline is reported alongside. Primary utility is mean cluster-level evidence-consistent retention $U(G) = \frac{\#\{\text{accepted }\mathrm{S}\text{ in }G\}}{\#\{\mathrm{S}\text{ in }G\}}$, pooled over all 81 test-fold assignments under cross-fitting (Section~6.4).
+
+\begin{table}[!htbp]
 \centering
-\caption{Preregistered experimental matrix (E1--E5). All systems share identical item IDs, evidence windows, token budgets, and connected-component splits. ``Thesis'' = 30-day scope; ``Full'' = six-month programme (Section~8).}
+\caption{Preregistered experimental matrix (E1--E5). All systems share identical item IDs, evidence windows, token budgets, and connected-component splits. ``Core'' denotes the primary thesis scope and ``Extended'' denotes the full six-month research programme (Section~8).}
+\label{tab:experiments}
 \small
-\begin{tabular}{p{3.0cm}p{5.6cm}p{7.2cm}}
-\hline
+\begin{tabularx}{\linewidth}{@{}p{0.23\linewidth}p{0.36\linewidth}X@{}}
+\toprule
 Experiment & Systems / Conditions & Primary Output \\
-\hline
-E1. Matched Interventions (Thesis) & Joint-context Qwen; two-sided max NLI/QA; simple $a(1 - b)$; hard gate; logistic baseline; full profile & X vs.\ S/C Macro-F1; paired S $\rightarrow$ X rejection change; 4-way F1 incl.\ I$_0$; X$_2$ and D prevalence \\
-E2. Risk--Utility, pooled (Thesis, Primary) & Dev-selected strongest simple comparator vs.\ MedRisk-Verify (pooled CRC + $\lambda_{\mathrm{final}}$); 3-fold cross-fitting & Evidence-consistent retention $U(G)$ at matched $(\alpha, \delta^*)$; cluster any-error risk; nontriviality \\
-E3. Native Verification (Thesis: SciFact; Full: + HealthFC) & SciFact \& HealthFC separately; DeBERTa, MiniCheck (binary), full profile & Native 3-way Macro-F1 (X $\mapsto$ NEI), NEI recall, binary support AUPRC, coverage \\
-E4. External Answers (Full) & MedHallu original pairs only (1,000 pqa\_labeled primary); Qwen joint judge, MiniCheck, profile; non-Qwen scorer comparison & Response AUPRC, AUROC, paired accuracy (no fabricated atomic labels) \\
-E5. Ablation \& Stress (Thesis) & Remove qualifier $w(u)$, $k$ penalty, $D$ penalty, paired objective, hard gate; order/length/duplicate/window-count controls; cluster vs.\ naive calibration; \textbf{distractor test} & Paired effect sizes; robustness; risk--retention curves (no OOD theorem) \\
-\hline
-\end{tabular}
+\midrule
+E1.\ Matched Interventions (Core) &
+Joint-context Qwen, two-sided max NLI/QA, simple $a(1-b)$, hard gate, logistic baseline, full profile &
+$\mathrm{X}$ vs.\ $\mathrm{S}/\mathrm{C}$ Macro-F1, paired $\mathrm{S} \to \mathrm{X}$ rejection change, 4-way F1 incl.\ $\mathrm{I}_0$, $\mathrm{X}_2$ and $D$ prevalence \\
+\addlinespace[4pt]
+E2.\ Risk--Utility, pooled (Core, Primary) &
+Dev-selected strongest simple comparator vs.\ MedRisk-Verify (pooled CRC + $\lambda_{\mathrm{final}}$), 3-fold cross-fitting &
+Evidence-consistent retention $U(G)$ at matched $(\alpha, \delta^*)$, cluster any-error risk, nontriviality \\
+\addlinespace[4pt]
+E3.\ Native Verification (Core: SciFact, Extended: +HealthFC) &
+SciFact and HealthFC separately, DeBERTa, MiniCheck (binary), full profile &
+Native 3-way Macro-F1 ($\mathrm{X} \mapsto \mathrm{NEI}$), NEI recall, binary support AUPRC, coverage \\
+\addlinespace[4pt]
+E4.\ External Answers (Extended) &
+MedHallu original pairs only (1,000 \texttt{pqa\_labeled} primary), Qwen joint judge, MiniCheck, profile, non-Qwen scorer comparison &
+Response AUPRC, AUROC, paired accuracy (no fabricated atomic labels) \\
+\addlinespace[4pt]
+E5.\ Ablation \& Stress (Core) &
+Remove qualifier $w(u)$, $k$ penalty, $D$ penalty, paired objective, hard gate, order/length/duplicate/window-count controls, cluster vs.\ naive calibration, \textbf{distractor test} &
+Paired effect sizes, stability, risk--retention curves (no OOD theorem) \\
+\bottomrule
+\end{tabularx}
 \end{table}
 
-\textbf{Native evidence and verdict mapping (E3).} SciFact evidence is the \textbf{gold abstract} of
-each claim as the primary evidence (retrieval over the 5,183-abstract corpus with MedCPT is an
-optional full-programme diagnostic only). The four-state verdict maps to native three-way labels as
-X $\mapsto$ NEI for Macro-F1; the four-way verdict is reported separately as a diagnostic. Native
-split protocols: SciFact public train/dev splits only, grouped by claim with no abstract overlap
-across splits; HealthFC English subset only, grouped by question. \textbf{MedHallu (E4, full
-programme).} The primary external sample is the 1,000 pqa\_labeled pairs; the 9,000 artificial-split
-pairs are excluded from the primary endpoint. Because MedHallu hallucinations were generated and
-quality-checked with Qwen2.5 models, a Qwen-based scorer may detect generator artefacts rather than
-hallucination; E4 therefore requires the same endpoint computed with a non-Qwen scorer
-(DeBERTa/MiniCheck) and reports both. \textbf{Distractor stress test (E5).} Following Chen
-\emph{et al.}~[17], irrelevant PubMed sentences are appended to the evidence of a dev subset and the
-change in $q(E)$ and verdicts is reported; this tests exactly the fragility [17] documents, without
-claiming any OOD guarantee.
+In Experiment~E3, SciFact uses the gold abstract of each claim as primary evidence. Retrieval over the 5,183-abstract corpus with MedCPT is an optional extended-programme diagnostic. The four-state verdict maps to native three-way labels as $\mathrm{X} \mapsto \mathrm{NEI}$ for Macro-F1, while the four-way verdict is reported separately. SciFact uses public train/dev splits grouped by claim with no abstract overlap across splits, and HealthFC uses the English subset grouped by question.
 
-\textbf{Kaggle-only execution cap (40 GPU-quota-hours) and throughput basis.} All code runs in
-Kaggle notebooks on GPU T4 x2 (two 16\,GB cards; the P100 was retired 15 September 2026), FP16,
-256--512-token windows, max 6 windows/source, score cache target $\leq$ 5\,GB (within Kaggle's
-20\,GB saved-disk limit). Verified Kaggle limits (7 December 2026) [20]: $\approx$ 30 GPU-quota-hours per
-week, resetting Saturday 00:00 UTC; one quota-hour is charged per wall-clock hour even with two
-cards; longest session 12 hours; interactive sessions idle-timeout. The 30-day window
-(7 December 2026--6 January 2027) spans five quota weeks ($\approx$ 150 quota-hours available), so
-the thesis needs roughly one week of quota. Table~5 gives the throughput basis: planning
-throughput is 500 tokens/s per card effective for short-prompt batched inference (2 cards in
-parallel where batchable), i.e.\ $\approx$ 1,000 tokens/s; the N1 pilot measures actual throughput and
-the budget is re-extrapolated before N2 runs. Counts: HealthContradict scores 81 questions $\times$
-14 items $=$ 1,134 items and $\approx$ 11,700 windows (S/C $\leq$ 6, X $\leq$ 12, X$_2$ $\leq$ 24 per
-item); SciFact scores 1,409 claims $\times$ $\approx$ 6 windows $\approx$ 8,500 windows.
+In Experiment~E4 (extended programme), the primary external sample is the 1,000 \texttt{pqa\_labeled} pairs, excluding the 9,000 artificial-split pairs. Because MedHallu hallucinations were generated and quality-checked using Qwen2.5 models, a Qwen-based scorer could pick up generator artefacts instead of actual hallucinations. Experiment~E4 therefore computes and reports the same endpoint with a non-Qwen scorer (DeBERTa or MiniCheck). In Experiment~E5, following Chen et al.\ \cite{chen2026}, we append irrelevant PubMed sentences to the evidence of a dev subset and report the resulting shift in $q(E)$ and verdicts. This tests the fragility documented in \cite{chen2026} without claiming an OOD guarantee.
 
-\begin{table}[h]
+All code runs in Kaggle notebooks on GPU T4 x2 (two 16~GB cards) in FP16 with 256--512-token windows, at most 6 windows per source, and a score cache under 5~GB (within Kaggle's 20~GB saved-disk limit). Kaggle provides roughly 30 GPU-quota-hours per week \cite{kaggle2026}, resetting Saturday 00:00 UTC. One quota-hour is charged per wall-clock hour even when using two cards, and sessions last up to 12 hours. The core thesis workload needs roughly one week of quota and stays well within the preregistered 40 GPU-quota-hour cap. Table~\ref{tab:budget} details the workload basis. Planning throughput is 500 tokens/s per card for short-prompt batched inference ($\approx 1{,}000$ tokens/s across two cards). The N1 pilot measures actual throughput and re-extrapolates the budget before N2 runs. HealthContradict scores $81\text{ questions} \times 14\text{ items} = 1{,}134\text{ items}$ and about 11,700 windows ($\mathrm{S}/\mathrm{C} \le 6$, $\mathrm{X} \le 12$, $\mathrm{X}_2 \le 24$ per item). SciFact scores $1{,}409\text{ claims} \times \approx 6\text{ windows} \approx 8{,}500\text{ windows}$.
+
+\begin{table}[!htbp]
 \centering
-\caption{Notebook blocks, workload basis, and GPU-quota-hour budget. Quota-hours, not device-hours: one wall-clock hour on T4 x2 costs one quota-hour.}
+\caption{Notebook blocks, workload basis, and GPU-quota-hour budget. Quota-hours measure wall-clock hours on T4 x2 rather than device-hours.}
+\label{tab:budget}
 \small
-\begin{tabular}{p{2.6cm}p{6.4cm}p{2.2cm}p{4.6cm}}
-\hline
+\begin{tabularx}{\linewidth}{@{}p{0.19\linewidth}p{0.40\linewidth}p{0.11\linewidth}X@{}}
+\toprule
 Block & Workload basis & GPU hrs & Notes \\
-\hline
-N0 Audit (CPU) & Repo download, hashes, licences, component counts & 0 & Licence decision point 14 Dec 2026 \\
-N1 Pilot & 10 questions $\times$ 14 items; $\approx$ 1,440 windows; $\approx$ 0.6M tokens & 0.5 & Measures throughput; go/no-go on extrapolation \\
-N2 Stance + cache & $\approx$ 20,200 windows (HC + SciFact) $\times$ 3 candidates $\times$ $\approx$ 130 tokens $\approx$ 7.9M tokens; DeBERTa + MiniCheck & 4 & Largest block; checkpoint every 100 items \\
-N3 Baselines & Joint-context Qwen on 2,543 items $\times$ 3 $\times$ $\approx$ 550 tokens $\approx$ 4.2M tokens; logistic baseline (CPU) & 2 & Full-context baseline truncated, non-matched \\
+\midrule
+N0 Audit (CPU) & Repo download, hashes, licences, component counts & 0 & Non-commercial academic use, no redistribution \\
+N1 Pilot & $10\text{ questions} \times 14\text{ items}$, $\approx 1{,}440$ windows, $\approx 0.6$M tokens & 0.5 & Measures throughput, go/no-go on extrapolation \\
+N2 Stance + cache & $\approx 20{,}200$ windows (HC + SciFact) $\times 3$ candidates $\times \approx 130$ tokens $\approx 7.9$M tokens, DeBERTa + MiniCheck & 4 & Largest block, checkpoint every 100 items \\
+N3 Baselines & Joint-context Qwen on 2,543 items $\times 3 \times \approx 550$ tokens $\approx 4.2$M tokens, logistic baseline (CPU) & 2 & Full-context baseline truncated, non-matched \\
 N4 CRC / stats (CPU) & Cross-fitting, nested bootstrap (2,000 resamples) & 0 & CPU only \\
 N5 Ablations + stress & Window-matched rescoring + distractor subset (20 dev questions) & 1.5 & Reuses cached scores where possible \\
-N6 Full programme & MedHallu 5.5 h; HealthFC 1 h; retrieval diagnostic 1 h; 7B dev-only 1.5 h & 9 & Outside 30-day thesis scope \\
-\hline
-Expected total & Thesis (N1--N5): $\approx$ 8 h; full programme: $\approx$ 17 h & 8 / 17 & Cap 40 quota-hours incl.\ contingency \\
-\hline
-\end{tabular}
+N6 Extended programme & MedHallu 5.5~h, HealthFC 1~h, retrieval diagnostic 1~h, 7B dev-only 1.5~h & 9 & Extended programme scope \\
+\midrule
+Expected total & Core (N1--N5): $\approx 8$~h, extended programme: $\approx 17$~h & 8 / 17 & Cap 40 quota-hours incl.\ contingency \\
+\bottomrule
+\end{tabularx}
 \end{table}
 
-\textbf{Cap and cut rule.} The preregistered cap is \textbf{40 GPU-quota-hours} (revised down from
-80 on the basis of the throughput model above); the 30-day thesis is expected to use $\approx$ 8
-quota-hours (thesis-scope cap 16). Every 100 items checkpoint to versioned Parquet with hashes; no
-single block exceeds the 12-hour session limit. If the N1 pilot extrapolation exceeds the cap, the
-retrieval diagnostic, secondary grids, and the 7B check are cut first, in that order, without
-lowering risk targets; the distractor subset and SciFact transfer are never cut from the thesis.
-\section{Reproducibility, Ethics, Limitations, and Timeline}
-We will release Kaggle notebooks, exact model/data revisions, seeds, deterministic lexicons, CPU
-calibration scripts, unit tests, and environment manifests under an open code licence separate from
-data licences (never redistributing transformed HealthFC or restricted data, and never redistributing
-HealthContradict data or modified versions). \textbf{Preregistration.} The design, hypotheses,
-success criteria, frozen artefacts (prompt, lexicons, slot patterns, hash seed, item set), and the
-40-quota-hour cap are preregistered on the Open Science Framework (OSF) with a public timestamp
-before any experiment runs; any later change is logged as a dated deviation.
+The preregistered compute cap is 40 GPU-quota-hours, and the core thesis scope is expected to use about 8 quota-hours (with a core-scope cap of 16). Every 100 items checkpoint to versioned Parquet files with hashes, and no single block exceeds the 12-hour session limit. If the N1 pilot extrapolation exceeds the cap, we cut the retrieval diagnostic, secondary grids, and the 7B check in that order without relaxing risk targets. The distractor subset and SciFact transfer are never cut from the core thesis.
 
-\textbf{Limitations.} This study cannot establish clinical safety, true clinical severity, or
-scientific consensus. HealthContradict interventions test controlled contextual stance, not natural
-four-way clinical truth; empty context I$_0$ is a limited insufficiency test; lexical qualifier
-matching is a proxy; pretraining contamination and cross-cluster dependence may remain; and
-certification applies strictly under the stated sampling law (excluding OOD and clinical deployment).
-In addition: (i) the core sample is 81 question-clusters, so the design is powered for moderate
-effects and the certification is pooled, not group-specific; (ii) eligibility is gold-defined and
-unknowable at deployment; (iii) the qualifier and opposition-persistence components are retained as
-contributions only if their prevalence audits pass (Sections~5.1--5.2); (iv) conformal guarantees are
-fragile under shift and distractors [17], which E5 measures but does not repair; (v) the
-HealthContradict licence carries no explicit licence file, and use is conditional on the 14 December
-2026 decision point (Section~3).
+% =========================================================================
+% SECTION 8
+% =========================================================================
+\section{Reproducibility, Ethics, Limitations, and Research Timeline}
 
-\begin{table}[h]
+We will release Kaggle notebooks, exact model and data revisions, random seeds, deterministic lexicons, CPU calibration scripts, unit tests, and environment manifests under an open code licence separate from dataset licences. We will never redistribute transformed HealthFC data, restricted data, or raw or modified HealthContradict files. Before running any experiment, we preregister the study design, hypotheses, success criteria, frozen artefacts (prompt, lexicons, slot patterns, hash seed, and item set), and the 40-quota-hour cap on the Open Science Framework (OSF) with a public timestamp. Any later change is logged as a dated deviation.
+
+This study has several explicit limitations. It cannot establish clinical safety, true clinical severity, or scientific consensus. HealthContradict interventions test controlled contextual stance rather than natural four-way clinical truth, empty context $\mathrm{I}_0$ is a limited insufficiency test, and lexical qualifier matching is a proxy. Pretraining contamination and cross-cluster dependence may remain, and certification holds strictly under the stated sampling law (excluding OOD shifts and clinical deployment). Five specific boundaries also apply: (i)~with 81 question-clusters, the design is powered for moderate effects and uses pooled rather than group-specific certification, (ii)~eligibility depends on gold labels and is unknown at deployment, (iii)~the qualifier and opposition-persistence components are claimed as contributions only if their prevalence audits pass (Sections~5.1--5.2), (iv)~conformal guarantees remain sensitive to shift and distractors \cite{chen2026}, which E5 measures without repairing, and (v)~HealthContradict lacks an explicit repository licence file, restricting use to non-commercial academic research with zero redistribution (Section~3).
+
+Group-specific certification, MedHallu transfer (E4), HealthFC transfer, the PubMed/DailyMed retrieval diagnostic, and the 7B capacity check belong to the extended six-month research programme (Table~\ref{tab:experiments}) and are reported separately from the core thesis endpoints.
+
+\begin{table}[!htbp]
 \centering
-\caption{Six-month full research programme with explicit go/no-go evidence gates. This is the full plan \emph{beyond} the thesis scope (Table~7).}
+\caption{Six-month research execution timeline with explicit go/no-go evidence gates.}
+\label{tab:timeline}
 \small
-\begin{tabular}{p{1.2cm}p{6.2cm}p{8.4cm}}
-\hline
+\begin{tabularx}{\linewidth}{@{}p{0.10\linewidth}p{0.42\linewidth}X@{}}
+\toprule
 Month & Milestone & Go/No-Go Evidence \\
-\hline
-1 & Public access audit, OSF preregistration, mathematical unit tests, 10-question pilot & Licences incl.\ HealthContradict decision (14 Dec 2026), schemas, verified component counts ($\approx$ 81), feasible compute extrapolation \\
-2 & Matched evidence interventions, native splits, and score-cache pipeline & Automated label-mapping tests; zero cross-split source overlap \\
-3 & Core inference, dev baseline selection, and development freeze & Immutable dev artefacts; pilot throughput; zero test peeking \\
-4 & Primary pooled CRC \& order-statistic certification, cross-fitted comparison & Pooled thresholds, explicit failure-to-certify check, primary effect estimate \\
-5 & Native \& MedHallu transfer; robustness, ablations, and nested cluster bootstrap & Complete scope-matched results, failure cases, and adjusted CIs \\
-6 & Reproducible rerun, limitations, manuscript drafting, and submission & Open code, permitted artefacts, all null/negative results, final report \\
-\hline
-\end{tabular}
+\midrule
+1 & Public access audit, OSF preregistration, mathematical unit tests, 10-question pilot &
+Licences verified, schemas logged, verified component counts ($\approx 81$), feasible compute extrapolation \\
+2 & Matched evidence interventions, native splits, and score-cache pipeline &
+Automated label-mapping tests, zero cross-split source overlap \\
+3 & Core inference, dev baseline selection, and development freeze &
+Immutable dev artefacts, pilot throughput verified, zero test peeking \\
+4 & Primary pooled CRC \& order-statistic certification, cross-fitted comparison &
+Pooled thresholds, explicit failure-to-certify check, primary effect estimate \\
+5 & Native \& MedHallu transfer, stability checks, ablations, and nested cluster bootstrap &
+Complete scope-matched results, failure cases, and adjusted CIs \\
+6 & Reproducible rerun, limitations, manuscript drafting, and submission &
+Open code, permitted artefacts, all null/negative results, final thesis report \\
+\bottomrule
+\end{tabularx}
 \end{table}
 
-\begin{table}[h]
-\centering
-\caption{Thirty-day thesis execution plan, 7 December 2026 -- 6 January 2027 (reduced design: E1 + pooled E2 + k/qualifier ablations + SciFact transfer). Daily targets are deliverables, not hours.}
-\small
-\begin{tabular}{p{3.2cm}p{12.6cm}}
-\hline
-Week & Targets \\
-\hline
-Week 1: 7--13 Dec & Dec 7: revised proposal submitted. Dec 8: HealthContradict licence email + repo download. Dec 9: audit numbers (component count, group counts, schemas). Dec 10: 10-question pilot + throughput measurement. Dec 11: D(E) and $w(u)$ prevalence audits. Dec 12: OSF preregistration (timestamped). Dec 13: development freeze. \\
-Week 2: 14--20 Dec & Dec 14: licence decision point (go / fallback + supervisor decision by Dec 18). Dec 15--17: N2 stance inference + profile cache. Dec 18--19: dev baseline selection (strongest comparator + logistic baseline). Dec 20: frozen artefacts locked. \\
-Week 3: 21--27 Dec & Dec 21--22: E1 matched interventions + X$_2$ analysis. Dec 23--24: pooled cross-fitted E2 + nested bootstrap. Dec 25--26: ablations (k, qualifier), distractor + window-matched controls. Dec 27: SciFact transfer (E3) + complete rough draft of Chapters 1--4. \\
-Week 4: 28 Dec--3 Jan & Dec 28--29: results tables + figures (Chapter 5). Dec 30--31: discussion, limitations, future work (Chapter 6). Jan 1--2: full revised draft. Jan 3: supervisor review copy. \\
-Final: 4--6 Jan & Jan 4: references + formatting check. Jan 5: final read-through + appendices. Jan 6: submission. \\
-\hline
-\end{tabular}
-\end{table}
-
-\textbf{Future work (explicitly out of the 30-day thesis scope).} Group-specific certification,
-MedHallu transfer (E4), HealthFC transfer, the PubMed/DailyMed retrieval diagnostic, and the 7B
-capacity check are moved to the full six-month programme (Table~4) and appear in the thesis only
-as a labelled future-work section. They are not claimed as thesis results.
-
+% =========================================================================
+% SECTION 9
+% =========================================================================
 \section{Thesis Chapter Outline and Format}
-The thesis document follows the structure below, to be approved by the supervisor; department
-formatting requirements (page size, margins, citation style, binding) must be confirmed with
-Dr.~Tania Islam before final formatting, and no department-specific rule is assumed here.
+
+The thesis follows the chapter outline below, subject to supervisor approval and Department of Computer Science and Engineering formatting guidelines (page size, margins, citation style, and binding) confirmed with Dr.\ Tania Islam before final formatting.
+
 \begin{itemize}
-\item \textbf{Chapter 1 --- Introduction:} problem, motivation, research questions, contributions, scope and constraints.
-\item \textbf{Chapter 2 --- Literature Review:} claim verification, biomedical QA under conflict, conformal risk control and its limits (including [15, 17]).
-\item \textbf{Chapter 3 --- Methodology:} MEI protocol, window selection, stance scoring, qualifier factor, two-sided profile, pooled CRC and order-statistic certification, cross-fitting.
-\item \textbf{Chapter 4 --- Experimental Setup and Implementation:} datasets and licences, Kaggle environment and budget, frozen artefacts, preregistration.
-\item \textbf{Chapter 5 --- Results and Analysis:} E1, pooled cross-fitted E2, ablations, distractor and window-matched controls, SciFact transfer; null results reported.
-\item \textbf{Chapter 6 --- Discussion, Limitations, and Future Work:} what the pooled bound does and does not mean, prevalence-audit outcomes, full-programme items.
-\item \textbf{Chapter 7 --- Conclusion.}
-\item \textbf{References; Appendices:} A --- calibration code; B --- frozen stance prompt; C --- lexicons and slot patterns; D --- OSF preregistration record.
+  \item \textbf{Chapter 1 (Introduction):} problem, motivation, research questions, contributions, scope, and constraints.
+  \item \textbf{Chapter 2 (Literature Review):} claim verification, biomedical QA under conflict, conformal risk control, and its limits (including \cite{salem2026,chen2026}).
+  \item \textbf{Chapter 3 (Methodology):} MEI protocol, window selection, stance scoring, qualifier factor, two-sided profile, pooled CRC and order-statistic certification, and cross-fitting.
+  \item \textbf{Chapter 4 (Experimental Setup and Implementation):} datasets and licences, Kaggle environment and budget, frozen artefacts, and preregistration.
+  \item \textbf{Chapter 5 (Results and Analysis):} E1, pooled cross-fitted E2, ablations, distractor and window-matched controls, SciFact transfer, and transparent reporting of null results.
+  \item \textbf{Chapter 6 (Discussion, Limitations, and Future Work):} scope of the pooled bound, prevalence-audit outcomes, and extended-programme items.
+  \item \textbf{Chapter 7 (Conclusion).}
+  \item \textbf{References and Appendices:} A (calibration code), B (frozen stance prompt), C (lexicons and slot patterns), D (OSF preregistration record), and E (22-paper literature comparison matrix).
 \end{itemize}
 
+% =========================================================================
+% SECTION 10
+% =========================================================================
 \section{Conclusion}
-MedRisk-Verify provides a falsifiable, public-only evaluation and verification framework for how
-opposing biomedical evidence affects selective release, uniting a bounded qualifier-sensitive
-counterfactual stability score with pooled cluster-level CRC and exact order-statistic certification.
-Whether the full profile outperforms strong simple controls at matched risk---or a simpler calibrated
-policy prevails---the preregistered design guarantees a transparent, reproducible scientific outcome
-without overclaiming clinical safety or unproven superiority. The pooled design is feasible on the
-81 available question-clusters where the group-level design was not, and the 30-day thesis delivers
-that feasible core.
 
+MedRisk-Verify provides a falsifiable, public-only framework for evaluating how opposing biomedical evidence affects selective release. It combines a bounded, qualifier-sensitive counterfactual stability score with pooled cluster-level CRC and exact order-statistic certification. Whether the full profile beats strong simple controls at matched risk or a simpler calibrated policy performs better, the preregistered protocol ensures a transparent and reproducible empirical outcome. The pooled design is statistically feasible on the 81 available question-clusters where group-level certification is not, and the core thesis scope delivers that reproducible evaluation.
+
+% =========================================================================
+% APPENDICES
+% =========================================================================
 \appendix
+
 \section{Deterministic Calibration Contract and Unit Tests}
-The listing below is complete and runnable (Python 3.12; \texttt{scipy} for the binomial CDF).
-It implements pooled CRC plus order-statistic certification, the 3-fold cross-fitting driver, and
-the mandatory unit tests. No helper is undefined.
-\begin{verbatim}
+
+The listing below is complete and runnable (Python 3.12 with \texttt{scipy} for the binomial CDF). It implements pooled CRC plus order-statistic certification, the 3-fold cross-fitting driver, and the mandatory unit tests. No helper is undefined.
+
+\begin{lstlisting}
 import numpy as np
 from scipy.stats import binom
 
@@ -773,7 +573,7 @@ def cross_fit(all_clusters, q, gold, alpha=0.10, delta_star=0.05):
 def _k(a, b, eps=1e-6):
     return 2 * a * b / (a + b + eps)
 
-assert _k(0, 0) == 0 and _k(1, 1) <= 1  # even when maxima sum to 2
+assert _k(0, 0) == 0 and _k(1, 1) <= 1   # even when maxima sum to 2
 assert calibrate([], 0.10, 0.05) == (1.0, 1.0, 1.0)
 assert calibrate([0.2, 0.4, 0.6], 0.10, 0.05)[2] == 1.0  # n < 29: no cert
 assert 0.9 ** 29 <= 0.05 < 0.9 ** 28      # k=0 needs n >= 29 at delta*=0.05
@@ -781,18 +581,15 @@ assert 0.9 ** 39 <= 0.05 / 3 < 0.9 ** 38  # per-fold k=0 needs n >= 39
 # Synthetic Monte Carlo (i.i.d. clusters, perfect within-cluster
 # correlation) must confirm nominal CRC and order-statistic bounds:
 # run before any experiment; abort on violation.
-\end{verbatim}
-\textbf{Mandatory pre-execution unit tests:} verify $k(0, 0) = 0$, $k(1, 1) \leq 1$ (even when
-independent maxima sum to 2); all scores in $[0, 1]$; $L(G, 1) = 0$ identically; strict inequality
-rejects equality ties; zero duplicate cluster IDs across splits; $n = 0$ and small-$n$ infeasible
-regimes return $\lambda_{\mathrm{final}} = 1$; and synthetic Monte Carlo simulations confirm nominal
-CRC and order-statistic bounds under i.i.d.\ clusters with perfect within-cluster correlation.
+\end{lstlisting}
+
+Mandatory pre-execution unit tests check that $k(0, 0) = 0$ and $k(1, 1) \le 1$ (even when independent maxima sum to 2), all scores lie in $[0, 1]$, $L(G, 1) = 0$ identically, strict inequality rejects equality ties, zero duplicate cluster IDs appear across splits, and $n = 0$ or small-$n$ infeasible regimes return $\lambda_{\mathrm{final}} = 1$. Synthetic Monte Carlo simulations also confirm nominal CRC and order-statistic bounds under i.i.d.\ clusters with perfect within-cluster correlation.
 
 \section{Frozen Stance Prompt (Verbatim)}
-The prompt below is frozen before any experiment runs. \texttt{\{passage\}} is one scored window
-(1--2 sentences); \texttt{\{question\}} is the HealthContradict question verbatim. The model must
-answer with exactly one of the three candidate words; scoring is described in Section~5.1.
-\begin{verbatim}
+
+The prompt below is frozen before any experiment runs. Here \texttt{\{passage\}} is one scored window (1--2 sentences), and \texttt{\{question\}} is the HealthContradict question verbatim. The model must answer with exactly one of the three candidate words, and scoring follows Section~5.1.
+
+\begin{lstlisting}[language={}]
 Read the passage below and answer the question using ONLY what the
 passage states. Do not use outside medical knowledge. Do not explain.
 Reply with exactly one word: yes, no, or unclear.
@@ -800,66 +597,109 @@ Reply with exactly one word: yes, no, or unclear.
 Passage: {passage}
 Question: {question}
 Answer:
-\end{verbatim}
-\noindent The joint-context baseline prompt (Section~5.2, comparator (c)) is identical except that
-\texttt{\{passage\}} is replaced by the truncated evidence $E_{\mathrm{trunc}}$ (all sources
-concatenated, truncated to 512 tokens) under the heading ``Evidence:''.
+\end{lstlisting}
+
+The joint-context baseline prompt (Section~5.2, comparator (c)) is identical except that \texttt{\{passage\}} is replaced by the truncated evidence $E_{\mathrm{trunc}}$ (all sources concatenated and truncated to 512 tokens) under the heading ``Evidence:''.
 
 \section{Clinical-Action Lexicon and Qualifier Slot Patterns (Verbatim)}
-\textbf{Clinical-Action lexicon.} A question is assigned to Clinical-Action if any word stem below
-matches (case-insensitive substring match on word stems) in the original question. Stems:
-\texttt{treat, therap, prevent, dosage, dose, dosing, medication, medicine, drug, diagnostic,
-diagnosis, screening, vaccine}. All other questions are General. The lexicon is a frozen observable
-proxy, not physician severity; gold labels are never used.
 
-\textbf{Qualifier slot patterns.} Slots are extracted from the question; a window matches a slot if
-it contains a value for that slot. Patterns (Python \texttt{re}, case-insensitive):
-\begin{verbatim}
-NUMBER_UNIT = r"\d+(?:\.\d+)?\s*(?:mg|g|kg|ml|l|iu|mcg|µg|%|mmhg|bpm)"
+A question is assigned to Clinical-Action if any word stem below matches (case-insensitive substring match on word stems) in the original question: \texttt{treat}, \texttt{therap}, \texttt{prevent}, \texttt{dosage}, \texttt{dose}, \texttt{dosing}, \texttt{medication}, \texttt{medicine}, \texttt{drug}, \texttt{diagnostic}, \texttt{diagnosis}, \texttt{screening}, \texttt{vaccine}. All other questions are assigned to General. The lexicon is a frozen observable proxy rather than physician severity, and gold labels are never used.
+
+Qualifier slots are extracted from the question, and a window matches a slot if it contains a value for that slot. The case-insensitive Python \texttt{re} patterns are:
+
+\begin{lstlisting}
+NUMBER_UNIT = r"\d+(?:\.\d+)?\s*(?:mg|g|kg|ml|l|iu|mcg|ug|%|mmhg|bpm)"
 AGE         = r"(?:age|aged?)\s*\d+|\d+\s*(?:years?\s*old|y\.?o\.?)"
 TIME        = r"\d+\s*(?:days?|weeks?|months?|years?)|\b(?:daily|weekly|monthly)\b"
 POPULATION  = r"\b(?:adults?|children|infants?|elderly|pregnant|women|men|patients?)\b"
-\end{verbatim}
-Intervention slots are the question's non-stopword content tokens (procedure/drug names); a window
-matches an intervention slot if it contains the token or a case-insensitive substring of it.
-\textbf{Negation and missing values.} $v(u)$ counts only slots whose value in the window is
-\emph{explicitly different} from the question's value (a different number/unit, a different age
-band, a different time span). A missing value contributes 0 to $v(u)$ and lowers $m(u)$; missing is
-never contradiction. No synonym expansion, unit conversion, or negation detection beyond explicit
-value mismatch is attempted; this is a stated limitation (Section~8).
+\end{lstlisting}
+
+Intervention slots use the question's non-stopword content tokens (procedure or drug names). A window matches an intervention slot if it contains the token or a case-insensitive substring of it. For negation and missing values, $v(u)$ counts only slots whose value in the window differs explicitly from the question's value (such as a different number/unit, age band, or time span). A missing value adds $0$ to $v(u)$ and lowers $m(u)$, because missing information does not count as contradiction. No synonym expansion, unit conversion, or negation detection beyond explicit value mismatch is attempted (Section~8).
 
 \section{OSF Preregistration Checklist}
-Preregistered on the Open Science Framework (OSF) with a public timestamp before any experiment
-runs: (1) title, authors, supervisor; (2) hypotheses H1, H2, H3a with success criteria and margins;
-(3) pooled design ($\alpha = 0.10$, $\delta^* = 0.05$, $\delta_{\mathrm{total}} = 0.10$);
-(4) frozen artefacts --- stance prompt (Appendix~B), lexicon and slot patterns (Appendix~C),
-hash seed \texttt{20261207}, canonical item set (Section~4.1); (5) 3-fold cross-fitting and
-single-split sensitivity; (6) nested-bootstrap inference and Holm correction; (7) prevalence-audit
-rules for $D(E)$ and $w(u)$; (8) 40-quota-hour cap and cut rule; (9) licence decision point
-(14 December 2026); (10) analysis code (Appendix~A) and unit tests. Any deviation is logged as a
-dated amendment.
+
+The following items are preregistered on the Open Science Framework (OSF) with a public timestamp before any experiment runs: (1)~title, authors, and supervisor, (2)~hypotheses H1, H2, and H3a with success criteria and margins, (3)~pooled design ($\alpha = 0.10, \delta^* = 0.05, \delta_{\mathrm{total}} = 0.10$), (4)~frozen artefacts including the stance prompt (Appendix~B), lexicon and slot patterns (Appendix~C), hash seed \texttt{20261207}, and canonical item set (Section~4.1), (5)~3-fold cross-fitting and single-split sensitivity, (6)~nested-bootstrap inference and Holm correction, (7)~prevalence-audit rules for $D(E)$ and $w(u)$, (8)~40-quota-hour cap and cut rule, (9)~data licence and non-redistribution compliance (Section~3), and (10)~analysis code (Appendix~A) and unit tests. Any deviation is logged as a dated amendment.
+
+% =========================================================================
+% REFERENCES
+% =========================================================================
+
+\section{Literature Comparison Matrix (22 Closely Related Papers)}
+
+Table~\ref{tab:litmatrix} summarizes the 22 core research papers reviewed in Stage~1 across five dimensions: problem addressed, dataset, methodology, acknowledged limitations, and unresolved issues.
+
+{\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}p{0.13\linewidth}p{0.17\linewidth}p{0.13\linewidth}p{0.19\linewidth}p{0.19\linewidth}p{0.16\linewidth}@{}}
+\caption{Literature comparison matrix of 22 closely related papers in claim verification, biomedical grounding, and conformal risk control.}
+\label{tab:litmatrix}\\
+\toprule
+Paper & Problem Addressed & Dataset & Methodology & Acknowledged Limitations & Unresolved \\
+\midrule
+\endfirsthead
+\toprule
+Paper & Problem Addressed & Dataset & Methodology & Acknowledged Limitations & Unresolved \\
+\midrule
+\endhead
+\midrule
+\multicolumn{6}{r}{\emph{Continued on next page}} \\
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
+
+Thorne et al.\ \cite{thorne2018} & General-domain fact extraction and verification & FEVER (185k Wikipedia claims) & Pipeline retrieval plus 3-way NLI classification & Synthetic Wikipedia edits, single-domain text & No conflicting-evidence class or risk calibration \\
+Jin et al.\ \cite{jin2019} & Biomedical research yes/no/maybe QA & PubMedQA (1k expert, 211k artificial) & BioBERT reasoning over PubMed abstracts & Artificial labels noisy, assumes single abstract & No opposing multi-source evidence intervention \\
+Kotonya \& Toni \cite{kotonya2020} & Explainable public health claim verification & PUBHEALTH (11.8k health claims) & Joint veracity prediction and extractive explanation & News-style claims, limited clinical granularity & No qualifier mismatch check or conformal bound \\
+Wadden et al.\ \cite{wadden2020} & Scientific claim verification over abstracts & SciFact (1,409 claims, 5,183 abstracts) & Rationale selection plus 3-way verdict classifier & Small expert set, no explicit conflict state & Uncalibrated release under cluster dependence \\
+Min et al.\ \cite{min2023} & Fine-grained factual precision of long-form text & Biography / Wiki long-form outputs & Atomic claim decomposition plus binary scoring & Binary support only, sensitive to decomposer & Does not separate conflict from insufficiency \\
+Schlichtkrull et al.\ \cite{schlichtkrull2023} & Real-world claim verification with web evidence & AVeriTeC (4,568 claims) & 4-way taxonomy including conflicting evidence & Open-web retrieval noise, general domain & No controlled within-question counterfactuals \\
+Vladika et al.\ \cite{vladika2024} & Evidence-based medical fact-checking & HealthFC (750 bilingual questions) & Expert-labelled 3-way verification over top sentences & Modest English subset, CC BY-NC-ND limits & No multi-source opposition persistence test \\
+Zhang et al.\ \cite{zhang2026} & Biomedical reasoning under opposing evidence & HealthContradict (920 inst., 81 Qs) & Stance-labelled opposing biomedical QA contexts & Only 81 unique questions, 73.5\% factual ``no'' & No calibrated selective release or cluster CRC \\
+Pandit et al.\ \cite{pandit2025} & Detecting medical hallucinations in LLMs & MedHallu (1k labelled, 9k artificial) & Paired factual/hallucinated answer evaluation & Qwen2.5 generation confound, answer-level only & Needs non-Qwen scorer check and risk control \\
+Tang et al.\ \cite{tang2024} & Efficient LLM grounding verification & AggreFact, MiniCheck benchmarks & Compact Flan-T5-Large binary grounding scorer & Binary support only, no conflict state & No clinical qualifier weighting or risk bound \\
+Jin et al.\ \cite{jin2023} & Zero-shot biomedical retrieval & PubMed search logs, BEIR Bio & Contrastive dual-encoder plus cross-encoder & Retrieval scoring only, no verdict calibration & Does not model opposing evidence conflicts \\
+Huang et al.\ \cite{huang2026} & Open-ended long-form medical factuality & Clinical QA / MedScore suites & Domain-adapted decomposition and verification & Focuses on factual precision without risk bounds & No finite-sample cluster-level certification \\
+Angelopoulos \& Bates \cite{angelopoulos2023} & Distribution-free uncertainty quantification & General ML benchmarks & Split conformal prediction sets under exchangeability & Assumes i.i.d.\ / exchangeable data points & Item-level assumption fails on clustered QA \\
+Angelopoulos et al.\ \cite{angelopoulos2022} & Multi-dimensional risk control (LTT) & Classification / detection tasks & Multiple hypothesis testing over risk thresholds & Conservative under large parameter grids & Needs cluster-level adaptation for paired QA \\
+Angelopoulos et al.\ \cite{angelopoulos2024} & Expected-risk conformal control (CRC) & Image, segmentation, NLP tasks & Monotone loss threshold with finite-sample expectation & Expected risk only, assumes exchangeable items & No high-probability bound or cluster pairing \\
+Lee et al.\ \cite{lee2023} & Distribution-free inference on hierarchical data & Clustered / grouped datasets & Hierarchical subsampling conformal bounds & Requires sufficient cluster counts for power & Not evaluated on counterfactual medical QA \\
+Mohri \& Hashimoto \cite{mohri2024} & Conformal factuality guarantees for LLMs & Long-form QA benchmarks & Conformal sub-claim filtering via scoring function & Can collapse to vacuous outputs under shift & No opposing-evidence conflict modeling \\
+Cherian et al.\ \cite{cherian2024} & Conditional conformal prediction for LLMs & QA and generation tasks & Group/feature-conditional conformal filtering & Higher sample requirement per conditional group & Infeasible per-group on small medical clusters \\
+Kang et al.\ \cite{kang2024} & Certified generation risks for RAG (C-RAG) & Retrieval-augmented QA benchmarks & Conformal risk bounds for RAG generation quality & Relies on retrieval quality and exchangeability & Does not isolate opposing-passage conflict \\
+Noh et al.\ \cite{noh2026} & Multi-LLM adaptive conformal inference (MACI) & Multi-model LLM benchmarks & Adaptive conformal weighting across LLMs & Multi-model compute overhead, no conflict score & No within-question counterfactual stress test \\
+Salem et al.\ \cite{salem2026} & Hierarchical group-conditional CRC (HG-CRC) & ARC-Challenge, selective QA & Groupwise and hierarchical conformal calibration & 22--37 pp participation cost on ARC-Challenge & Small-sample medical clusters require pooling \\
+Chen et al.\ \cite{chen2026} & Robustness of RAG conformal factuality & Shifted and distractor RAG suites & Shift and distractor stress metrics for conformal filters & Shows fragility without fixing conflict scoring & Needs counterfactual + distractor stress tests \\
+\end{longtable}
+}
 
 \begin{thebibliography}{99}
-\bibitem{scifact} D. Wadden et al., ``Fact or fiction: Verifying scientific claims,'' in Proc.\ EMNLP, 2020, pp.\ 7534--7550.
-\bibitem{healthfc} J. Vladika, P. Schneider, and F. Matthes, ``HealthFC: Verifying health claims with evidence-based medical fact-checking,'' in Proc.\ LREC-COLING, 2024, pp.\ 8095--8107.
-\bibitem{averitec} M. Schlichtkrull, Z. Guo, and A. Vlachos, ``AVeriTeC: A dataset for real-world claim verification with evidence from the web,'' in Adv.\ Neural Inf.\ Process.\ Syst.\ (NeurIPS) Datasets and Benchmarks, 2023.
-\bibitem{healthcontradict} B. Zhang, A. Bornet, R. Yang, N. Liu, and D. Teodoro, ``HealthContradict: Evaluating biomedical knowledge conflicts in language models,'' npj Digital Medicine, vol.\ 9, Art.\ no.\ 152, 2026.
-\bibitem{medhallu} S. Pandit et al., ``MedHallu: A comprehensive benchmark for detecting medical hallucinations in large language models,'' in Proc.\ EMNLP, 2025, pp.\ 2858--2873.
-\bibitem{minicheck} L. Tang, P. Laban, and G. Durrett, ``MiniCheck: Efficient fact-checking of LLMs on grounding documents,'' in Proc.\ EMNLP, 2024, pp.\ 8818--8847.
-\bibitem{medcpt} Q. Jin et al., ``MedCPT: Contrastive pre-trained transformers with large-scale PubMed search logs for zero-shot biomedical information retrieval,'' Bioinformatics, vol.\ 39, no.\ 11, btad651, 2023.
-\bibitem{medscore} H. Huang, A. DeLucia, V. M. Tiyyala, and M. Dredze, ``MedScore: Generalizable factuality evaluation of open-ended long-form medical answers by domain-adapted claim decomposition and verification,'' in Findings of ACL, 2026, pp.\ 14149--14180.
-\bibitem{crc} A. N. Angelopoulos, S. Bates, A. Fisch, L. Lei, and T. Schuster, ``Conformal risk control,'' in Proc.\ ICLR, 2024.
-\bibitem{confact} C. Mohri and T. Hashimoto, ``Language models with conformal factuality guarantees,'' in Proc.\ ICML, 2024.
-\bibitem{cherian} J. J. Cherian, I. Gibbs, and E. J. Cand\`es, ``Large language model validity via enhanced conformal prediction methods,'' in Adv.\ Neural Inf.\ Process.\ Syst.\ (NeurIPS), vol.\ 37, 2024.
-\bibitem{hier} Y. Lee, R. F. Barber, and R. Willett, ``Distribution-free inference with hierarchical data,'' arXiv preprint arXiv:2306.06342, 2023.
-\bibitem{ltt} A. N. Angelopoulos, S. Bates, M. I. Jordan, and L. Lei, ``Learn then Test: Calibrating predictive algorithms to achieve risk control,'' arXiv preprint arXiv:2110.01052, 2022.
-\bibitem{crag} M. Kang et al., ``C-RAG: Certified generation risks for retrieval-augmented language models,'' in Proc.\ ICML, 2024.
-\bibitem{hgcrc} M. Salem, L. B\"ohm, D. Pontes, and A. Ferrugem, ``Hierarchical group-conditional conformal risk control for selective prediction in language models,'' arXiv preprint arXiv:2607.24562, Jul.\ 2026.
-\bibitem{maci} K. Noh, S. Lee, I. Kim, and K. Song, ``Multi-LLM adaptive conformal inference for reliable LLM response,'' in Proc.\ ICLR, 2026.
-\bibitem{chen} Y. Chen, D. Chen, S. M. Chikodikar, C. H. Yin, and R. K. Vinayak, ``Is conformal factuality for RAG-based LLMs robust? Novel metrics and systematic insights,'' arXiv preprint arXiv:2603.16817, Mar.\ 2026.
-\bibitem{ncbi} National Center for Biotechnology Information (NCBI), ``E-utilities usage guidelines,'' \texttt{https://eutilities.github.io/site/API\_Key/usageandkey/}, 2026.
-\bibitem{dailymed} U.S. National Library of Medicine, ``DailyMed web services,'' \texttt{https://dailymed.nlm.nih.gov/dailymed/app-support-web-services.cfm}, 2026.
-\bibitem{kaggle} Kaggle, ``GPU tips and tricks,'' \texttt{https://www.kaggle.com/page/GPU-tips-and-tricks}, accessed 7 December 2026.
+\bibitem{thorne2018} J.~Thorne, A.~Vlachos, C.~Christodoulopoulos, and A.~Mittal, ``FEVER: A large-scale dataset for fact extraction and verification,'' in \emph{Proc.\ NAACL-HLT}, 2018, pp.~809--819.
+\bibitem{jin2019} Q.~Jin, B.~Dhingra, Z.~Liu, W.~W.~Cohen, and X.~Lu, ``PubMedQA: A dataset for biomedical research question answering,'' in \emph{Proc.\ EMNLP-IJCNLP}, 2019, pp.~2567--2577.
+\bibitem{kotonya2020} N.~Kotonya and F.~Toni, ``Explainable automated fact-checking for public health claims,'' in \emph{Proc.\ EMNLP}, 2020, pp.~7740--7754.
+\bibitem{min2023} S.~Min et al., ``FActScore: Fine-grained atomic evaluation of factual precision in long form text generation,'' in \emph{Proc.\ EMNLP}, 2023, pp.~12076--12100.
+\bibitem{angelopoulos2023} A.~N.~Angelopoulos and S.~Bates, ``Conformal prediction: A gentle introduction,'' \emph{Foundations and Trends in Machine Learning}, vol.~16, no.~4, pp.~494--591, 2023.
+\bibitem{wadden2020} D.~Wadden et al., ``Fact or fiction: Verifying scientific claims,'' in \emph{Proc.\ EMNLP}, 2020, pp.~7534--7550.
+\bibitem{vladika2024} J.~Vladika, P.~Schneider, and F.~Matthes, ``HealthFC: Verifying health claims with evidence-based medical fact-checking,'' in \emph{Proc.\ LREC-COLING}, 2024, pp.~8095--8107.
+\bibitem{schlichtkrull2023} M.~Schlichtkrull, Z.~Guo, and A.~Vlachos, ``AVeriTeC: A dataset for real-world claim verification with evidence from the web,'' in \emph{Adv.\ Neural Inf.\ Process.\ Syst.\ (NeurIPS) Datasets and Benchmarks}, 2023.
+\bibitem{zhang2026} B.~Zhang, A.~Bornet, R.~Yang, N.~Liu, and D.~Teodoro, ``HealthContradict: Evaluating biomedical knowledge conflicts in language models,'' \emph{npj Digital Medicine}, vol.~9, Art.~no.~152, 2026.
+\bibitem{pandit2025} S.~Pandit et al., ``MedHallu: A comprehensive benchmark for detecting medical hallucinations in large language models,'' in \emph{Proc.\ EMNLP}, 2025, pp.~2858--2873.
+\bibitem{tang2024} L.~Tang, P.~Laban, and G.~Durrett, ``MiniCheck: Efficient fact-checking of LLMs on grounding documents,'' in \emph{Proc.\ EMNLP}, 2024, pp.~8818--8847.
+\bibitem{jin2023} Q.~Jin et al., ``MedCPT: Contrastive pre-trained transformers with large-scale PubMed search logs for zero-shot biomedical information retrieval,'' \emph{Bioinformatics}, vol.~39, no.~11, btad651, 2023.
+\bibitem{huang2026} H.~Huang, A.~DeLucia, V.~M.~Tiyyala, and M.~Dredze, ``MedScore: Generalizable factuality evaluation of open-ended long-form medical answers by domain-adapted claim decomposition and verification,'' in \emph{Findings of ACL}, 2026, pp.~14149--14180.
+\bibitem{angelopoulos2024} A.~N.~Angelopoulos, S.~Bates, A.~Fisch, L.~Lei, and T.~Schuster, ``Conformal risk control,'' in \emph{Proc.\ ICLR}, 2024.
+\bibitem{mohri2024} C.~Mohri and T.~Hashimoto, ``Language models with conformal factuality guarantees,'' in \emph{Proc.\ ICML}, 2024.
+\bibitem{cherian2024} J.~J.~Cherian, I.~Gibbs, and E.~J.~Cand\`es, ``Large language model validity via enhanced conformal prediction methods,'' in \emph{Adv.\ Neural Inf.\ Process.\ Syst.\ (NeurIPS)}, vol.~37, 2024.
+\bibitem{lee2023} Y.~Lee, R.~F.~Barber, and R.~Willett, ``Distribution-free inference with hierarchical data,'' \emph{arXiv preprint arXiv:2306.06342}, 2023.
+\bibitem{angelopoulos2022} A.~N.~Angelopoulos, S.~Bates, M.~I.~Jordan, and L.~Lei, ``Learn then Test: Calibrating predictive algorithms to achieve risk control,'' \emph{arXiv preprint arXiv:2110.01052}, 2022.
+\bibitem{kang2024} M.~Kang et al., ``C-RAG: Certified generation risks for retrieval-augmented language models,'' in \emph{Proc.\ ICML}, 2024.
+\bibitem{salem2026} M.~Salem, L.~B\"ohm, D.~Pontes, and A.~Ferrugem, ``Hierarchical group-conditional conformal risk control for selective prediction in language models,'' \emph{arXiv preprint arXiv:2607.24562}, Jul.~2026.
+\bibitem{noh2026} K.~Noh, S.~Lee, I.~Kim, and K.~Song, ``Multi-LLM adaptive conformal inference for reliable LLM response,'' in \emph{Proc.\ ICLR}, 2026.
+\bibitem{chen2026} Y.~Chen, D.~Chen, S.~M.~Chikodikar, C.~H.~Yin, and R.~K.~Vinayak, ``Is conformal factuality for RAG-based LLMs robust? Novel metrics and systematic insights,'' \emph{arXiv preprint arXiv:2603.16817}, Mar.~2026.
+\bibitem{ncbi2026} National Center for Biotechnology Information (NCBI), ``E-utilities usage guidelines,'' \url{https://eutilities.github.io/site/API_Key/usageandkey/}, 2026.
+\bibitem{dailymed2026} U.S.\ National Library of Medicine, ``DailyMed web services,'' \url{https://dailymed.nlm.nih.gov/dailymed/app-support-web-services.cfm}, 2026.
+\bibitem{kaggle2026} Kaggle, ``GPU tips and tricks,'' \url{https://www.kaggle.com/page/GPU-tips-and-tricks}, accessed 7 December 2026.
 \end{thebibliography}
 
 \end{document}
